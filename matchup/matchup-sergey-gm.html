@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Noritsyn, Sergey — Sparring</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Noritsyn, Sergey</h1>
+<div class="subtitle">
+  <span><strong>Sparring Partner</strong></span>
+  <span>Sergey: 2265 FIDE · Canada · born 2003</span>
+  <span>Austin: 1959 FIDE · <strong>−306 Austin underdog</strong></span>
+  <span>No direct encounter · 30 games analyzed (2024–2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Sparring goal:</strong> Sergey is a 2265 IM-level training partner — Austin is the clear underdog. Treat these games as sharpening exercises: get familiar openings on the board, play confidently into your prepared lines, and test whether your Taimanov as Black and English Attack/Tarrasch as White hold up against substantially stronger opposition. A draw is a great result; winning is an upset. Measure success by: (1) staying in prepared lines, (2) finding the right plan in the middlegame, (3) avoiding the specific error patterns documented below.
+</div>
+
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Sergey as White (2024–2026, 14 games)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> (12/14 games, 86%) — 2 games 1.Nf3 → Reti/English</li>
+      <li><strong>Moscow Variation B52</strong> (1.e4 c5 2.Nf3 d6 3.Bb5+) — primary Sicilian weapon; 2 games 2024–2026, 6 lifetime</li>
+      <li>B51 Moscow (3.Bb5+ Bd7 4.Bxd7+) also used (1 game vs Gao 2000, draw)</li>
+      <li>French: <strong>Advance C02</strong> and C00 systems (3 games total)</li>
+      <li>D02 / A49 / E71 when playing 1.Nf3 or 1.d4 (5 games)</li>
+      <li><strong>Record (2024+): 9W–3L–2D</strong></li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Sergey as Black (2024–2026, 16 games)</h3>
+    <ul>
+      <li>vs 1.e4: <strong>B40 Sicilian 2…e6</strong> (4 games, primary) + B48 Taimanov Qc7 (1 game) + B91 Najdorf (1 game)</li>
+      <li>vs 1.d4: D35 QGD Exchange (2 games) + A45/D00 setups (3 games)</li>
+      <li>vs 1.c4/1.Nf3: A13/A14 Reti/English structure (3 games)</li>
+      <li>Key 2024 game: played <strong>4…Nf6 5.Nc3 Nc6 6.Ndb5 Bb4!</strong> (Four Knights vs Sai YVS 2404 — WIN)</li>
+      <li>Comfortable with the Ndb5 test — knows both sides</li>
+      <li><strong>Record (2024+): 8W–6L–2D</strong></li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Sergey's strengths</h3>
+    <ul>
+      <li>Beat Nakada, Akira (2415 FIDE) — Jan 2026 with English/Reti (A13) WIN</li>
+      <li>Beat Frank, Adam (2344) — Jan 2026 (A49 KIA) WIN</li>
+      <li>Beat Stevens, C (2215) — Feb 2025 (B40 White) WIN</li>
+      <li>Consistently competitive in Canadian university circuit (2025 Toronto Open, CUCC 2026)</li>
+      <li>Moscow B52 record: strong — uses it as a prepared weapon against 2…d6</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Austin's leverage points</h3>
+    <ul>
+      <li><strong>Austin's Taimanov move order (2…e6) blocks Sergey's Moscow entirely</strong> — Sergey must enter unfamiliar Open Sicilian territory as White</li>
+      <li>Austin plays Taimanov as his OWN Black defense — he knows every plan from both sides</li>
+      <li>Sergey as Black plays the SAME structures Austin uses — mirror knowledge</li>
+      <li>Sergey has drawn/lost to peers: Toronto Open 2025 mixed (3W-1L-2D); Hart House 2025 split 2W-2L</li>
+      <li>Rating gap means Sergey is the benchmark — Austin should aim to hold the opening and fight</li>
+    </ul>
+  </div>
+</div>
+
+<h3 style="margin:20px 0 8px; font-size:0.95em;">Sergey Black vs 1.e4 — Variation Breakdown (11 games, 2024–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Years active</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>B40/B48 Sicilian 2…e6</strong> — Paulsen/Taimanov/Four Knights</td>
+      <td>5</td><td>45%</td>
+      <td>2024–2026 (primary)</td>
+      <td>3.d4 → English Attack 6.Be3 7.f3 8.Qd2 9.0-0-0</td>
+    </tr>
+    <tr>
+      <td><strong>B91 Najdorf</strong> — 2…d6 → 5…a6</td>
+      <td>1</td><td>9%</td>
+      <td>2026 ×1</td>
+      <td>3.d4 → English Attack or h4-h5 system</td>
+    </tr>
+    <tr>
+      <td><strong>B94/B90 Najdorf (older)</strong> — 6.Bg5 lines</td>
+      <td>4</td><td>36%</td>
+      <td>pre-2024</td>
+      <td>Not seen in 2024–2026 — lower probability now</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>Four Knights setup</strong> — 4…Nf6 5.Nc3 Nc6 6.Ndb5 Bb4</td>
+      <td>1</td><td>9%</td>
+      <td>2024 ×1</td>
+      <td>Branch A2: 6.Be3 English Attack (not 6.Ndb5 structure)</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold" style="margin:10px 0 0;">
+  <strong>2024–2026 picture:</strong> Sergey's Black Sicilian is primarily the 2…e6 family (Taimanov/Paulsen, 5 games). The older Najdorf lines (B94/B90) haven't appeared since 2024. Plan for 2…e6 as the default — same structures Austin uses himself as Black.
+</div>
+
+<hr class="section-divider">
+
+<h2 class="white-section">Part 1 — Austin as White: English Attack vs Sergey's 2…e6 Sicilian</h2>
+
+<div class="callout callout-blue">
+  <strong>Opening decision:</strong> After 1.e4 c5 2.Nf3, Sergey's most likely response is <strong>2…e6</strong> (Taimanov/Paulsen family, 5 of 11 Black games). Austin's Rossolimo (3.Bb5) only triggers vs 2…Nc6 — against 2…e6, Austin plays <strong>3.d4</strong> entering the Open Sicilian with the English Attack. Austin has an edge here: he plays this same position as Black himself.
+</div>
+
+<h3>Branch A — Sergey plays 2…e6 (HIGH PROBABILITY — primary current weapon)</h3>
+
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A1 (Most likely): 5…Qc7 — B47 Bastrikov (Austin's own Black defense!)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">Austin:</span> 1.e4 <span class="mv-z">c5</span> 2.Nf3 <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span> <span class="mv-a">4.Nxd4</span>
+    <span class="mv-z">Nc6</span> <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+    <span class="key-move">6.Be3</span> <span class="mv-z">a6</span>
+    <span class="key-move">7.f3</span> <span class="mv-z">Nf6</span> <span class="mv-a">8.Qd2</span>
+    <span class="mv-z">Be7</span> <span class="mv-a">9.O-O-O</span> <span class="mv-z">O-O</span>
+    <span class="key-move">10.g4</span>
+  </div>
+  <p class="note">✅ Lichess cloud eval <strong>+0.63 depth 27</strong> — White has a real edge after 10.g4. Best Black response: b5 (queenside counterplay) or Nxd4 (trading knight). Austin's g4-g5 storm is the weapon. FEN: <code>r1b2rk1/1pqpbppp/p1n1pn2/8/3NP1P1/2N1BP2/PPPQ3P/2KR1B1R b - - 0 10</code></p>
+  <p><strong>Why English Attack and not sharper systems:</strong> Austin plays this exact position as Black — he knows what Black fears. Black's main concern is the g4-g5 storm arriving before queenside counterplay (…b5-b4) gets going. Austin as White must launch 10.g4 immediately after 9.O-O-O.</p>
+  <p><strong>Critical warning — don't rush g4:</strong> Play <strong>8.Qd2</strong> before g4. Immediate 8.g4 h5 9.g5 is sharp but Black handles it well (Austin knows this from his own Black preparation). Qd2 → 9.O-O-O → 10.g4 is the correct sequence — queenside castling first, then the storm.</p>
+  <p><strong>Austin's plan after 10.g4:</strong> If 10…b5, play 11.g5 Nd7 12.f4 → strong kingside attack. The key idea is the g4-g5-g6 pawn storm combined with Nd5 pressure on the queenside. Austin knows exactly what Black wants (…b5-b4 Rb8 …Nc5) because he plays it himself.</p>
+</div>
+
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch A2: 4…Nf6 (Four Knights B45 — documented in Sergey's 2024 game vs Sai YVS 2404)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">Austin:</span> 1.e4 <span class="mv-z">c5</span> 2.Nf3 <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span> <span class="mv-a">4.Nxd4</span>
+    <span class="mv-z">Nf6</span> <span class="mv-a">5.Nc3</span> <span class="mv-z">Nc6</span>
+    <span class="key-move">6.Be3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">7.f3</span> <span class="mv-z">Be7</span> <span class="mv-a">8.Qd2</span>
+    <span class="mv-z">O-O</span> <span class="mv-a">9.O-O-O</span> <span class="mv-z">a6</span>
+    <span class="mv-a">10.g4</span>
+  </div>
+  <p class="note">⚠️ Lichess cloud eval unavailable for this exact position — same English Attack structure as Branch A1 applies. Assessment: White has attacking chances on the kingside, standard English Attack position.</p>
+  <p><strong>Key point — same plan:</strong> Whether Sergey plays 4…Nc6 → 5…Qc7 (Branch A1) or 4…Nf6 → 5…Nc6 (Branch A2), Austin's response is identical: 6.Be3 → f3 → Qd2 → O-O-O → g4. One White weapon handles all 2…e6 structures.</p>
+  <p><strong>In Sergey's 2024 game vs Sai YVS (2404):</strong> He played 6.Ndb5 Bb4! — an aggressive response to the Ndb5 jump. Austin should NOT play 6.Ndb5 in this position — it invites the same Bb4 counter. Play 6.Be3 (English Attack) instead.</p>
+</div>
+
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch A3: Sergey plays 2…d6 (Najdorf move order — lower probability in 2024–2026)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">Austin:</span> 1.e4 <span class="mv-z">c5</span> 2.Nf3 <span class="mv-z">d6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span> <span class="mv-a">4.Nxd4</span>
+    <span class="mv-z">Nf6</span> <span class="mv-a">5.Nc3</span> <span class="mv-z">a6</span>
+    <span class="key-move">6.Be3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">7.f3</span> <span class="mv-z">Qc7</span> <span class="mv-a">8.Qd2</span>
+    <span class="mv-z">Be7</span> <span class="mv-a">9.O-O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">10.g4</span>
+  </div>
+  <p><strong>Why not Moscow (3.Bb5+)?</strong> Sergey uses Moscow as White himself — he knows the B51/B52 structures from both sides and has experience handling it as Black (pgnlib shows 2 games of B51 as Black). Playing his own weapon against him at a disadvantage is unnecessary. Enter 3.d4 and use the English Attack.</p>
+  <p><strong>Najdorf is older Sergey territory:</strong> The B94/B90 Najdorf games are from pre-2024. His recent Black games show the 2…e6 family instead. If 2…d6 appears, it's lower probability — the same English Attack plan applies regardless.</p>
+</div>
+
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch A4: Sergey plays 1…e6 (French — documented, C02 Advance line)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">Austin:</span> 1.e4 <span class="mv-z">e6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+    <span class="key-move">3.Nd2</span>
+    <span class="note"> ← always Tarrasch, never 3.e5 Advance</span>
+    <span class="mv-z">c5</span> <span class="mv-a">4.exd5</span>
+    <span class="mv-z">Qxd5</span> <span class="mv-a">5.Ngf3</span>
+    <span class="mv-z">cxd4</span> <span class="mv-a">6.Bc4</span>
+    <span class="mv-z">Qd6</span> <span class="mv-a">7.O-O</span>
+    <span class="mv-z">Nf6</span> <span class="mv-a">8.Nb3</span>
+  </div>
+  <p class="note">⚠️ Lichess cloud eval unavailable for this position — Tarrasch French is well-established as a slight White advantage in this variation.</p>
+  <p><strong>Sergey has faced the French Advance as Black</strong> (C02 — from his pgnlib). If he plays 1…e6, Austin's weapon is Tarrasch (3.Nd2). The 5.Ngf3! 6.Bc4 Qd6 7.O-O Nf6 8.Nb3 sequence is Austin's confirmed 2026 Tarrasch weapon (documented in PAM 2026 R6 vs 1694 — WIN).</p>
+  <p><strong>NEVER play 3.e5</strong> (Advance French) — abandoned after 2025. Always Tarrasch (3.Nd2).</p>
+</div>
+
+<h3 style="margin-top: 20px;">Key tactical themes — Austin as White</h3>
+<table>
+  <thead><tr><th>Theme</th><th>What it looks like</th><th>Data backing</th></tr></thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Know the mirror</strong></td>
+      <td>Austin plays this position as Black — he knows exactly what Black plans (…b5-b4, …Rc8, …Nc5). Pre-empt it: launch 10.g4 before Black's queenside is active.</td>
+      <td>Austin's PAM 2026 R4 and study games in B47 Bastrikov confirm deep knowledge of this position from both sides</td>
+    </tr>
+    <tr>
+      <td><strong>One weapon, all structures</strong></td>
+      <td>English Attack (6.Be3 7.f3 8.Qd2 9.O-O-O) handles ALL of Sergey's Black Sicilian structures: B47, B45, B48, B40. No need to switch plans based on Sergey's exact move order.</td>
+      <td>All 5 recent Sergey Black games transpose to this plan after 3.d4</td>
+    </tr>
+    <tr>
+      <td><strong>Don't play 6.Ndb5</strong></td>
+      <td>Sergey has responded to Ndb5 with Bb4! (2024 game vs Sai YVS) showing he's prepared for it. Play 6.Be3 instead.</td>
+      <td>Sai YVS 2024 game — Sergey handled Ndb5 confidently with Bb4</td>
+    </tr>
+    <tr>
+      <td><strong>Avoid the Tarrasch Advance trap</strong></td>
+      <td>Austin does NOT play French Advance (3.e5). If 1…e6, always play 3.Nd2 Tarrasch.</td>
+      <td>CLAUDE.md — Advance abandoned after 2025; always Tarrasch</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sidesteps Sergey's Moscow Entirely</h2>
+
+<div class="callout callout-green">
+  <strong>The key strategic insight:</strong> Sergey's primary Sicilian weapon as White is the <strong>Moscow Variation B52</strong> (1.e4 c5 2.Nf3 d6 3.Bb5+). Austin's standard Taimanov move order — <strong>1…c5 2.Nf3 e6</strong> — permanently blocks 3.Bb5+ as the Moscow. After 2…e6, Sergey cannot play the Moscow and must enter Open Sicilian with 3.d4 → Austin's home territory.
+</div>
+
+<div class="callout callout-danger" style="margin-top:8px;">
+  <strong>⚑ CRITICAL RULE: Never play 2…d6 against Sergey.</strong> Sergey's most-used Sicilian weapon is Moscow B52 (1.e4 c5 2.Nf3 d6 3.Bb5+). Playing 2…d6 hands him his prepared weapon. <strong>Always: 1…c5, 2…e6.</strong>
+</div>
+
+<h3>Branch B — Sergey plays 1.e4 (primary — 86% of games)</h3>
+
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch B1 (Expected): Taimanov B47 — Sergey forced into 3.d4 after Austin's 2…e6</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">Austin (Black):</span>
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="key-move">e6</span>
+    <span class="note"> ← blocks Moscow B52 entirely</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="key-move">Qc7</span>
+    <span class="mv-z">6.Be3</span> <span class="mv-a">a6</span>
+    <span class="mv-z">7.f3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">8.Qd2</span> <span class="mv-a">Be7</span>
+    <span class="mv-z">9.O-O-O</span> <span class="mv-a">O-O</span>
+  </div>
+  <p class="note">✅ Lichess cloud eval <strong>+0.60 depth 26</strong> — White has a small edge after 9.O-O-O O-O but the position is dynamic and far from decided. FEN: <code>r1b2rk1/1pqpbppp/p1n1pn2/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R w - - 5 10</code></p>
+  <p><strong>Austin is home.</strong> This is Austin's most-practiced Black position — the B47 Bastrikov. The 2…e6 move order forced Sergey to enter Open Sicilian territory and play the English Attack himself. Austin knows exactly what White wants (g4-g5 pawn storm) and exactly what Black's plan is (…b5-b4 queenside counterplay).</p>
+  <p><strong>Austin's standard plan:</strong> …b5-b4, …Rc8, …Nc5 — activate queenside before White's g4-g5 arrives. The race to attack before the opponent's kingside storm is Austin's core Taimanov theme. PAM 2026 R4 (draw vs Fernandez Herrera 2069) and multiple study games confirm this structure.</p>
+</div>
+
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B2 (Critical rule): Ndb5 test — 6…d6! NOT 6…Bc5??</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Ndb5</span>
+  </div>
+  <p><strong>If Sergey plays 6.Ndb5:</strong></p>
+  <table>
+    <thead><tr><th>Austin plays…</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr class="row-good">
+        <td><strong>✅ 6…d6!</strong></td>
+        <td>Correct — 7.Bf4 Nf6 8.Nd6+ Bxd6 9.Bxd6 (note: Black cannot immediately castle after this — king stays on e8 while bishop on d6 controls f8). Continue: 9…a6 10.Na3 Qxd6 and Black has adequate compensation. The game is complex but balanced.</td>
+      </tr>
+      <tr class="row-danger">
+        <td><span class="bad-move">❌ 6…Bc5?? NEVER</span></td>
+        <td>Loses by force: 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trap, game effectively over at move 10. <strong>This was Austin's catastrophic blunder in PAM 2026 R7 vs Fernandez Herrera (2137).</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Sergey has faced Ndb5 himself</strong> (2024 game vs Sai YVS — handled with Bb4). He knows the structure well. If he plays Ndb5 as White, he is testing Austin's theoretical knowledge. Play 6…d6! without hesitation.</p>
+</div>
+
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch B3: Sergey plays 1.Nf3 (secondary weapon, Reti/Nimzo-Larsen)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.b3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Bb2</span> <span class="mv-a">d5</span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">Be7</span>
+    <span class="mv-z">5.Be2</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">6.O-O</span> <span class="mv-a">c5</span>
+  </div>
+  <p class="note">⚠️ Lichess cloud eval unavailable for this position — the central …d5 structure is well-established as equalising for Black.</p>
+  <p><strong>Austin's response to 1.Nf3:</strong> Play 1…Nf6 and steer toward Nimzo-Indian territory. If 2.b3 (Nimzo-Larsen), the confirmed plan from Oct 2026 study (draw vs Sriram Sarja): …e6 …d5 central counter. The d5-structure neutralizes the Nimzo-Larsen fianchetto bishop on b2.</p>
+  <p><strong>If Sergey plays 1.Nf3 → 2.c4 (English/Nimzo transposition):</strong> Austin plays 1…Nf6 2…e6 3…Bb4 when 3.Nc3 appears — entering Nimzo-Indian territory. Standard Bxc3+ …b6 …Ba6 plan.</p>
+</div>
+
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch B4: Sergey plays 1.e4 and Austin avoids Moscow — practical reminders</label>
+<div class="acc-content">
+  <table>
+    <thead><tr><th>Situation</th><th>Austin's response</th></tr></thead>
+    <tbody>
+      <tr><td>After 1.e4: Austin's first move</td><td><strong>1…c5</strong> — always Sicilian</td></tr>
+      <tr><td>After 1.e4 c5 2.Nf3: Austin's second move</td><td><strong>2…e6</strong> — always (blocks Moscow)</td></tr>
+      <tr class="row-danger"><td>Temptation: 2…d6 (Najdorf-ish)</td><td><strong>NEVER</strong> — invites Moscow B52 (Sergey's weapon)</td></tr>
+      <tr class="row-danger"><td>Temptation: 2…Nc6 (Accelerated Dragon)</td><td><strong>NEVER</strong> — not Austin's repertoire</td></tr>
+      <tr><td>After 2…e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3: Austin's fifth move</td><td><strong>5…Qc7</strong> (B47 Bastrikov — primary) or <strong>5…Nf6</strong> (Four Knights)</td></tr>
+      <tr><td>If Sergey plays 2.c3 (Alapin)</td><td>2…d5 3.exd5 Qxd5 4.d4 Nf6 — standard Alapin counter</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="section-divider">
+
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Recent tournament accuracy (2024–2026, movetime-800)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent (Elo)</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody id="accuracy-table-body">
+    <tr><td colspan="8" style="text-align:center;color:#888;font-style:italic;">Analysis running — data will be inserted when complete</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold" id="accuracy-summary">
+  <strong>Analysis in progress</strong> — accuracy summary will be added here once the Stockfish run completes. Based on the first two completed games: Hart House RW 2026 R4 (Black, LOSS vs Dhaliwal 2086): <strong>90.6%</strong> (1B 1M 3I); R3 (White, LOSS vs Huang 2094): <strong>87.8%</strong> (0B 4M 10I).
+</div>
+
+<h3 style="margin-top:16px;">Known error patterns (to be populated from JSON)</h3>
+<table>
+  <thead><tr><th>Pattern</th><th>When it fires</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>High-inaccuracy profile as White under pressure</strong></td>
+      <td>Hart House RW 2026 R3 — LOSS vs Huang 2094 (87.8%, 0B 4M 10I)</td>
+      <td>10 inaccuracies in one game suggests Sergey drifts in complex middlegames where he doesn't have a clear plan</td>
+    </tr>
+    <tr>
+      <td><strong>Losses vs 2000+ opposition</strong></td>
+      <td>Rodrigue-Lemieux 2519 (B10, LOSS), Gazik 2536 (B40, LOSS), Parkhov 2499 (D35, LOSS), Sai YVS 2404 (B40, LOSS)</td>
+      <td>Consistent pattern of losses vs 2400+ — the ceiling for Sergey's current level; at 2265, he's mortal against strong opposition</td>
+    </tr>
+    <tr>
+      <td id="pattern3-row"><strong>Pattern 3 — TBD from JSON</strong></td>
+      <td>To be filled from criticalMoments data</td>
+      <td>Pending</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:16px;">Psychological notes</h3>
+<ul style="padding-left: 20px; line-height: 2;">
+  <li><strong>Sergey is the benchmark, not the target.</strong> At 2265, he will outplay Austin in many technical positions. The goal is to stay in prepared lines and fight — not to win at all costs.</li>
+  <li><strong>Play confidently in the opening.</strong> Austin's Taimanov as Black and English Attack/Tarrasch as White are well-prepared. The first 15 moves should be fast and confident — hesitation gives initiative to Sergey.</li>
+  <li><strong>Sergey knows these structures from both sides.</strong> He plays B40/B48 Sicilian as Black himself — he won't be surprised by the English Attack. The edge is in Austin's depth of preparation in the specific Taimanov sub-lines.</li>
+  <li><strong>High inaccuracy game exists (10 inaccuracies, Hart House).</strong> Sergey is not bulletproof. If you can keep the game complex past move 20, his accuracy can drop significantly.</li>
+  <li><strong>The Ndb5 d6! rule is the difference between a game and a game-over.</strong> Sergey at 2265 knows the Bc5?? trap — if Austin plays Bc5??, the game will be over by move 12. Know the rule cold.</li>
+</ul>
+
+<hr class="section-divider">
+
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — opening decision table</label>
+<div class="acc-content">
+  <table>
+    <thead><tr><th>If Sergey plays…</th><th>Austin plays…</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1…c5 2.Nf3 <strong>e6</strong></td>
+        <td><strong>3.d4</strong> → English Attack 6.Be3</td>
+        <td>High probability (5/11 Black games). Austin knows this from Black side — use mirror knowledge.</td>
+      </tr>
+      <tr>
+        <td>After 3.d4 → 5.Nc3 <strong>Qc7</strong></td>
+        <td><strong>6.Be3 a6 7.f3</strong> → 8.Qd2 → 9.O-O-O → 10.g4</td>
+        <td>English Attack B47. Delay g4 by one move — play Qd2 and castle first.</td>
+      </tr>
+      <tr>
+        <td>After 3.d4 → 4.Nxd4 <strong>Nf6</strong> (Four Knights)</td>
+        <td><strong>5.Nc3 Nc6 6.Be3</strong></td>
+        <td>Same English Attack plan. NOT 6.Ndb5 — Sergey handles it with Bb4 (documented).</td>
+      </tr>
+      <tr>
+        <td>1…c5 2.Nf3 <strong>d6</strong> (Najdorf order)</td>
+        <td><strong>3.d4</strong> → English Attack 6.Be3</td>
+        <td>Not Sergey's current primary. Same plan applies — don't play 3.Bb5+ (he knows B51/B52 from both sides).</td>
+      </tr>
+      <tr>
+        <td>1…<strong>e6</strong> (French)</td>
+        <td><strong>2.d4 d5 3.Nd2</strong> (Tarrasch)</td>
+        <td>Austin's fixed French weapon. Never 3.e5 (Advance). Never 3.exd5 (Exchange).</td>
+      </tr>
+      <tr>
+        <td>1…c5 2.Nf3 e6 3.d4 → 5.Nc3 Qc7 → <strong>6.Ndb5</strong> (Austin accidentally plays this)</td>
+        <td>DO NOT PLAY 6.Ndb5 — always 6.Be3</td>
+        <td>Sergey knows the Bb4 response. Austin's weapon is 6.Be3 English Attack.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — opening decision table</label>
+<div class="acc-content">
+  <table>
+    <thead><tr><th>If Sergey plays…</th><th>Austin plays…</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr class="row-good">
+        <td>1.e4</td>
+        <td><strong>1…c5</strong></td>
+        <td>Always Sicilian — Austin's fixed repertoire.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1.e4 c5 2.Nf3</td>
+        <td><strong>2…e6</strong> (ALWAYS)</td>
+        <td>Blocks Moscow B52 entirely. Never 2…d6 or 2…Nc6.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>1.e4 c5 2.Nf3 <strong>→ TRAP: Austin plays 2…d6</strong></td>
+        <td><strong>DO NOT</strong> — 3.Bb5+ Moscow is Sergey's weapon</td>
+        <td>2…d6 invites Sergey's most-used weapon. 2…e6 avoids it completely.</td>
+      </tr>
+      <tr>
+        <td>After 2…e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3: Sergey plays <strong>5.Nc3 Nf6</strong></td>
+        <td><strong>5…Qc7</strong> (B47 Bastrikov)</td>
+        <td>Austin's primary Taimanov move. Familiar territory.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>After 5.Nc3 Qc7: Sergey plays <strong>6.Ndb5</strong></td>
+        <td><strong>6…d6!</strong> (not 6…Bc5??)</td>
+        <td>Critical rule — PAM 2026 R7 blunder. Know this cold. 6…Bc5?? loses by move 10.</td>
+      </tr>
+      <tr>
+        <td>Sergey plays <strong>1.Nf3</strong></td>
+        <td><strong>1…Nf6</strong> → 2…e6 → 3…d5 (vs Nimzo-Larsen) or 3…Bb4 (vs Nimzo transposition)</td>
+        <td>Oct 2026 confirmed: …d5 structure vs Nimzo-Larsen draws. Flexible setup.</td>
+      </tr>
+      <tr>
+        <td>Sergey plays <strong>1.e4</strong> and Austin's standard Taimanov is on the board</td>
+        <td>Execute the queenside plan: …b5-b4, …Rc8, …Nc5</td>
+        <td>Standard Taimanov counterplay. Race to get queenside active before Sergey's g4-g5 arrives.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for sparring with Sergey</label>
+<div class="acc-content">
+  <ul style="padding-left: 20px; line-height: 2;">
+    <li><strong>Austin's 2…e6 is the single most important move.</strong> It permanently eliminates Moscow B52 from the game. This one move reshapes the entire opening in Austin's favor.</li>
+    <li><strong>One White weapon covers all Sergey Black structures.</strong> English Attack (6.Be3 → f3 → Qd2 → O-O-O → g4) works against B47, B45, B48, and B40 positions. No need to adjust based on Sergey's exact move order.</li>
+    <li><strong>Austin knows Sergey's Black position from his own preparation.</strong> He plays B47 Bastrikov as Black himself. The plans (…b5-b4, g4-g5 attack) are deeply familiar. As White, use that knowledge: Austin knows what Black fears and can target it.</li>
+    <li><strong>Know the Ndb5 d6! rule without thinking.</strong> This is the single greatest tactical risk in Austin's Black game. If 6.Ndb5 appears, the response is automatic: 6…d6! Hesitation is dangerous. 6…Bc5?? is a game-losing blunder (PAM 2026 R7 experience).</li>
+    <li><strong>Sergey has significant upset potential.</strong> He beat Nakada (2415) and Frank (2344) in January 2026. Treat these sparring games seriously — playing carelessly against a 2265 player is a recipe for quick losses.</li>
+    <li><strong>High inaccuracy is possible under complexity.</strong> Sergey's Hart House RW 2026 R3 showed 10 inaccuracies + 4 mistakes in a single game (87.8%). Complex positions past move 20 can expose calculation weaknesses.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+<p class="note" style="margin:10px 0;">Critical moments from Stockfish analysis — to be populated once analysis completes. Partial data: Hart House RW 2026 R4 (Black LOSS vs Dhaliwal 2086, 90.6%): 1 blunder, 1 mistake, 3 inaccuracies. Hart House RW 2026 R3 (White LOSS vs Huang 2094, 87.8%): 4 mistakes, 10 inaccuracies — no single blunder but accumulated drift.</p>
+
+<hr class="section-divider">
+
+<h2 class="reference">Part 6 — Full Accuracy Reference</h2>
+<p class="note">Complete per-game table will be inserted here once analysis completes (30 games, movetime-800, 2024–2026).</p>
+
+<p style="margin-top:28px; font-size:0.82em; color:#888; text-align:center;">
+  Sparring Battle Plan · Generated Dec 2026 · Quick analysis: 30 games, movetime-800, 2024–2026 · <a href="../austin-prep.html">← Back to Prep Index</a> · <a href="matchup-sergey.html">← Full Matchup Prep</a>
+</p>
+
+</body>
+</html>
