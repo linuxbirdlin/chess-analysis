@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Austin vs Noritsyn, Sergey — Sparring Prep</title>
+  <style>
+    html { color: #1a1a1a; background-color: #fdfdfd; }
+    body {
+      margin: 0 auto; max-width: 36em;
+      padding: 50px 50px 50px 50px;
+      hyphens: auto; overflow-wrap: break-word;
+      text-rendering: optimizeLegibility; font-kerning: normal;
+    }
+    @media (max-width: 600px) { body { font-size: 0.9em; padding: 12px; } h1 { font-size: 1.8em; } }
+    p { margin: 1em 0; }
+    a { color: #1a1a1a; } a:visited { color: #1a1a1a; }
+    h1, h2, h3, h4, h5, h6 { margin-top: 1.4em; }
+    ol, ul { padding-left: 1.7em; margin-top: 1em; }
+    li > ol, li > ul { margin-top: 0; }
+    blockquote { margin: 1em 0 1em 1.7em; padding: 0.4em 1em; border-left: 2px solid #e6e6e6; color: #606060; }
+    code { white-space: pre-wrap; font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace; font-size: 85%; margin: 0; hyphens: manual; }
+    pre { margin: 1em 0; overflow: auto; }
+    pre code { padding: 0; overflow: visible; overflow-wrap: normal; }
+    hr { border: none; border-top: 1px solid #1a1a1a; height: 1px; margin: 1em 0; }
+    table { margin: 1em 0; border-collapse: collapse; width: 100%; overflow-x: auto; display: block; font-variant-numeric: lining-nums tabular-nums; }
+    tbody { margin-top: 0.5em; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; }
+    th { border-top: 1px solid #1a1a1a; padding: 0.25em 0.5em; }
+    td { padding: 0.125em 0.5em 0.25em 0.5em; }
+    header { margin-bottom: 4em; text-align: center; }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Austin Lin vs Noritsyn, Sergey — Sparring Prep</h1>
+<p class="date">December 2026 · Sparring partner (not NAYCC 2026 opponent)</p>
+</header>
+
+<h1 id="austin-lin-vs-sergey-noritsyn">Austin Lin vs Sergey Noritsyn</h1>
+<p><strong>Rating differential:</strong> Austin 1959 FIDE vs Sergey 2265 FIDE (≈−306 Austin underdog)<br />
+<strong>Direct record:</strong> No formal prior encounter<br />
+<strong>Role:</strong> Sparring partner — strong IM-level training opponent<br />
+<strong>Games in dataset:</strong> 64 (Apr 2019–Feb 2026, pgnlib) · 420 all-time</p>
+
+<hr />
+
+<h2 id="quick-profile-sergey-noritsyn">Quick Profile: Sergey Noritsyn</h2>
+<ul>
+<li><strong>FIDE Rating:</strong> 2265 (Nov 2026) · born 2003 · Canada (Ontario)</li>
+<li><strong>Style:</strong> Theoretically sophisticated, sharp 1.e4 player with consistent positional understanding; university-level competitor with broad experience across Canadian majors</li>
+<li><strong>White:</strong> 1.e4 exclusively (25/30 games, 83%) → <strong>Moscow Variation B52</strong> (1.e4 c5 2.Nf3 d6 3.Bb5+) as primary Sicilian weapon (6 games); <strong>French Advance C02</strong> (3 games); Caro-Kann B12 (1 game); secondary 1.Nf3 (3 games) transposing to English/Reti</li>
+<li><strong>Black vs 1.e4:</strong> <strong>Paulsen/Taimanov-type Sicilian</strong> B40/B48 (2…e6, 8 games) as primary; <strong>Najdorf</strong> B90–B94 (4 games) as secondary; also faces Moscow B51 himself (2 games) — knows the structure both sides</li>
+<li><strong>Black vs 1.d4/1.Nf3/1.c4:</strong> Reti/English setups A09/A13/A14 (1…Nf6 2…e6 or flexible); Queen's Gambit Declined D35 (2…d5 exchange structures)</li>
+<li><strong>Key record (pgnlib, 64 games):</strong> As White 20W–7L–3D; as Black 16W–11L–7D · Overall 36W–18L–10D · Strong home-court advantage in theoretical lines</li>
+</ul>
+
+<hr />
+
+<h2 id="austin-as-white">Austin as White</h2>
+
+<h3 id="sergeys-sicilian-move-order">The Critical Question: Sergey's Move 2</h3>
+<p>When Austin plays 1.e4, Sergey's most common Black response is <strong>1…c5 2…e6</strong> (Paulsen/Taimanov-type, B40/B48 — 8 games, the plurality of his Black Sicilian games). He also plays <strong>2…d6</strong> heading for Najdorf (4 games) and may play <strong>1…e6</strong> (French — has faced French Advance as Black in C02).</p>
+
+<h3 id="if-sergey-plays-2e6">If Sergey Plays 2…e6 (Most Likely)</h3>
+<p><strong>1.e4 c5 2.Nf3 e6 → 3.d4 cxd4 4.Nxd4 Nc6</strong></p>
+<ul>
+<li>Austin's Rossolimo (3.Bb5) only triggers when Black plays 2…Nc6 — Sergey's 2…e6 move order bypasses this</li>
+<li>Play <strong>3.d4</strong> (Open Sicilian); after 3…cxd4 4.Nxd4 Nc6, Austin is in familiar Taimanov/Paulsen territory — the same structures he has studied exhaustively <em>from the Black side</em></li>
+<li>After 5.Nc3: expect B48 Taimanov (5…Qc7) or standard Paulsen setups — these are Austin's home turf reversed</li>
+<li>Austin knows the thematic plans deeply (IQP pawn play, …b5 queenside breaks, knight-on-d5 pressure) from the Black side — the mirror knowledge is a real edge here</li>
+</ul>
+
+<h3 id="if-sergey-plays-2d6">If Sergey Plays 2…d6 (Najdorf Order)</h3>
+<p><strong>1.e4 c5 2.Nf3 d6 → options at move 3</strong></p>
+<ul>
+<li>Austin could try <strong>3.Bb5+</strong> (Moscow Variation) — Sergey has faced Moscow as Black (B51, 2 games in dataset), so he knows how to handle 3…Bd7 or 3…Nc6. Not a surprise weapon.</li>
+<li>Alternatively, play <strong>3.d4</strong> (Open Sicilian) → Najdorf territory. Sergey's Najdorf (B91/B94, 6.Bg5 lines) is his secondary Sicilian and he's comfortable here.</li>
+<li>Practical recommendation: if Sergey plays 2…d6, prefer <strong>3.d4</strong> and steer toward the h4–h5 attacking setup Austin has studied (secondary Sicilian weapon). Avoid Moscow (Sergey knows B51/B52 from both sides — he uses it himself as White).</li>
+</ul>
+
+<h3 id="if-sergey-plays-french">If Sergey Plays 1…e6 (French)</h3>
+<p>Austin's fixed weapon: <strong>Tarrasch 3.Nd2</strong>. Standard preparation applies. Sergey has faced the French Advance (C02) as Black — he may play the Advance structure. Austin does not play 3.e5 (Advance); always Tarrasch (3.Nd2).</p>
+
+<h3 id="white-tactical-themes">Key Tactical Notes — Austin as White</h3>
+<ol type="1">
+<li><strong>Don't wait for Rossolimo</strong> — Sergey's 2…e6 move order means Austin should be comfortable in the Open Sicilian from move 3. Play confidently into 3.d4 rather than waiting for 2…Nc6.</li>
+<li><strong>Mirror your Black knowledge</strong> — Austin has played the Taimanov as Black many times. The Taimanov/Paulsen pawn structures from the White side are known territory. The thematic plans (d5-square control, minority attack, …b5 counterplay to watch for) are all familiar.</li>
+<li><strong>Sharpen up</strong> — Sergey's 20W–7L–3D as White shows he handles safe positions well. As the lower-rated sparring partner, Austin benefits from dynamic, unbalanced positions where tactical sharpness matters more than positional technique.</li>
+<li><strong>Exchange Caro-Kann if 1…c6</strong> — Sergey's dataset shows no documented Caro-Kann as Black, but Austin's Exchange CK (4.Bd3) is fully prepared if 1…c6 arises.</li>
+</ol>
+
+<hr />
+
+<h2 id="austin-as-black">Austin as Black</h2>
+
+<h3 id="sergeys-moscow-weapon">Sergey's Primary Weapon: Moscow Variation B52</h3>
+<p>Sergey's main Sicilian answer as White is the <strong>Moscow Variation</strong> (B52): <strong>1.e4 c5 2.Nf3 d6 3.Bb5+</strong>. He has used this in 6 of 30 White games (the most common single White ECO in his dataset), consistently appearing in 2023–2026 games.</p>
+
+<blockquote>
+<p><strong>Austin's move order permanently avoids the Moscow.</strong></p>
+</blockquote>
+
+<p>Austin plays <strong>1…c5 2.Nf3 e6</strong> (Taimanov). After 2…e6, Sergey cannot play 3.Bb5+ for the Moscow (which requires Black to have played …d6 before …e6 — the standard Moscow arises from 2…d6 3.Bb5+). With 2…e6 already played, the position is a Paulsen/Taimanov complex, not Moscow territory.</p>
+<ul>
+<li><strong>Critical: Never play 2…d6</strong> against Sergey — that's his prepared weapon. Always use Austin's standard Taimanov move order: 1…c5, 2…e6.</li>
+<li>After 2…e6: Sergey plays 3.d4 (entering Open Sicilian) → <strong>Austin is now home</strong>. 3…cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 is Austin's B47 Bastrikov — his most practiced Black position.</li>
+<li>Sergey's B52 experience is real but irrelevant to Austin's move order. The Moscow threat is a non-issue as long as Austin plays correctly on move 2.</li>
+</ul>
+
+<h3 id="after-open-sicilian">After 3.d4 — Austin in Taimanov Territory</h3>
+<p><strong>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7</strong> (B47 Bastrikov)</p>
+<ul>
+<li>Sergey's Black Sicilian repertoire is B40/B48 — meaning he plays <em>the same structures Austin plays</em>. He understands these positions from the Black side. As White against Austin's Taimanov, he may try to target Austin's Black setup with his own White Taimanov-antidote.</li>
+<li>Austin's standard plan: …a6, …d6, …Be7, …O-O, …b5 queenside counterplay. These are well-drilled lines from PAM 2026 and personal study games.</li>
+<li>Watch for the <strong>6.Ndb5 d6!</strong> line (critical rule): if Sergey plays 6.Ndb5, Austin must respond 6…d6! (not 6…Bc5?? which loses to 7.Bf4 O-O 8.Bc7!). This was the PAM 2026 R7 blunder — do not repeat.</li>
+</ul>
+
+<h3 id="if-nf3-nimzo-larsen">If Sergey Plays 1.b3 (Nimzo-Larsen)</h3>
+<p>Sergey's older database included Nimzo-Larsen games (1.b3 Bb2). Austin's response vs Nimzo-Larsen from Oct 2026 study (draw vs Sriram Sarja): <strong>1…Nf6 2.Bb2 d5!</strong> (or 2…e6 3.e3 d5) — central counter. The Nimzo-Larsen is a secondary weapon and less deeply prepared for Sergey in recent games (not observed in 2025–2026 pgnlib).</p>
+
+<h3 id="black-tactical-themes">Key Tactical Notes — Austin as Black</h3>
+<ol type="1">
+<li><strong>Play 2…e6, not 2…d6</strong> — the single most important practical rule against Sergey. 2…d6 hands him his prepared Moscow Variation; 2…e6 takes it away completely.</li>
+<li><strong>Taimanov is Austin's most practiced Black position</strong> — Sergey at 2265 is significantly stronger, but the opening is Austin's turf. Use this psychological advantage: be confident, play quickly in the first 15 moves.</li>
+<li><strong>Know the Ndb5 d6! rule cold</strong> — Sergey is sharp enough to test whether Austin knows the critical 6.Ndb5 response. This is a 2265 player; he will probe theoretical knowledge.</li>
+<li><strong>Queenside counterplay is the plan</strong> — Don't drift passively. Austin's …b5–…b4 counterplay and …Rc8 pressure are thematic and known. Execute the plan rather than reacting to Sergey's ideas.</li>
+</ol>
+
+<hr />
+
+<h2 id="tournament-statistics">Tournament Statistics (Sergey's pgnlib, 64 games)</h2>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 10%" />
+<col style="width: 20%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Notable</th></tr>
+</thead>
+<tbody>
+<tr><td>Hart House Reading Week 2026 (Feb)</td><td>4</td><td>2W–1L–1D</td><td>Beat 2100+ (A33h), lost to 2200+</td></tr>
+<tr><td>CUCC 2026 (Jan)</td><td>5</td><td>3W–1L–1D</td><td>E71 King's Indian win; D02 split</td></tr>
+<tr><td>Canadian Univ. Chess Ch. 2 (Jan 2026)</td><td>6</td><td>4W–1L–1D</td><td>Lost to Zhang, Samuel (B91)</td></tr>
+<tr><td>Toronto Open 2025 (Aug–Sep)</td><td>6</td><td>3W–1L–2D</td><td>B52 Moscow draw vs Dhaliwal; B51 draw vs Gao</td></tr>
+<tr><td>Hart House Crown 2025 (Feb)</td><td>4</td><td>2W–2L–0D</td><td>Lost to Kim, Noah; lost to Rousskikh</td></tr>
+<tr><td>Excelsior 2023</td><td>5</td><td>4W–0L–1D</td><td>Strong performance; B52 Moscow win</td></tr>
+</tbody>
+</table>
+
+<hr />
+
+<h2 id="psychological-notes">Psychological Notes (Sparring Context)</h2>
+<ul>
+<li><strong>Sergey is the clear rating favorite</strong> (−306) — these games are for Austin's training, not results. The goal is to sharpen opening preparation and handle sharp tactical complications against a significantly stronger player.</li>
+<li><strong>Play the opening confidently</strong> — Austin's Taimanov as Black and Exchange CK/Tarrasch/Open Sicilian as White are all well-prepared. Don't drift out of prepared lines early due to nerves vs a 2265 player.</li>
+<li><strong>Tactical resilience matters more than the result</strong> — Sergey's 20W–7L–3D as White shows he converts advantages cleanly. Avoid passive positions; create complications where Austin's tactical strengths can show.</li>
+<li><strong>The mirror Sicilian effect</strong> — Sergey plays B40/B48 Sicilian as Black (the same structures Austin plays). Both players know these positions deeply. This makes for sharp, well-informed battles rather than one-sided preparation gaps.</li>
+<li><strong>No Moscow preparation needed</strong> — Don't waste mental energy reviewing Moscow Variation theory. Austin's 2…e6 move order eliminates it. Trust the move order.</li>
+</ul>
+
+<hr />
+
+<h2 id="summary-cheat-sheet">Summary Cheat Sheet</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 34%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr><th>Scenario</th><th>Austin's Plan</th><th>Key Idea</th></tr>
+</thead>
+<tbody>
+<tr><td>Austin White, Sergey plays 1…c5 2…e6</td><td>Play <strong>3.d4</strong> (Open Sicilian)</td><td>Rossolimo won't trigger; use Austin's mirror knowledge of Taimanov structures</td></tr>
+<tr><td>Austin White, Sergey plays 1…c5 2…d6</td><td>Play <strong>3.d4</strong> → h4–h5 attack setup</td><td>Avoid Moscow (Sergey knows B51/B52 from both sides); aim for Austin's h4 weapon</td></tr>
+<tr><td>Austin White, Sergey plays 1…e6 (French)</td><td><strong>Tarrasch 3.Nd2</strong> — always</td><td>Austin's fixed 2026 White weapon; never 3.e5 Advance</td></tr>
+<tr><td>Austin Black vs Sergey's 1.e4</td><td><strong>1…c5 2.Nf3 e6</strong> (Taimanov)</td><td>Blocks Moscow entirely; Sergey must play 3.d4 into Austin's home territory</td></tr>
+<tr><td>Austin Black — CRITICAL DO NOT</td><td><strong>NEVER 2…d6</strong> against Sergey</td><td>2…d6 invites Moscow B52 — Sergey's most-used weapon (6 games)</td></tr>
+<tr><td>Austin Black — Ndb5 test</td><td>After 5.Nc3, if 6.Ndb5: play <strong>6…d6!</strong></td><td>NOT 6…Bc5?? — bishop trap loses the game by move 10 (PAM 2026 R7 lesson)</td></tr>
+<tr><td>Austin Black vs 1.b3 (rare)</td><td><strong>1…Nf6 2.Bb2 d5!</strong></td><td>Central counter vs Nimzo-Larsen; Oct 2026 confirmed draw vs Sriram Sarja</td></tr>
+</tbody>
+</table>
+
+<hr />
+<p style="text-align:center; font-size:0.85em; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+</p>
+</body>
+</html>
