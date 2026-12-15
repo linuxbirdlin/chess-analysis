@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Yao, Henry — NAYCC 2026</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Yao, Henry</h1>
+<div class="subtitle">
+  <span><strong>NAYCC 2026 Potential Opponent</strong></span>
+  <span>Henry: 2025 FIDE · Canada · 2010-born</span>
+  <span>Austin: 1959 FIDE · <strong>−66 Austin underdog</strong></span>
+  <span>No direct encounter · 87 OTB+online games in dataset (2019–2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Henry Yao is Austin's highest-rated Canadian opponent at 2025 FIDE. As Black, Henry is a committed <strong>French Defence specialist</strong> with 17+ documented games across all French systems (Advance C02, Exchange C01, Tarrasch C06, Rubinstein C10, Classical C14). This is Austin's clearest opening prep advantage in the entire Canadian field — Austin plays Tarrasch 3.Nd2 as White, which is the exact system Henry faces most. As White, Henry plays 1.e4 exclusively with Italian C54/C50 vs 1...e5. Austin plays Taimanov Sicilian 2...e6 as Black — sidestepping Henry's Italian repertoire entirely.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Henry as White (43 games, pgnlib)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> (41/43 games — B/C ECOs)</li>
+      <li><strong>Italian C54/C50</strong> (9 games) — primary vs 1...e5; both Classical (c3+d4) and Giuoco Piano</li>
+      <li><strong>Tarrasch French C08</strong> (2 games) — plays 3.Nd2 as White, same as Austin's weapon</li>
+      <li>Moscow B52 (3 older 2019 games) — Sicilian 2...d6 → 3.Bb5+; not seen in recent games</li>
+      <li>Open Sicilian B33 (4 games, mostly online/2019) — not his current weapon</li>
+      <li>W–L–D as White (all games): 19W–10L–14D</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Henry as Black (44 games, pgnlib)</h3>
+    <ul>
+      <li><strong>French Defence primary</strong> — 17+ games across ALL systems:</li>
+      <li>Advance C02 (5g), Exchange C01 (5g), Tarrasch C06 (3g), Rubinstein C10 (2g), Classical C14 (2g)</li>
+      <li>Most recent (2026): C10 Rubinstein vs Noritsyn 2444 (loss), C06 Tarrasch vs Qian 2103 (draw)</li>
+      <li>Also: 1...e5 Italian C54 (3 games) as secondary vs 1.e4</li>
+      <li>QGA D27 (3g) + Slav D13 (2g) + QGD structures vs 1.d4</li>
+      <li>W–L–D as Black (all games): 17W–19L–8D</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Accuracy Profile (analysis in progress)</h3>
+    <ul>
+      <li>Stockfish movetime-800 running on latest 64 games (2019–2026), 8 threads</li>
+      <li>At 2025 FIDE, expected average: 88–93%</li>
+      <li>Update when <code>scripts/data/henry-yao-analysis-results.json</code> completes</li>
+      <li>Key question: French Defence accuracy as Black (is it his best-prepared system?)</li>
+      <li>Key question: accuracy in CYCC/Canada Closed vs weaker opposition (online games inflate stats)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Facts for Austin</h3>
+    <ul>
+      <li><strong>Austin's Tarrasch is the weapon</strong> — Henry plays French as Black; Austin plays 3.Nd2 Tarrasch as White. Henry has played this exact system (C06 Tarrasch 3...c5 Nc6 Be7) and Austin has practiced the Guimard (3...Nc6) in study. Direct prep advantage.</li>
+      <li><strong>Beat Heye Gao</strong> (Ontario Open Crown 2026 C54) — Henry plays up well vs ~2000 opposition</li>
+      <li><strong>Drew Nolan Wu 2148</strong> (CYCC 2026 as Black) — strong recent Black result</li>
+      <li><strong>Austin's Taimanov sidesteps Henry's Italian</strong> — Henry's White weapon (Italian C54) is irrelevant once Austin plays 1...c5 2...e6</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Henry as Black vs 1.e4 — Variation Breakdown (pgnlib, 2019–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>French Defence — all systems (C01/C02/C06/C10/C14)</strong></td><td>17+</td><td>~45%</td><td>Tarrasch 3.Nd2 (Austin's fixed weapon) — DIRECT PREP ADVANTAGE</td>
+    </tr>
+    <tr>
+      <td>French Advance C02 (3.e5)</td><td>5</td><td>~13%</td><td>Austin plays 3.Nd2 — Henry faces Tarrasch, not Advance. If Henry plays ...c5 Qxd5 structure, standard Tarrasch reply.</td>
+    </tr>
+    <tr>
+      <td>French Exchange C01</td><td>5</td><td>~13%</td><td>After 1.e4 e6 2.d4 d5 3.exd5 exd5, Austin has symmetrical pawn structure. Austin plays 3.Nd2 so this branch is impossible — Henry plays exchange AGAINST 3.exd5.</td>
+    </tr>
+    <tr>
+      <td>French Tarrasch C06 (3.Nd2 c5 Nc6 Be7)</td><td>3</td><td>~8%</td><td>Austin plays 3.Nd2 → Henry's C06 response (3...c5) is well-known territory. Austin's study includes C07/C08 Tarrasch lines.</td>
+    </tr>
+    <tr>
+      <td>French Rubinstein C10 (3.Nc3 dxe4)</td><td>2</td><td>~5%</td><td>Austin plays 3.Nd2 (not 3.Nc3) so Rubinstein requires White to play Nc3. Austin's 3.Nd2 leads instead to Guimard (3...Nc6) or standard Tarrasch (3...Nf6, 3...c5).</td>
+    </tr>
+    <tr>
+      <td>1...e5 Italian C54 (secondary)</td><td>3</td><td>~8%</td><td>Austin plays Italian 3.Bc4 — standard; Henry played C54 vs Heye Gao AND Dhaliwal. Austin knows Italian from his own games.</td>
+    </tr>
+    <tr>
+      <td>Sicilian / other (rare as Black)</td><td>&lt;3</td><td>&lt;8%</td><td>Not Henry's primary weapon. If 1...c5, Austin plays Rossolimo (2...Nc6) or Moscow (2...d6).</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2026 picture:</strong> Henry's most recent Black games (Sep 2026 Toronto Open): C10 Rubinstein vs Noritsyn 2444 (loss), C06 Tarrasch vs Qian 2103 (draw). Both French. CYCC Jul 2026: draw vs Nolan Wu as Black. French is confirmed as his current defence. Austin's Tarrasch 3.Nd2 (not 3.Nc3) means Henry cannot play the Rubinstein (requires 3.Nc3 to exchange on e4). Henry will play the Tarrasch-structure lines (C03–C09) against Austin.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1 WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Tarrasch French (Austin's Home Territory)</h2>
+
+<div class="callout callout-blue">
+  <strong>Core advantage:</strong> Henry plays French Defence as Black in ~45% of his games. Austin plays Tarrasch 3.Nd2 — his fixed French weapon since 2026. This matchup puts Henry in Austin's most-practiced territory. Henry's specific French system against 3.Nd2 will be a Tarrasch structure (C03–C09), and Austin has practiced these lines in study games.
+</div>
+
+<h3>Branch A1: Henry plays 1...e6 (French) → Tarrasch 3.Nd2 (MOST LIKELY)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">A1 — French Defence 1...e6 → Tarrasch 3.Nd2 (confirmed in 17+ games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3. Nd2</span> <span class="note">[key-move: Tarrasch — Austin's fixed French weapon; NEVER 3.e5 Advance]</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4. e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">5. Bd3</span> <span class="mv-z">c5</span>
+  <span class="mv-a">6. c3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">7. Ne2</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">8. cxd4</span> <span class="mv-z">f6</span>
+  <span class="mv-a">9. exf6</span> <span class="mv-z">Nxf6</span>
+  <span class="mv-a">10. Nf3</span>
+</div>
+<p><strong>Main Tarrasch plan (3...Nf6 4.e5):</strong> Austin advances 4.e5 Nfd7 5.Bd3 c5 6.c3 — the standard Tarrasch. Henry has played this structure (C06 Be7, C03 Nd2) in multiple games. After 7.Ne2 cxd4 8.cxd4, Austin has an IQP position — his comfort zone. 10.Nf3 → standard development towards 0-0 Qe1-h4 attack. Austin has study wins in C04 Tarrasch Guimard (3...Nc6) against Shon Lazarev and PAM 2026 wins in C07/C08 structures.</p>
+<div class="move-line">
+  <span class="note">Alternative: if Henry plays 3...c5 immediately (C07/C08 Tarrasch Open):</span>
+  <span class="mv-a">3. Nd2</span> <span class="mv-z">c5</span>
+  <span class="mv-a">4. exd5</span> <span class="mv-z">exd5</span>
+  <span class="mv-a">5. Ngf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">6. Bb5</span> <span class="mv-z">Bd6</span>
+  <span class="mv-a">7. dxc5</span> <span class="mv-z">Bxc5</span>
+  <span class="mv-a">8. O-O</span>
+</div>
+<p><strong>C07/C08 Tarrasch Open:</strong> After 3...c5 4.exd5 exd5 (Chistyakov), Austin enters an IQP position. 6.Bb5 pins the c6 knight; 7.dxc5 Bxc5 8.0-0 — standard development. Austin has PAM 2026 R6 win in C08 structure (vs 1694 Elo). Henry's C06 (3...c5 with ...Be7 ...Nc6) transposes into this territory. This is Austin's most practiced middlegame structure.</p>
+</div>
+
+<h3>Branch A2: Henry plays 1...e5 → Italian 3.Bc4 (secondary, 3 documented games)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">A2 — 1...e5 → Italian 3.Bc4 (Henry has 3 C54 games as Black)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bc4</span> <span class="note">[key-move: Italian — Austin's vs 1...e5 weapon]</span> <span class="mv-z">Bc5</span>
+  <span class="mv-a">4. c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. d4</span> <span class="mv-z">exd4</span>
+  <span class="mv-a">6. cxd4</span> <span class="mv-z">Bb4+</span>
+  <span class="mv-a">7. Nc3</span> <span class="mv-z">Nxe4</span>
+  <span class="mv-a">8. O-O</span>
+</div>
+<p><strong>Italian Classical C54:</strong> Henry plays 1...e5 occasionally (beat Heye Gao C54, lost to Dhaliwal C54). After 3.Bc4 Bc5 4.c3 Nf6 5.d4, Austin enters the Italian Classical — IQP structure he knows. 8.0-0 → Nb5-d4 plans or Re1 pressuring e4. Austin has study wins in Italian (C54 vs Heye Gao Oct 2026). NOT Ruy Lopez — Austin uses Italian 3.Bc4.</p>
+<p class="note">Henry has 3 C54 games as Black and plays Italian as White too — he knows this structure from both sides. Austin's prep advantage is smaller here than in the French. If Henry plays 1...e5, the game becomes more symmetrical.</p>
+</div>
+
+<h3>Branch A3: Henry plays 1...c5 (Sicilian) → Rossolimo or Moscow</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">A3 — 1...c5 Sicilian (less common for Henry as Black)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="note">If 2...Nc6 → Rossolimo:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bb5</span> <span class="note">[key-move: Rossolimo]</span> <span class="mv-z">g6</span>
+  <span class="mv-a">4. Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5. d3</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">6. h4</span>
+</div>
+<div class="move-line">
+  <span class="note">If 2...d6 → Moscow:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">3. Bb5+</span> <span class="note">[key-move: Moscow — same as Austin's standard]</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">4. a4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Nc3</span>
+</div>
+<p><strong>Notes:</strong> Henry rarely plays Sicilian as Black. His documented Sicilian games as Black are sparse and mostly old. If he plays 1...c5, Austin applies standard weapons: Rossolimo (3.Bb5) if 2...Nc6, Moscow (3.Bb5+) if 2...d6. The Exchange Rossolimo (4.Bxc6 dxc6 5.d3) followed by h4! is Austin's secondary Sicilian line.</p>
+</div>
+
+<h3>Branch A4: Henry plays something rare (1...d5, 1...b6, 1...g6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">A4 — Rare Black responses</label>
+<div class="acc-content">
+<p><strong>1...d5 Scandinavian:</strong> 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 Nf6 5.Nf3 — standard development. Henry has no documented Scandinavian games as Black.</p>
+<p><strong>1...g6 Modern/Pirc:</strong> 2.d4 Bg7 3.Nc3 d6 4.Nf3 — classical setup. Henry has played 1...g6 as White but rarely as Black. If it arises, Austin builds solidly with Nc3+Nf3+Be2.</p>
+<p class="note">Henry's French repertoire is so dominant as Black that spending significant time on alternatives is not warranted. Focus on French Tarrasch (A1) and Italian (A2).</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>IQP kingside attack (Tarrasch)</td>
+      <td>Branch A1 after cxd4: Bd3+Ne2+Nf3 → Qe2-h5 or f4-f5</td>
+      <td>IQP position — Austin's comfort zone. Henry has less IQP defense experience from Black's side.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Tarrasch Guimard (3...Nc6) specific</td>
+      <td>3.Nd2 Nc6 4.Ngf3 Nf6 5.e5 Nd7 6.Nb3 → queenside minority attack</td>
+      <td>Austin has practiced C04 Guimard with specific wins (Shon Lazarev Oct 2026). If Henry plays 3...Nc6, Austin is in known territory.</td>
+    </tr>
+    <tr>
+      <td>Italian c3+d4 IQP</td>
+      <td>Branch A2: 4.c3 5.d4 — same IQP theme in different opening</td>
+      <td>IQP from Italian — Austin recognizes the structure from his own games vs Heye Gao.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2 BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sidesteps Henry's Italian</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Henry plays 1.e4 exclusively and uses Italian C54/C50 as his primary weapon vs 1...e5. Austin's Taimanov Sicilian (1...c5 2...e6) completely avoids the Italian — Henry's most-prepared structure. After Austin's 1...c5, Henry's historical Moscow B52 (3 games, all 2019) is outdated; his current Sicilian White approach is not well documented. Austin enters the Taimanov with opening prep advantage.
+</div>
+
+<h3>Branch B1: Henry plays 1.e4 → Taimanov Sicilian (STANDARD)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">B1 — 1.e4 → Taimanov Sicilian 1...c5 2...e6 (Austin's fixed Black weapon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4. Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5. Nc3</span> <span class="mv-a">Qc7</span>
+  <span class="note">[key-move: B47 Bastrikov — Austin's standard Taimanov]</span>
+  <span class="mv-z">6. Be3</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7. f3</span> <span class="mv-a">b5</span>
+  <span class="mv-z">8. Qd2</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">9. g4</span> <span class="mv-a">Nxd4</span>
+  <span class="mv-z">10. Bxd4</span> <span class="mv-a">d6</span>
+</div>
+<p><strong>Plan:</strong> Austin's standard Taimanov B47. Henry's historical Sicilian weapon as White was Moscow B52 (from 2019 games when he was 9 years old). His current approach vs Sicilian is unclear — recent games show Italian structures. If Henry plays 2.Nf3 3.d4 (Open Sicilian), Austin enters English Attack Taimanov. 9...Nxd4! gives Black active queenside counterplay. Austin has 6+ study games in this exact structure. Henry's Taimanov experience as White is minimal.</p>
+</div>
+
+<h3>Branch B2: Henry plays 1.e4 → plays Moscow 3.Bb5+ (older weapon)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">B2 — If Henry tries 2.Nf3 d6 3.Bb5+ (his 2019-era Moscow)</label>
+<div class="acc-content">
+<div class="callout callout-green">
+  <strong>Austin's move order prevents Moscow entirely.</strong> Austin plays 1...c5 2...e6 (never 2...d6). After 2.Nf3 e6, Henry cannot play 3.Bb5+ as Moscow (which requires Black to have played 2...d6). If Henry plays 3.Bb5 (Rossolimo-like), Austin responds 3...Nc6 → standard Taimanov-Rossolimo hybrid.
+</div>
+<div class="move-line">
+  <span class="note">If Henry plays 3.Bb5 (Rossolimo) after 2...e6:</span>
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Bb5</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">4. Bxc6</span> <span class="mv-a">dxc6</span>
+  <span class="mv-z">5. d3</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">6. Qe2</span> <span class="mv-a">Be7</span>
+</div>
+<p><strong>Notes:</strong> If Henry plays 3.Bb5 (Rossolimo) after Austin's 2...e6, Austin plays 3...Nc6. After 4.Bxc6 dxc6, Austin has the double c-pawn structure — solid, slightly cramped but sound. Austin understands this IQP-adjacent structure from his own White Rossolimo games.</p>
+</div>
+
+<h3>Branch B3: Henry plays 1.e4 and Austin accidentally plays 2...d6 (don't do this)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">B3 — Warning: never play 2...d6 as Black</label>
+<div class="acc-content">
+<div class="callout callout-danger">
+  <strong>⚠️ NEVER play 2...d6 as Black.</strong> Austin's move order is ALWAYS 1...c5 2...e6. Playing 2...d6 would invite Henry's historical Moscow B52 (3.Bb5+) or Chekhover B53, giving Henry home preparation from his 2019-era games. Austin's correct order: <span class="mv-a">1...c5 2...e6</span>.
+</div>
+</div>
+
+<h3>Branch B4: Henry plays 1.d4 or 1.c4 (very rare — he plays 1.e4 almost exclusively)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">B4 — If Henry plays 1.d4 or 1.c4 (less than 5% of his games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="note">vs 1.d4 → Nimzo-Indian:</span>
+  <span class="mv-z">1. d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2. c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Nc3</span> <span class="mv-a">Bb4</span>
+  <span class="note">[Nimzo-Indian Bxc3+ — Austin's fixed 1.d4 response]</span>
+</div>
+<p><strong>Notes:</strong> Henry plays 1.e4 in 41/43 White games — 1.d4 or 1.c4 is a genuine surprise. If it occurs, Austin plays Nimzo-Indian (3...Bb4 Bxc3+ ...b6/...Ba6/...Ne4). Henry has zero documented 1.d4 games in the pgnlib — this is purely a theoretical preparation note.</p>
+</div>
+
+<!-- Critical Taimanov rule -->
+<div class="callout callout-danger">
+  <strong>⚠️ MANDATORY — 6.Ndb5 d6! rule:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5: play <strong>6…d6!</strong> immediately. NEVER 6…Bc5?? — bishop trap loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → 7.Bf4 Nf6 8.Bg5 a6 9.Na3 → normal game.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Stockfish analysis running</strong> — latest 64 games (2019–2026, most recent 64 of 87), movetime-800, 8 threads. Update this section when <code>scripts/data/henry-yao-analysis-results.json</code> is fully populated.
+</div>
+
+<h3>Known Error Patterns (pending full analysis)</h3>
+<p class="note">Error patterns will be populated once the analysis completes. Key questions: (1) accuracy in French Defence as Black — is it his best-prepared system or does accuracy drop vs non-standard White responses?; (2) performance in CYCC/Canada Closed classical OTB vs online games; (3) how does accuracy trend from 2022 (older games, lower Elo) to 2026 (current 2025 FIDE)?</p>
+
+<h3>Psychological Notes</h3>
+<ul style="padding-left:18px; line-height:2">
+  <li><strong>French specialist with structural knowledge:</strong> Henry has played French in every format and against every White system. This is not incidental — it is a deliberately cultivated repertoire. Austin's Tarrasch 3.Nd2 is the right weapon but should not be assumed to be unfamiliar to Henry; he may have studied the Tarrasch structure from Black's perspective specifically.</li>
+  <li><strong>Plays up well:</strong> Drew Nolan Wu (2148) at CYCC 2026 as Black, beat Heye Gao (2003) at Ontario Open Crown 2026 as White. Henry performs at or above 2025 FIDE level vs strong opposition.</li>
+  <li><strong>2010-born (younger than Austin):</strong> Henry is roughly the same generation — not a junior Austin can dismiss. At 2025 FIDE and 15-16 years old in 2026, Henry is still improving rapidly. His CYCC and Canada Closed performances show consistent tournament play.</li>
+  <li><strong>Austin's opening prep advantage is real but narrow:</strong> The Tarrasch French gives Austin a structural edge, but Henry's Black record (17W-19L-8D overall, including many weaker opposition) suggests the French does not win Henry games by itself. Austin should aim for middlegame complexity where his tactical style (knight sacs, IQP attacks) can decide the game.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4 IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift1" checked>
+<label class="acc-label" for="ift1">Austin as White — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Henry plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1…e6 (French) → 2.d4 d5 3.Nd2</td>
+        <td><strong>3.Nd2 (Tarrasch) — NEVER 3.e5 Advance, NEVER 3.Nc3</strong></td>
+        <td>Austin's fixed French weapon. Henry plays this in ~45% of games. Austin has study wins in C04 (Guimard), C07/C08 (Open Tarrasch). PAM 2026 win in C08 structure.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>3...c5 (Tarrasch Open, C07/C08)</td>
+        <td><strong>4.exd5 exd5 5.Ngf3 Nc6 6.Bb5 Bd6 7.dxc5 Bxc5 8.O-O</strong></td>
+        <td>IQP position — Austin's comfort zone. 6.Bb5 pins c6 knight immediately. Henry played C06 (3...c5 with ...Be7) recently vs Qian 2103.</td>
+      </tr>
+      <tr>
+        <td>3...Nf6 (main Tarrasch, C03/C05)</td>
+        <td><strong>4.e5 Nfd7 5.Bd3 c5 6.c3 Nc6 7.Ne2 cxd4 8.cxd4 f6 9.exf6</strong></td>
+        <td>Standard IQP attack plan. After 10.Nf3, Austin aims for Qe1-h4 attack or Nf4+Ne6. Henry has less Black experience in this IQP structure as the attacked side.</td>
+      </tr>
+      <tr>
+        <td>3...Nc6 (Guimard, C04)</td>
+        <td><strong>4.Ngf3 Nf6 5.e5 Nd7 6.Nb3 → queenside minority attack</strong></td>
+        <td>Austin has specific C04 Guimard wins in study (Oct 2026 vs Shon Lazarev). The Nb3 repositioning gives White a slight edge. Henry's Guimard experience may be limited.</td>
+      </tr>
+      <tr>
+        <td>1…e5 → Italian territory</td>
+        <td><strong>3.Bc4 Bc5 4.c3 Nf6 5.d4 — Italian Classical</strong></td>
+        <td>Austin's vs-1...e5 weapon. Henry has 3 C54 games as Black — he knows Italian from both sides. Expect a solid game; aim for IQP.</td>
+      </tr>
+      <tr>
+        <td>1…c5 → Sicilian (rare)</td>
+        <td><strong>3.Bb5 (if 2...Nc6 Rossolimo) or 3.Bb5+ (if 2...d6 Moscow)</strong></td>
+        <td>Austin's standard Sicilian weapons. Henry's Sicilian-as-Black experience is sparse and old (2019). Austin has theoretical advantage.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift2" checked>
+<label class="acc-label" for="ift2">Austin as Black — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Henry plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1.e4 → 2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>1...c5 2...e6 → Taimanov B47/B48</strong></td>
+        <td>Austin's fixed Black weapon. Henry's Italian preparation (C54) is irrelevant after 1...c5. If Henry plays Open Sicilian, Austin enters English Attack Taimanov — 6+ study games.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1.e4 c5 2.Nf3 e6 3.Bb5 (Rossolimo-attempt)</td>
+        <td><strong>3...Nc6 4...Nge7 5...a6 → IQP structure</strong></td>
+        <td>Austin knows IQP from Black vs Rossolimo. Henry's Moscow B52 (from 2019) requires 2...d6 — Austin's 2...e6 blocks it entirely.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1.e4 → Italian (hoping for 1...e5)</td>
+        <td><strong>Austin never plays 1...e5 — plays 1...c5 2...e6 always</strong></td>
+        <td>Henry's entire White repertoire (Italian C54/C50) assumes opponent plays 1...e5. Austin's Taimanov bypasses it completely. Henry's preparation is wasted.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>5.Nc3 Qc7 6.Ndb5 (Taimanov trap)</td>
+        <td><strong>6…d6! (MANDATORY — not Bc5??)</strong></td>
+        <td>Critical: 6…Bc5?? → loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → normal game.</td>
+      </tr>
+      <tr>
+        <td>1.d4 (very rare — Henry 1.e4 in 95%+ games)</td>
+        <td><strong>1...Nf6 2...e6 3...Bb4 → Nimzo-Indian Bxc3+</strong></td>
+        <td>Austin's fixed 1.d4 response. Henry has essentially no 1.d4 games documented.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift3" checked>
+<label class="acc-label" for="ift3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:2">
+    <li><strong>Austin's biggest edge is as White in the Tarrasch French</strong> — this is the clearest prep advantage in the entire Canadian field. Henry plays French in ~45% of his Black games; Austin's Tarrasch is his most-practiced White weapon. The first 15 moves as White should be pure preparation territory for Austin.</li>
+    <li><strong>As Black, Austin's Taimanov makes Henry's preparation irrelevant</strong> — Henry has prepared Italian C54 as White. Austin's 1...c5 2...e6 means Henry can never play Italian unless Austin plays 1...e5 (which Austin never does). Henry's most-prepared structure is useless.</li>
+    <li><strong>The IQP theme runs through all likely games</strong> — Tarrasch French (Austin White), Italian Classical (Austin White), Taimanov (Austin Black vs Open Sicilian). Austin thrives in IQP positions tactically. Henry's IQP defense experience from Black's side is less documented.</li>
+    <li><strong>Henry beat Heye Gao and drew Nolan Wu</strong> — do not underestimate. At 2025 FIDE and still improving, Henry is a legitimate threat. Austin's prep advantage must translate into concrete middlegame superiority, not assumed victory from the opening.</li>
+    <li><strong>At −66, this is the tightest rating gap in the Canadian non-sparring field</strong> — Dhaliwal (−109), Zhang (−162), Kot (−232) are all bigger underdogs. Henry is Austin's closest competitive peer among new Canadian players.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/henry-yao-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+</div>
+<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
+  <li>French Defence accuracy as Black — does accuracy hold in C06/C10 structures or drop vs less familiar French systems?</li>
+  <li>Accuracy trend over time (2022 CYCC games vs 2026 CYCC/Toronto Open) — is improvement monotonic?</li>
+  <li>Results vs 2000+ opposition: beat Gao (2003), drew Wu (2148), drew Qian (2103), lost to Noritsyn (2444) — accuracy in those specific games</li>
+  <li>Italian games as White (C54) — accuracy in his primary White weapon</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
+<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Full accuracy table pending.</strong> Once <code>scripts/data/henry-yao-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
+</div>
+
+<p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-daniel-zhang-gm.html">Daniel Zhang GM Plan</a>
+</p>
+
+</body>
+</html>
