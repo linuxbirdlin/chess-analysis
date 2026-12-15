@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Terry, Joshua</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Terry, Joshua</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Joshua: 2076 FIDE · Canada · 1999-born</span>
+  <span>Austin: 1959 FIDE · <strong>−117 Austin underdog</strong></span>
+  <span>No direct encounter · 45 games in dataset (May 2019–Aug 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Joshua Terry is a 2076 FIDE Canadian player (1999-born) who plays <strong>1.d4/1.Nf3 exclusively as White</strong> — no 1.e4 documented across 24 White games. His main weapons are Neo-Grünfeld D70 structures and English/Reti setups. As Black vs 1.e4, Terry plays <strong>Sicilian 1...c5</strong> primarily (B51 Moscow exposure confirmed, B22 Alapin handled) with 1 documented 1...e5 game (CC2026). Austin's prep advantages: <strong>Taimanov Sicilian sidesteps all Terry's White preparation</strong> (Terry has no 1.e4 experience), and Austin's Moscow 3.Bb5+ hits Terry's most common Black response. The −117 gap is real but Terry has struggled against strong 2300+ players (lost to Fedorowicz 2321, Han 2402, Chiku-Ratte 2331).
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Terry as White (24 games)</h3>
+    <ul>
+      <li><strong>1.d4/1.Nf3</strong> exclusively — no 1.e4 in 24 White games</li>
+      <li><strong>Neo-Grünfeld D70</strong> (3g) — but 0W-3L record; structural weakness</li>
+      <li>KID structures <strong>E60/E62/E68</strong> (3g) — King's Indian Attack or d4+Nf3 setups</li>
+      <li>English/Reti <strong>A15/A20/A21/A30</strong> (4g) — 1.Nf3 or 1.c4 flexible systems</li>
+      <li>Catalan/QP <strong>E00/E01/D02</strong> (3g) — d4+c4 without early Nc3 possible</li>
+      <li>No clear Nimzo counter documented — uncertain how he faces 3...Bb4</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Terry as Black (21 games)</h3>
+    <ul>
+      <li><strong>Sicilian 1...c5 primary</strong> — B51 (Moscow exposure, 2019), B22 (Alapin DRAW 2026), B23m (Grand Prix faced)</li>
+      <li><strong>1...e5 documented</strong> — C44 King's Pawn DRAW vs Jaferian 2231 (CC2026) — occasional alternative</li>
+      <li>vs 1.d4: <strong>Nimzo-Indian E43/E46/E49</strong> (3g) + KID <strong>E60/E90</strong> (2g) — dual repertoire</li>
+      <li>Dataset thin (21 Black games) — conclusions tentative</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>D70 Neo-Grünfeld: 0W-3L</strong> as White — lost to Yang Jingyun 2122, Yang Larry 2108, Chen Max — consistent structural collapse</li>
+      <li>Struggled vs 2300+ players: 0W in games vs Fedorowicz 2321, Han 2402, Chiku-Ratte 2331, Preotu 2467</li>
+      <li>Royal City 2025: 2W-5L-1D (heavy losses to strong players despite having White in several)</li>
+      <li><strong>Accuracy patterns: PENDING</strong> — Stockfish analysis running</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>Overall: 20W-19L-6D across 45 games (May 2019–Aug 2026)</li>
+      <li>As White: 11W-10L-3D · As Black: 9W-9L-3D — balanced but sub-.500</li>
+      <li>Beat Cummings 2252 (Royal City 2025, Black E90 KID) — his strongest documented win</li>
+      <li>Canadian Closed 2026: beat weaker players (1570–1971), drew/lost to 2231+ opponents</li>
+      <li>US Open 2026: played vs ~1800–2200 field — 2 OTB games documented (1 draw, 1 draw)</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation frequency table: Terry as Black vs 1.e4 -->
+<h3>Terry as Black vs 1.e4 — Documented Responses</h3>
+<table>
+  <thead>
+    <tr><th>Response</th><th>Games</th><th>Evidence</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Sicilian 1...c5</strong> (primary)</td>
+      <td>3+ documented</td>
+      <td>B51 Moscow (2019), B22 Alapin DRAW Abbott 1824 (US Open 2026), B23m Grand Prix faced</td>
+      <td><strong>Moscow 3.Bb5+</strong> if 2...d6; Rossolimo 3.Bb5 if 2...Nc6</td>
+    </tr>
+    <tr>
+      <td>1...e5 (secondary)</td>
+      <td>1 documented</td>
+      <td>C44 DRAW vs Jaferian 2231 (CC2026) — may be situational</td>
+      <td>Italian 3.Bc4 (Austin's 1.e4 e5 weapon, NOT Ruy Lopez)</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Primary threat:</strong> Sicilian 1...c5 is Terry's established Black vs 1.e4. The B51 ECO (Ontario op 2019, Terry as Black vs Gao) confirms he plays 2...d6 Sicilian and has faced Moscow 3.Bb5+. Treat Sicilian as the main scenario with 1...e5 Italian as secondary.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: Moscow 3.Bb5+ (B51) + Italian fallback</h2>
+<div class="callout callout-blue">
+  Terry plays Sicilian 1...c5 as his primary Black defense vs 1.e4. Austin fires Moscow 3.Bb5+ when Terry plays 2...d6 — a line Terry has faced and must prepare for. If Terry plays 2...Nc6, Rossolimo 3.Bb5 applies (Austin's standard weapon). The goal is to reach positions where Terry's 1.d4 experience is irrelevant and his relatively thin 1.e4 Black dataset is exposed.
+</div>
+
+<h3>Branch A1 — Moscow Sicilian 3.Bb5+ (main line, Terry plays 2...d6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: Moscow 3.Bb5+ — 1.e4 c5 2.Nf3 d6 3.Bb5+</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5+</span></span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">e6</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span> <span class="mv-z">Be7</span>
+    <span class="mv-a">10.Nc3</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">11.d5</span>
+  </div>
+  <p class="note">After 3...Bd7 4.Bxd7+ Qxd7: White exchanges the bishop for the dark-squared bishop, eliminating Terry's key defensive piece. 5.O-O activates immediately; 6.c3 prepares d4 after proper development. 11.d5 locks the pawn structure — White has a space advantage on the kingside and can push with e5.</p>
+  <p>The key idea: by exchanging on d7, White breaks up Black's bishop pair and leaves the d6 pawn vulnerable. With d4-d5, Austin can aim for the typical Sicilian anti-Dragon structure — heavy pieces on the e-file, knight maneuver to f5. Terry has seen this in one game (2019) but his overall Sicilian as Black dataset is thin; fresh preparation difficulty is real.</p>
+
+  <h3>Alternative: 3...Nd7 (Nimzo-Indian-like delay)</h3>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.Bb5+</span> <span class="mv-z">Nd7</span>
+    <span class="mv-a">4.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">5.Nxd4</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">6.Nc3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">7.<span class="key-move">Bxd7+</span></span> <span class="mv-z">Bxd7</span>
+    <span class="mv-a">8.O-O</span> <span class="mv-z">e6</span>
+    <span class="mv-a">9.b3</span> <span class="mv-z">Be7</span>
+    <span class="mv-a">10.Bb2</span>
+  </div>
+  <p class="note">After 3...Nd7: White takes on d4, then recaptures to maintain control. 7.Bxd7+ forces Black to recapture with bishop (inferior to queen recapture), leaving the d6 pawn weak and the queenside underdeveloped. 9.b3+Bb2 builds a battery pointing at the g7 pawn.</p>
+</div>
+
+<h3>Branch A2 — Rossolimo 3.Bb5 (if Terry plays 2...Nc6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Rossolimo 3.Bb5 — 1.e4 c5 2.Nf3 Nc6 3.Bb5</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">6.<span class="key-move">h4!</span></span> <span class="mv-z">h6</span>
+    <span class="mv-a">7.h5</span> <span class="mv-z">g5</span>
+    <span class="mv-a">8.Nc3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">9.Be3</span>
+  </div>
+  <p class="note">Austin's established Exchange Rossolimo line: 4.Bxc6 dxc6 damages Black's pawn structure. 6.h4! is Austin's deviation — exploiting the g6 fianchetto by launching a pawn storm before Black can consolidate. This line is well-practiced by Austin (used in multiple study games and prep plans).</p>
+  <p>If Black doesn't play 3...g6: after 3...e6 4.O-O Nge7 5.c3 a6 6.Ba4 b5 7.Bc2 or the main Rossolimo positional lines apply. The key is White keeps a solid center while Black's doubled c-pawns are long-term targets.</p>
+</div>
+
+<h3>Branch A3 — Italian 3.Bc4 (if Terry plays 1...e5)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Italian 3.Bc4 — 1.e4 e5 2.Nf3 Nc6 3.Bc4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bc4</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.c3</span> <span class="mv-z">Bc5</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">6.O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">a6</span>
+    <span class="mv-a">8.Bb3</span> <span class="mv-z">Ba7</span>
+    <span class="mv-a">9.h3</span>
+  </div>
+  <p class="note">Austin plays Italian 3.Bc4 — NEVER Ruy Lopez. After 3...Nf6 4.c3 d4-prep: 5.d3 keeps the tension without opening the center prematurely. Giuoco Piano (Italian Classical C54) — Austin has practice from study games vs Heye Gao. The Re1+h3 maneuver secures the e-pawn and prevents ...Bg4 pins.</p>
+  <p>Terry played 1...e5 once (CC2026 vs Jaferian 2231, draw). It is likely situational, but Austin should know this line. In the C44 game Terry drew a 2231 player, suggesting some preparation with 1...e5. Italian positions are generally favorable for the better-prepared side.</p>
+</div>
+
+<h3>Branch A4 — If Terry avoids all Sicilian theory (unusual setups)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Austin's sidestep if Terry plays 1...e6 or 1...d5</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+    <span class="mv-a">3.<span class="key-move">Nd2</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.e5</span> <span class="mv-z">Nfd7</span>
+    <span class="mv-a">5.Bd3</span> <span class="mv-z">c5</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">7.Ne2</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">8.cxd4</span> <span class="mv-z">f6</span>
+    <span class="mv-a">9.exf6</span>
+  </div>
+  <p class="note">If Terry plays French 1...e6: Austin's Tarrasch 3.Nd2 — NEVER the Advance (3.e5). After 9.exf6, White has a solid center; 9...Qxf6 or 9...Nxf6 gives White a pleasant game with the half-open e-file. No specific French data for Terry as Black, so treat as standard Tarrasch prep.</p>
+  <div class="callout callout-gold">
+    <strong>Unlikely but possible:</strong> Terry has no French documented as Black vs 1.e4. His game vs Saha (A08 KIA — Saha played King's Indian Attack as White, Terry as Black) shows Terry adapted to 1.Nf3-based setups. If Terry plays something exotic vs 1.e4, play solid developing moves and trust Austin's preparation.
+  </div>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Moscow exchange sacrifice</td>
+      <td>3.Bb5+ Bd7 4.Bxd7+ — bishop trade eliminates Black's dark-squared bishop</td>
+      <td>d6 pawn weakness, long-term kingside attack</td>
+    </tr>
+    <tr>
+      <td>h4-h5 pawn storm</td>
+      <td>Rossolimo Exchange + 6.h4! vs Terry's 3...g6 fianchetto</td>
+      <td>Kingside attack before Black consolidates</td>
+    </tr>
+    <tr>
+      <td>d4-d5 space advantage</td>
+      <td>Moscow main line, 11.d5 locking center</td>
+      <td>Restrict Black's piece activity, build kingside</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo-Indian vs Terry's 1.d4/1.Nf3</h2>
+<div class="callout callout-green">
+  Terry plays 1.d4/1.Nf3 as White. Austin responds with Nimzo-Indian (3...Bb4, Bxc3+) exclusively — never KID, never QGD. Terry himself plays Nimzo as Black (E43/E46/E49), so he has some understanding of the pawn structures. The key: Austin enters familiar Nimzo territory where Terry's d4 preparation becomes the battleground. Terry's 0-3 D70 record as White suggests structural issues when facing prepared Black setups.
+</div>
+
+<h3>Branch B1 — Nimzo-Indian main line (1.d4 Nf6 2.c4 e6 3.Nc3 Bb4)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Nimzo-Indian — 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">dxc4</span>
+    <span class="mv-z">8.Bxc4</span> <span class="mv-a"><span class="key-move">Bxc3!</span></span>
+    <span class="mv-z">9.bxc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">10.Qe2</span> <span class="mv-a">b6</span>
+    <span class="mv-z">11.Bb2</span> <span class="mv-a">Ba6!</span>
+  </div>
+  <p class="note">Austin's Bxc3+ plan: after 8...Bxc3! 9.bxc3, White has the bishop pair but doubled c-pawns. Black develops with Qc7, ...b6, ...Ba6 — classic Nimzo structure. 11...Ba6! attacks the c4 bishop and prevents White from completing queenside development easily. Black has a solid, strategic game.</p>
+  <p>Key middlegame ideas for Austin: target the doubled c3-pawn complex, fight for d5 with pieces, use the half-open b-file. Austin has practice in this structure from study games vs Laksshana Deepak (E46) and Aaryan Kovuru (E01). Terry playing Nimzo himself (as Black) means he understands the structure but may lack depth on the White side of Nimzo positions.</p>
+</div>
+
+<h3>Branch B2 — Nimzo transposition via 1.Nf3 (Terry's English/Reti)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: Nimzo via 1.Nf3 — 1.Nf3 Nf6 2.c4 e6 3.Nc3 Bb4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4!</span></span>
+    <span class="mv-z">4.g3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bg2</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.O-O</span> <span class="mv-a">dxc4</span>
+    <span class="mv-z">7.Qc2</span> <span class="mv-a">Bxc3</span>
+    <span class="mv-z">8.Qxc3</span> <span class="mv-a">b5</span>
+  </div>
+  <p class="note">Terry's A15/A20/A21/A30 games show he reaches English/Reti structures. After 1.Nf3 Nf6 2.c4 e6 3.Nc3 Bb4! — if Nc3 appears, Austin plays Nimzo regardless of move order. 4.g3 leads to the Catalan-Nimzo hybrid; 7...Bxc3! is Austin's Nimzo weapon applied here too. 8...b5! immediately attacks White's c4 pawn — dynamic Black counterplay.</p>
+
+  <h3>Alternative: 1.c4 or 1.Nf3 without Nc3</h3>
+  <div class="move-line">
+    <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.g3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">4.Bg2</span> <span class="mv-a">Be7</span>
+    <span class="mv-z">5.O-O</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">6.d4</span> <span class="mv-a">dxc4</span>
+  </div>
+  <p class="note">If Terry plays 1.Nf3 2.c4 3.g3 (Catalan/Reti setup without Nc3), Austin plays 3...d5 entering a Catalan structure. 6...dxc4 — Austin takes the pawn and aims for the QGA (Queen's Gambit Accepted) structure with Be7, O-O solidly placed. This was confirmed as Austin's approach in the Oct 2026 draw vs Sriram Sarja on the Nimzo-Larsen.</p>
+</div>
+
+<h3>Branch B3 — Anti-Nimzo with 4.Qc2 or 4.a3</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3: Anti-Nimzo — if White avoids Nc3 or plays 4.a3/4.Qc2</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a">Bb4</span>
+    <span class="mv-z">4.<span class="key-move">a3</span></span> <span class="mv-a">Bxc3+</span>
+    <span class="mv-z">5.bxc3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">6.f3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">7.e4</span> <span class="mv-a">dxe4</span>
+    <span class="mv-z">8.fxe4</span> <span class="mv-a">e5!</span>
+  </div>
+  <p class="note">If Terry plays 4.a3 (Sämisch): 4...Bxc3+! immediately — Austin does NOT delay Bxc3+. After 5.bxc3 O-O 6.f3 d5 7.e4 dxe4 8.fxe4 e5! — Black strikes in the center immediately, countering White's space advantage. 8...e5! is the key move challenging the d4 pawn. Black's bishops become active after the center opens.</p>
+  <div class="callout callout-gold">
+    <strong>Important rule:</strong> Against any Anti-Nimzo where White plays a3 forcing Bxc3+, always recapture with Bxc3+ immediately. Never retreat the bishop with ...Be7. The doubled c-pawns are White's long-term weakness — Austin wants them isolated.
+  </div>
+</div>
+
+<h3>Branch B4 — If Terry plays 1.d4 without 2.c4 (London/Colle/Trompowsky)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: 1.d4 Nf4 (non-c4 systems) — Trompowsky, London, Colle</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.Bg5</span> <span class="mv-a">d5</span>
+    <span class="mv-z">3.e3</span> <span class="mv-a">c5!</span>
+    <span class="mv-z">4.Bxf6</span> <span class="mv-a">exf6</span>
+    <span class="mv-z">5.dxc5</span> <span class="mv-a">Bxc5</span>
+  </div>
+  <p class="note">If Terry plays Trompowsky 2.Bg5 (he plays d4 but ECO A45 as Black vs Zaka — meaning he faced Trompowsky; uncertain if he plays it as White): Austin plays 2...d5 3...c5! — dynamic counterplay. The doubled f-pawns after 4.Bxf6 are actually useful for attacking the center. Austin has flexibility here since Terry's non-c4 White systems are not documented.</p>
+  <div class="callout callout-gold">
+    <strong>London System (D02 documented for Terry as White):</strong> If 1.d4 d5 2.Nf3 Nf6 3.Bf4 (London), Austin plays 3...e6 4.e3 Bd6 5.Bg3 O-O — entering a reversed London where Black's ...Bd6 meets Bxg3... standard QP play. Austin's Nimzo reflex (Bb4) doesn't apply without c4+Nc3; solid developing approach is correct.
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 ═════════════════════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running (movetime-800, 8 threads, 42 games)</strong><br>
+  Parts 3, 5, and 6 will be filled once analysis completes.<br>
+  Run: <code>node scripts/analyze/analyze-joshua-terry.js</code> → <code>scripts/data/joshua-terry-analysis-results.json</code>
+</div>
+
+<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>Royal City Masters 2025</td>
+      <td>2W-5L-1D</td>
+      <td>Lost to Fedorowicz 2321, Han 2402, Yang Larry 2108, Qian Ashley 2134, Khaledi 2270 — heavy competition</td>
+    </tr>
+    <tr>
+      <td>Canadian Closed 2026</td>
+      <td>5W-2L-2D</td>
+      <td>Beat Wu 1570, Tseng 1907, Chen 1862, Velasquez 1925, Lattafi 1971; drew Jaferian 2231, Zaka 1826; lost Chen Larry 1917, Chiku-Ratte 2331</td>
+    </tr>
+    <tr class="row-good">
+      <td>US Open 2026 (OTB)</td>
+      <td>0W-0L-2D</td>
+      <td>Drew Abbott 1824 (B22) and Sceusi 1822 (A15) — conservative results vs ~1800 field</td>
+    </tr>
+    <tr>
+      <td>Canadian Open 2022</td>
+      <td>7W-2L-0D</td>
+      <td>Played vs wide rating range incl. Preotu 2467 (loss D07) and Song Terry 2218 (win E09)</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 ═════════════════════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift-w" checked>
+<label class="acc-label" for="ift-w">Austin as White — If / Then</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Terry plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1...c5 2.Nf3 d6</td>
+        <td><strong>3.Bb5+</strong> (Moscow B51)</td>
+        <td>Terry has faced Moscow as Black (B51 documented 2019); forces him into least-familiar theoretical territory. Exchange on d7 damages his structure.</td>
+      </tr>
+      <tr>
+        <td>1...c5 2.Nf3 Nc6</td>
+        <td><strong>3.Bb5</strong> (Rossolimo); 4.Bxc6 dxc6 5.d3 Bg7 6.h4!</td>
+        <td>Austin's established Rossolimo weapon; h4-h5 storm vs g6 fianchetto is Austin's well-practiced deviation.</td>
+      </tr>
+      <tr>
+        <td>1...c5 2.Nf3 e6 (Taimanov order!)</td>
+        <td><strong>3.d4 cxd4 4.Nxd4</strong> → then 4...Nc6 5.Nc3</td>
+        <td>If Terry plays Taimanov order (like Austin's own Black), enter Open Sicilian. 5.Nc3 Qc7 6.Be2 (or Be3/f3 English Attack).</td>
+      </tr>
+      <tr>
+        <td>1...e5</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4</strong> (Italian, NOT Ruy Lopez)</td>
+        <td>Austin plays Italian 3.Bc4 vs 1...e5 — well-practiced (study vs Heye Gao). Terry played 1...e5 once (CC2026 draw vs 2231).</td>
+      </tr>
+      <tr>
+        <td>1...e6 (French)</td>
+        <td><strong>2.d4 d5 3.Nd2</strong> (Tarrasch, NEVER 3.e5)</td>
+        <td>No French documented for Terry as Black vs 1.e4; apply standard Tarrasch preparation.</td>
+      </tr>
+      <tr>
+        <td>1...d5 (Scandinavian or Caro-Kann-ish)</td>
+        <td>2.exd5 Qxd5 3.Nc3 Qa5 4.d4 (vs Scandinavian) or 1...c6 2.d4 (CK) → 3.exd5 cxd5 4.Bd3 (Exchange CK)</td>
+        <td>Not documented for Terry; standard Austin prep applies.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift-b" checked>
+<label class="acc-label" for="ift-b">Austin as Black — If / Then</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Terry plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1.d4 Nf6 2.c4 e6 3.Nc3</td>
+        <td><strong>3...Bb4</strong> (Nimzo-Indian)</td>
+        <td>Austin's fixed Black vs 1.d4 — Nimzo-Indian Bxc3+ exclusively. Terry faces Nimzo himself as Black and may have White-side gaps.</td>
+      </tr>
+      <tr>
+        <td>1.Nf3 Nf6 2.c4 e6 3.Nc3</td>
+        <td><strong>3...Bb4!</strong> (Nimzo transposition)</td>
+        <td>Once Nc3 appears regardless of move order, Austin plays Nimzo. Terry's A-code English/Reti games all feature c4 — Nimzo transposition is natural.</td>
+      </tr>
+      <tr>
+        <td>1.Nf3 Nf6 2.c4 e6 3.g3 (Catalan without Nc3)</td>
+        <td><strong>3...d5 4...Be7 5...O-O 6...dxc4</strong></td>
+        <td>No Nc3 → no Nimzo. Play solid QGD/Catalan structure; 6...dxc4 takes the pawn if possible.</td>
+      </tr>
+      <tr>
+        <td>1.d4 Nf6 2.Nf3 (without c4)</td>
+        <td><strong>2...e6 3...d5</strong> then wait for c4+Nc3</td>
+        <td>Keep flexibility; if Terry never plays c4+Nc3, enter solid QP structure. D02 documented for Terry as White.</td>
+      </tr>
+      <tr>
+        <td>1.d4 Nf6 2.Bg5 (Trompowsky)</td>
+        <td><strong>2...d5 3...c5!</strong></td>
+        <td>Dynamic counterplay; Terry faced Trompowsky as Black (A45) but unclear if he plays it as White.</td>
+      </tr>
+      <tr>
+        <td>1.c4 (English)</td>
+        <td><strong>1...Nf6 2...e6 3...Bb4</strong> when Nc3 appears</td>
+        <td>Terry's A21/A30 English games — wait for Nc3 then apply Nimzo. Without Nc3, play QI-adjacent structure.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift-key" checked>
+<label class="acc-label" for="ift-key">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:20px; line-height:1.9;">
+    <li><strong>Terry has ZERO documented 1.e4 play as White.</strong> When Austin has White, all of Terry's White preparation (D70 Grünfeld, KID structures) is irrelevant. Austin dominates the opening environment with 1.e4.</li>
+    <li><strong>Moscow 3.Bb5+ is the primary weapon.</strong> Terry's Sicilian as Black is documented at B51 (Moscow exposure 2019) and B22 (Alapin 2026 draw). He has 1 Sikilian-related game vs stronger play (Grand Prix B23m). Moscow forces unfamiliar territory.</li>
+    <li><strong>Terry's D70 is a structural hole.</strong> As White he went 0-3 in Neo-Grünfeld positions — but Austin plays Nimzo as Black, NOT KID/Grünfeld. This matters indirectly: Terry's d4 play as a whole has been inconsistent against strong opponents.</li>
+    <li><strong>Terry beats lower-rated players but struggles vs 2200+.</strong> Canadian Closed 2026 results: 5-0 vs players under 2000, 0-2 vs 2231+ (Jaferian 2231 drew, Chiku-Ratte 2331 beat him). Austin at 1959 is in the range where Terry expects to win — Austin must exceed expectations early.</li>
+    <li><strong>Nimzo-Indian is Austin's natural home turf vs Terry's White.</strong> Terry plays Nimzo as Black (E43/E46/E49), so he understands it from Black's perspective. The question is his White Nimzo counter — with no documented Anti-Nimzo or specific counter-system, he may be unprepared for Austin's Bxc3+ plans.</li>
+    <li><strong>Austin must avoid passive play in Nimzo structures.</strong> Austin's weakness is passive endgames — in Bxc3+ positions, play actively with ...Ne4, ...b6, ...Ba6 pressure rather than passive piece placement. The doubled c-pawns are only targets if Austin keeps pieces on the board.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 ═════════════════════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — will be filled with Stockfish critical moment data once analysis completes.</strong>
+</div>
+
+<h3>Notable Games (pre-Stockfish record)</h3>
+<table>
+  <thead>
+    <tr><th>Game</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>ECO</th><th>Note</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>Royal City 2025 R?</td>
+      <td>White</td>
+      <td>Han, Johnathan</td>
+      <td>2402</td>
+      <td>LOSS</td>
+      <td>E60</td>
+      <td>Lost to GM-strength player; KID structure as White</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Royal City 2025 R?</td>
+      <td>White</td>
+      <td>Fedorowicz, John</td>
+      <td>2321</td>
+      <td>LOSS</td>
+      <td>E00</td>
+      <td>Lost to strong IM/GM; Catalan structure</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Canadian Closed 2026</td>
+      <td>Black</td>
+      <td>Chiku-Ratte, Olivier</td>
+      <td>2331</td>
+      <td>LOSS</td>
+      <td>E46</td>
+      <td>Lost in Nimzo-Indian E46 — Terry's OWN opening as Black!</td>
+    </tr>
+    <tr class="row-good">
+      <td>Royal City 2025 R?</td>
+      <td>Black</td>
+      <td>Cummings, David</td>
+      <td>2252</td>
+      <td>WIN</td>
+      <td>E90</td>
+      <td>Best win: beat 2252 in KID E90 — demonstrates upset potential</td>
+    </tr>
+    <tr>
+      <td>Canadian Open 2022</td>
+      <td>White</td>
+      <td>Preotu, Razvan</td>
+      <td>2467</td>
+      <td>LOSS</td>
+      <td>D07</td>
+      <td>D07 Chigorin vs a 2467 — overambitious opening choice</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 ═════════════════════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running. 42 games queued (movetime-800, 8 threads).</strong><br>
+  Results file: <code>scripts/data/joshua-terry-analysis-results.json</code>
+</div>
+
+<p style="margin-top:14px; color:#888; font-style:italic;">
+  Back: <a href="../austin-prep.html">← Prep Index</a>
+</p>
+
+</body>
+</html>
