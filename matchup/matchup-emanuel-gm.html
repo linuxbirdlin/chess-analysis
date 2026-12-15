@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Kot, Emanuel — Sparring</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Kot, Emanuel</h1>
+<div class="subtitle">
+  <span><strong>Sparring Partner</strong></span>
+  <span>Emanuel: 2357 FIDE · Canada · born 2008</span>
+  <span>Austin: 1959 FIDE · <strong>−398 Austin underdog</strong></span>
+  <span>No direct encounter · 231 OTB games in dataset (2020–2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Sparring goal:</strong> At −398 FIDE, Emanuel is Austin's toughest sparring partner in this database — a strong 2300+ player closing in on FM. These games are for hardening Austin's opening preparation under real pressure. Measure success by: (1) getting your prepared Rossolimo position on the board as White, (2) staying in Taimanov theory as Black past move 10, (3) not panicking when Emanuel plays engine-level moves. A draw is an upset; a win is a gift. The most valuable outcome is surviving the opening and reaching a middlegame where Austin's tactical strengths can show.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Emanuel as White (116 games, 61W–22L–33D)</h3>
+    <ul>
+      <li><strong>1.e4 almost exclusively</strong> — 111/116 games (96%)</li>
+      <li><strong>Najdorf English Attack B90</strong> — 9 games (primary Sicilian weapon); 6.Be3 7.f3 8.Qd2 9.g4 kingside storm</li>
+      <li>Caro-Kann variation B15 — 8 games</li>
+      <li>Ruy Lopez C88 Main Line — 6 games; C70 Classical — 4 games (vs 1…e5)</li>
+      <li><strong>Key threat:</strong> Overwhelming kingside attack once Black misplaces pieces in Najdorf</li>
+      <li>52.6% win rate as White — strong conversion of advantages</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Emanuel as Black (115 games, 48W–36L–31D)</h3>
+    <ul>
+      <li>vs 1.e4: <strong>Sicilian 2…Nc6 primary</strong> — Rauzer B67 (5 games) + Pelikan B33 (4 games)</li>
+      <li>Rauzer: 1…c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 d6 6.Bg5 (B67)</li>
+      <li>Pelikan: 1…c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5 (B33)</li>
+      <li>Also KIA-type structures A07 (4 games), Closed Sic as Black B23 (3 games)</li>
+      <li>41.7% win rate as Black — slight negative balance; tactical complexity needed</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Accuracy Profile (analysis in progress)</h3>
+    <ul>
+      <li>Stockfish movetime-800 running on latest 64 OTB games (2025–2026)</li>
+      <li>Fallsview 2026 (1 game complete): <strong>90.1%</strong></li>
+      <li>Full accuracy data pending — section will update when analysis completes</li>
+      <li>At 2357 FIDE, expected average: 92–95%</li>
+      <li>Key question: does accuracy drop in complex Sicilian middlegames?</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Facts for Austin</h3>
+    <ul>
+      <li><strong>Rossolimo 3.Bb5 wipes out Emanuel's prep</strong> — both Rauzer and Pelikan require 3.d4; Rossolimo prevents both</li>
+      <li>Emanuel has 231 OTB games — deeply theoretically prepared; avoid main-line Open Sicilian</li>
+      <li>Austin's Taimanov 2…e6 avoids Emanuel's B90 English Attack (designed vs Najdorf)</li>
+      <li>Born 2008 — same generation as Austin; competitive tactical energy on both sides</li>
+      <li>Strongest Canadian in this dataset; treat as a measuring-stick game</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Emanuel as Black — Sicilian Variation Breakdown</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's Weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Rauzer B67</strong> — 1…c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 d6 6.Bg5</td>
+      <td>5</td><td>31%</td>
+      <td>Rossolimo 3.Bb5 — bypasses Rauzer entirely (requires 3.d4)</td>
+    </tr>
+    <tr>
+      <td><strong>Pelikan B33</strong> — 1…c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5</td>
+      <td>4</td><td>25%</td>
+      <td>Rossolimo 3.Bb5 — bypasses Pelikan entirely (requires 3.d4)</td>
+    </tr>
+    <tr>
+      <td>KIA / flexible A07 (when White plays KIA)</td>
+      <td>4</td><td>25%</td>
+      <td>Austin plays 1.e4, not KIA — this ECO appears as Black vs other opponents</td>
+    </tr>
+    <tr>
+      <td>Closed Sicilian B23 (as Black vs anti-Sic)</td>
+      <td>3</td><td>19%</td>
+      <td>Rossolimo is not anti-Sic — B23 irrelevant to Austin's weapon choice</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Key takeaway:</strong> Emanuel's primary Black Sicilian preparation (Rauzer + Pelikan = 56% of Sicilian games) is completely neutralized by Austin's Rossolimo 3.Bb5. After 1.e4 c5 2.Nf3 Nc6 3.Bb5, Emanuel is forced into Rossolimo structures where his prepared theory is irrelevant.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1 WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Rossolimo 3.Bb5 Neutralizes Emanuel's Rauzer/Pelikan</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Emanuel has 231 OTB games and is deeply prepared in the Rauzer (B67) and Pelikan (B33) — both requiring 3.d4. Austin must NOT play 3.d4 against Emanuel's 2…Nc6. The Rossolimo (3.Bb5) sidesteps everything.
+</div>
+
+<h3>Main Line: Rossolimo Exchange with h4 Attack</h3>
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3.Bb5</span> <span class="mv-z">g6</span>
+  <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+  <span class="key-move">6.h4!</span> <span class="mv-z">h6</span>
+  <span class="mv-a">7.Nc3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">8.Qe2</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">9.Be3</span>
+</div>
+<p class="note">⚠️ Lichess cloud eval unavailable for this exact position — not in masters database. Assessment based on Austin's documented 2026 games (Reyansh prep matchup): Exchange Rossolimo with early h4 is Austin's signature deviation. Black has doubled c-pawns (c5+c6) limiting piece activity; White targets kingside with h4–h5.</p>
+
+<!-- Branch A1 -->
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1 — 3…g6 Exchange Rossolimo (Emanuel most likely)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="key-move">6.h4!</span> <span class="mv-z">h6</span>
+    <span class="mv-a">7.Nc3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">8.Qe2</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">9.Be3</span> <span class="mv-z">b6</span>
+    <span class="mv-a">10.O-O-O</span>
+  </div>
+  <p><strong>Plan:</strong> White has committed h4 and castled queenside — a full-board battle. Black's doubled c-pawns cramp piece activity. White's plan: push h4–h5, open the h-file, attack the castled king. Black must try …b5–b4 queenside counterplay immediately (before White's attack lands).</p>
+  <p class="note">This is the same h4 deviation Austin used in his Reyansh preparation (documented in matchup-reyansh-gm.html). The doubled-pawn concession in the Exchange Rossolimo gives White a long-term structural plus on the queenside; the h4 advance is Austin's tactical punch.</p>
+</div>
+
+<!-- Branch A2 -->
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2 — 3…e6 (Rossolimo with IQP position after 9.d4)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">e6</span>
+    <span class="mv-a">4.O-O</span> <span class="mv-z">Nge7</span>
+    <span class="mv-a">5.c3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">6.Ba4</span> <span class="mv-z">b5</span>
+    <span class="mv-a">7.Bc2</span> <span class="mv-z">d5</span>
+    <span class="mv-a">8.exd5</span> <span class="mv-z">exd5</span>
+    <span class="key-move">9.d4</span>
+  </div>
+  <p class="note">✅ Lichess cloud eval <strong>+0.88 depth 15</strong> — White has a meaningful edge. After 9.d4, Black's central pawn structure (b5/c5/d5) is under pressure from White's d4 thrust. FEN: <code>r1bqkb1r/4nppp/p1n5/1ppp4/3P4/2P2N2/PPB2PPP/RNBQ1RK1 b kq - 0 9</code></p>
+  <p><strong>Plan:</strong> After 9.d4, White challenges all three of Black's center pawns. Black's most active response is 9…c4 (closes the center, fight on queenside) or 9…cxd4 (IQP structure). Austin knows IQP positions deeply (mentioned in strengths). Develop with Nc3–Bf4–Ne5 to pressure d5.</p>
+</div>
+
+<!-- Branch A3 -->
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3 — Emanuel plays 1…e6 French Defense</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+    <span class="key-move">3.Nd2</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.e5</span> <span class="mv-z">Nfd7</span>
+    <span class="mv-a">5.Bd3</span> <span class="mv-z">c5</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">7.Ngf3</span> <span class="mv-z">Qb6</span>
+    <span class="mv-a">8.O-O</span>
+  </div>
+  <p><strong>Plan:</strong> Austin's fixed weapon — Tarrasch French (3.Nd2), NEVER Advance (3.e5 is not played as a first move). After 4.e5 Nfd7 5.Bd3 c5 6.c3, White controls the center and will play f4 to support the e5 pawn. Black's knight on d7 is temporarily bad; the c5 pawn pressure is managed by c3.</p>
+  <p class="note">Emanuel's French experience as Black is limited (B15v Caro-Kann games suggest he's more comfortable vs Sicilian). If he plays French, Austin has the Tarrasch fully prepared and should feel confident.</p>
+</div>
+
+<!-- Branch A4 -->
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4 — Emanuel plays 1…e5 (Italian)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bc4</span> <span class="mv-z">Bc5</span>
+    <span class="mv-a">4.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">5.d4</span> <span class="mv-z">exd4</span>
+    <span class="mv-a">6.cxd4</span> <span class="mv-z">Bb4+</span>
+    <span class="mv-a">7.Nc3</span>
+  </div>
+  <p><strong>Plan:</strong> Austin's Italian (3.Bc4), not Ruy Lopez. After the standard Giuoco Piano with 4.c3 and 5.d4, White gets an IQP structure with open lines and attacking chances. The 6…Bb4+ 7.Nc3 leads to rich tactical play where Austin's combinational strengths shine.</p>
+  <p class="note">Emanuel's B67 Rauzer / Pelikan suggests he usually plays Sicilian as Black vs 1.e4, but 1…e5 is possible. Austin should NOT play Ruy Lopez (never 3.Bb5 vs 1…e5) — Italian is the confirmed 2026 weapon.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2 BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov 1…c5 2.Nf3 e6 Sidesteps English Attack</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Emanuel's primary White Sicilian weapon (English Attack vs Najdorf B90, 9 games) is designed against 5…a6. Austin's Taimanov move order (2…e6, reaching B47 Bastrikov) enters completely different theoretical territory where Emanuel's English Attack preparation is only partially applicable.
+</div>
+
+<h3>Main Line: Taimanov B47 — English Attack</h3>
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+  <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">4.Nxd4</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+  <span class="mv-a">6.Be3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">7.f3</span> <span class="mv-z">b5</span>
+  <span class="mv-a">8.Qd2</span> <span class="mv-z">Bb7</span>
+  <span class="mv-a">9.g4</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.10 depth 21</strong> — essentially equal after 9.g4. Both sides have commitments (White: g4 attack; Black: queenside counterplay). Black's best are 9…Nxd4 Bxd4 e5 or 9…Be7 10.O-O-O b4. FEN: <code>r3kbnr/1bqp1ppp/p1n1p3/1p6/3NP1P1/2N1BP2/PPPQ3P/R3KB1R b KQkq - 0 9</code></p>
+
+<!-- Branch B1 -->
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1 — English Attack (most likely): 6.Be3 7.f3 8.Qd2 9.g4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">4.Nxd4</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+    <span class="mv-a">6.Be3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">7.f3</span> <span class="mv-z">b5</span>
+    <span class="mv-a">8.Qd2</span> <span class="mv-z">Bb7</span>
+    <span class="mv-a">9.g4</span> <span class="mv-z">b4</span>
+    <span class="mv-a">10.Nce2</span> <span class="mv-z">d6</span>
+    <span class="mv-a">11.h4</span>
+  </div>
+  <p><strong>Plan:</strong> This is the full English Attack in Taimanov territory. After 9…b4 (immediate queenside push — Austin's standard) 10.Nce2, White will attack with h4-h5 while Black has …d6 and …Nf6 to develop counterplay. The key: Austin launches …b4 BEFORE White's attack gets rolling. Do not wait passively for g4-g5.</p>
+  <p class="note">Austin has 6+ personal study games in this exact structure (B47 Bastrikov). PAM 2026 R4 (draw vs 2069) and R7 (critical game). The queenside counterplay is well-drilled. Play confidently and quickly through move 11.</p>
+</div>
+
+<!-- Branch B2 -->
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2 — CRITICAL: 6.Ndb5 test (Emanuel will try this)</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ DO NOT PLAY 6…Bc5?? — bishop trap loses by move 10 (PAM 2026 R7 catastrophe)</strong>
+  </div>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">4.Nxd4</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+    <span class="mv-a">6.Ndb5!</span> <span class="key-move">d6!</span>
+    <span class="mv-a">7.Bf4</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">8.Bg5</span> <span class="mv-z">a6</span>
+    <span class="mv-a">9.Na3</span> <span class="mv-z">Be7</span>
+    <span class="mv-a">10.Nc4</span>
+  </div>
+  <p><strong>MANDATORY RULE:</strong> After 6.Ndb5, Austin <em>must</em> play <strong>6…d6!</strong> — not 6…Bc5?? After 6…d6!, White plays 7.Bf4 Nf6 8.Bg5, and Black has a normal Taimanov game. The position is complex but playable.</p>
+  <p><strong>NEVER 6…Bc5??</strong> → 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — the bishop on c7 is a checkmate threat, forcing the exchange, and White wins the game effectively by move 10. This exact trap cost Austin a loss at PAM 2026 R7 vs Fernandez Herrera (2137).</p>
+  <p class="note">Emanuel at 2357 knows this trap cold — he WILL test whether Austin has fixed this lesson. Know 6…d6! instantly, without hesitation.</p>
+</div>
+
+<!-- Branch B3 -->
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3 — Softer line: 6.g3 (Austrian/fianchetto system)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">4.Nxd4</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+    <span class="mv-a">6.g3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">7.Bg2</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">8.O-O</span> <span class="mv-z">Be7</span>
+    <span class="mv-a">9.Nxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">10.Na4</span>
+  </div>
+  <p><strong>Plan:</strong> White fianchettoes and plays a quieter setup. After 9.Nxc6 dxc6, the position has symmetrical pawn structure (Black gets the c-file). Austin develops normally with …Bd7, …O-O, and uses the half-open d-file. White's knight maneuver to c5 is the main idea; Black counters with …b5 and …c5–c4 advance.</p>
+  <p class="note">This line is less likely from Emanuel (his primary weapon is the aggressive English Attack/Najdorf system), but possible as a surprise. Austin plays solidly and aims for endgame counterplay.</p>
+</div>
+
+<!-- Branch B4 -->
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4 — Sidestep: What if Emanuel varies early (3.Bb5+ Moscow attempt)</label>
+<div class="acc-content">
+  <p><strong>Austin's 2…e6 move order prevents the Moscow entirely.</strong></p>
+  <p>After <strong>1.e4 c5 2.Nf3 e6</strong>, White cannot play 3.Bb5+ for the Moscow Variation (which requires Black to have played …d6 before …e6 — standard Moscow is 2…d6 3.Bb5+). With …e6 already played, there is no Moscow B52 threat.</p>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.c3</span> <span class="mv-z">d5</span>
+    <span class="mv-a">4.exd5</span> <span class="mv-z">exd5</span>
+    <span class="mv-a">5.d4</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.Bb5</span>
+  </div>
+  <p><strong>If Emanuel plays 3.c3 (Alapin):</strong> 3…d5 4.exd5 exd5 is the standard equalizer. Black gets a Panov-like structure. Austin's standard Taimanov preparation includes this — d5 break is the thematic response.</p>
+  <p class="note">CRITICAL RULE: Austin must NEVER play 2…d6 against Emanuel — that invites Moscow B52 / Canal B52 (which Emanuel might reach via 2.Nf3 d6 3.Bb5+ or similar). Always 2…e6 first.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Stockfish analysis running</strong> — latest 64 OTB games (2025–2026), movetime-800. Currently 1/64 games complete. Update this section when <code>scripts/data/emanuel-analysis-results.json</code> is fully populated. Expected completion: ~60 minutes from start.
+</div>
+
+<h3>Games Completed So Far</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fallsview 2026</td><td>1</td><td>?</td><td><strong>90.1%</strong></td><td>First game complete</td>
+    </tr>
+    <tr>
+      <td><em>(remaining 63 games pending)</em></td><td>63</td><td>—</td><td>—</td><td>Analysis running</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Known Error Patterns (pending full analysis)</h3>
+<p class="note">Error pattern analysis will be populated once the full Stockfish JSON is available. With 2357 FIDE and a 231-game dataset, expected patterns: (1) technical conversion of winning positions (his 61W rate as White suggests strong conversion), (2) any accuracy drops in complex Taimanov middlegames on either side. Check <code>scripts/data/emanuel-analysis-results.json</code> once complete.</p>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4 IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift1" checked>
+<label class="acc-label" for="ift1">Austin as White — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Emanuel plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-good">
+        <td>1…c5 2.Nf3 Nc6</td>
+        <td><strong>3.Bb5 Rossolimo</strong></td>
+        <td>Standard Austin weapon — sidesteps Rauzer B67 and Pelikan B33 entirely (both require 3.d4). Emanuel's 9-game Najdorf English Attack preparation is also irrelevant here.</td>
+      </tr>
+      <tr>
+        <td>After 3.Bb5: 3…g6</td>
+        <td><strong>4.Bxc6 dxc6 5.d3 Bg7 6.h4!</strong></td>
+        <td>Exchange Rossolimo with early h4 — Austin's signature deviation (used in Reyansh prep). Creates kingside pressure immediately; Black's doubled c-pawns limit activity.</td>
+      </tr>
+      <tr>
+        <td>After 3.Bb5: 3…e6</td>
+        <td><strong>4.O-O Nge7 5.c3 a6 6.Ba4 b5 7.Bc2 d5 8.exd5 9.d4</strong></td>
+        <td>IQP position — Lichess cloud eval +0.88 depth 15 (White has edge). Austin knows IQP structures. The b5/c5/d5 pawn mass is under pressure after 9.d4.</td>
+      </tr>
+      <tr>
+        <td>After 3.Bb5: 3…d6 (Moscow from Black side?)</td>
+        <td><strong>4.O-O Bd7 5.Re1 Nf6 6.c3 a6 7.Bf1</strong></td>
+        <td>Solid Rossolimo vs 3…d6. White keeps bishop with c3–Bf1 retraction; standard development. No structural concession needed.</td>
+      </tr>
+      <tr>
+        <td>1…e6 (French)</td>
+        <td><strong>2.d4 d5 3.Nd2 (Tarrasch)</strong></td>
+        <td>Austin's fixed French weapon — NEVER Advance (3.e5). Tarrasch with 3.Nd2 is confirmed throughout 2026 play. Emanuel's French experience is limited.</td>
+      </tr>
+      <tr>
+        <td>1…e5</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4 (Italian)</strong></td>
+        <td>Austin's 2026 vs 1…e5 weapon — NOT Ruy Lopez (3.Bb5 reserved for Sicilian 2…Nc6). Italian Classical with 4.c3 5.d4 creates IQP play.</td>
+      </tr>
+      <tr>
+        <td>1…c6 (Caro-Kann)</td>
+        <td><strong>2.d4 d5 3.exd5 cxd5 4.Bd3 (Exchange CK)</strong></td>
+        <td>Austin's fixed Exchange Caro-Kann (4.Bd3 — confirmed Oct 2026 Bxh7+ Greek Gift executed). Emanuel's Caro-Kann record unclear, but Austin's weapon is sharp.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift2" checked>
+<label class="acc-label" for="ift2">Austin as Black — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Emanuel plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-good">
+        <td>1.e4</td>
+        <td><strong>1…c5 2.Nf3 e6 (Taimanov)</strong></td>
+        <td>Austin's fixed Black weapon. The 2…e6 move order prevents Moscow B52 (requires Black to play …d6 first). Never 2…d6 against Emanuel.</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 — 6.Be3</td>
+        <td><strong>6…a6 7…b5 — queenside counterplay immediately</strong></td>
+        <td>English Attack follows (7.f3 8.Qd2 9.g4). Austin must launch b5–b4 before White's kingside attack lands. Cloud eval +0.10 depth 21 — position is balanced at move 9.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 — 6.Ndb5</td>
+        <td><strong>6…d6! (MANDATORY — not Bc5??)</strong></td>
+        <td>After 6…d6!, play continues normally: 7.Bf4 Nf6 8.Bg5 a6 9.Na3 Be7. The alternative 6…Bc5?? loses by move 10 to the Bc7! bishop trap (PAM 2026 R7 catastrophe — do not repeat).</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.c3 (Alapin)</td>
+        <td><strong>2…d5 3.exd5 Qxd5 4.d4 Nc6</strong></td>
+        <td>Standard Alapin equalizer for Taimanov players. After 2…d5, Black gets excellent equality. Austin's 2…e6 Taimanov becomes the Alapin with 2.c3 — the d5 break is automatic.</td>
+      </tr>
+      <tr>
+        <td>1.d4</td>
+        <td><strong>Nimzo-Indian: 1…Nf6 2…e6 3…Bb4 Bxc3+</strong></td>
+        <td>Austin's fixed vs 1.d4. Never KID, never QGD. Nimzo …b6/…Ba6/…Ne4 structure. Emanuel's 1.d4 is rare (5/116 White games).</td>
+      </tr>
+      <tr>
+        <td>1.c4 / 1.Nf3</td>
+        <td><strong>Nimzo transposition: 1…Nf6 2…e6 3…Bb4 when Nc3 appears</strong></td>
+        <td>Standard: reach Nimzo-Indian setup. If 1.Nf3 b3 Bb2 (Nimzo-Larsen): 1…Nf6 2.Bb2 d5! (confirmed Oct 2026 draw vs Sriram Sarja).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift3" checked>
+<label class="acc-label" for="ift3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:2">
+    <li><strong>Rossolimo wipes out Emanuel's entire Sicilian prep</strong> — 9 Najdorf B90 English Attack games + 5 Rauzer B67 + 4 Pelikan B33 all become irrelevant after 3.Bb5. This is not a subtle advantage; it's a complete preparation bypass for Austin.</li>
+    <li><strong>Austin's Taimanov is his sharpest studied position as Black</strong> — 6+ personal study games in B47 Bastrikov. At 2357, Emanuel will play the opening better than a 2069 opponent, but Austin's familiarity with the structure is real. Play quickly through the first 12 moves.</li>
+    <li><strong>Know 6.Ndb5 d6! cold</strong> — Emanuel at 2357 will probe this. The PAM 2026 R7 blunder (6…Bc5??) must be corrected. 6…d6! is the only move; it must come instantly without calculation.</li>
+    <li><strong>Launch queenside counterplay before White attacks</strong> — in the English Attack (9.g4), Austin must play …b4 immediately (not waiting). Every tempo on the queenside is critical before h4–h5 lands.</li>
+    <li><strong>At −398 FIDE, survive the opening and complicate</strong> — Emanuel's 71.6% score as White (61W–22L–33D) means he converts clean positions. Austin's best chance is sharp, unbalanced positions where tactical sharpness matters more than technique. The Rossolimo and Taimanov both create double-edged play.</li>
+    <li><strong>Exchange Rossolimo h4 is the weapon of choice</strong> — it was developed specifically for Austin vs Reyansh (2067) and is proven in Austin's 2026 prep database. It's sharp, it creates asymmetry, and Emanuel won't have faced this exact h4 deviation from Austin's side before.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/emanuel-analysis-results.json</code> once the Stockfish run completes. With 231 OTB games at 2357 FIDE, expected pattern: low blunder rate (1–3 total across 64 games), errors concentrated in complex tactical positions or time pressure. Update this section with <code>criticalMoments[]</code> data from the JSON.
+</div>
+
+<p>What to look for when updating:</p>
+<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
+  <li>Games where Emanuel's accuracy drops below 88% — these reveal structural weaknesses Austin can target</li>
+  <li>Results vs players rated 2000–2200 (Austin's peer range) — this tests whether Emanuel handles lower-rated tactical players well</li>
+  <li>Blunders in Sicilian middlegames specifically (Rauzer/Pelikan/Najdorf) — these confirm whether the complexity Austin creates will produce errors</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
+<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Full accuracy table pending.</strong> Run <code>node scripts/analyze/analyze-emanuel.js</code> to completion. Once <code>scripts/data/emanuel-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
+</div>
+
+<p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-sergey-gm.html">Sergey Noritsyn GM Plan (sparring)</a>
+</p>
+
+</body>
+</html>
