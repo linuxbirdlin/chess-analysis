@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Zhang, Daniel — NAYCC 2026</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Zhang, Daniel</h1>
+<div class="subtitle">
+  <span><strong>NAYCC 2026 Potential Opponent</strong></span>
+  <span>Daniel: 2121 FIDE · Canada · 2009-born</span>
+  <span>Austin: 1959 FIDE · <strong>−162 Austin underdog</strong></span>
+  <span>No direct encounter · 141 OTB games in dataset (2019–2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Daniel Zhang is a 2121 FIDE Canadian youth player (2009-born) with a wide, unorthodox repertoire: English Opening (1.c4) as his primary White weapon, and a mix of Modern/Pirc (1...g6), Sicilian 2...d6, Scandinavian (1...d5), and Owen's Defence (1...b6) as Black. He is NOT a Dragon player — the Rossolimo won't bypass a known structure here. Austin's key White challenge: how to handle 1...g6 Pirc/Modern. Austin's key Black challenge: facing 1.c4 English with the Nimzo transposition.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Daniel as White (30 games, latest 64)</h3>
+    <ul>
+      <li><strong>1.c4 English (~50%)</strong> — 15 of 30 games: Nf6, e5, c6, g6 responses. A18/A11/A36/A20/A26 ECOs.</li>
+      <li><strong>1.e4 (~37%)</strong> — 11 games: vs 1...e5 (Scotch C45), vs 1...c5 (Moscow B51/Chekhover B53), vs 1...e6 (French C11), vs 1...c6 (Caro-Kann B15)</li>
+      <li>Also: 1.b3 Nimzo-Larsen (1 game), 1.a3 (1 game)</li>
+      <li>When 1.e4: uses Moscow B51 (3.Bb5+) vs 1...c5 — aware of Austin's weapon from both sides</li>
+      <li>English gives complex, non-standard positions Austin hasn't practiced as Black</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Daniel as Black (34 games, latest 64)</h3>
+    <ul>
+      <li><strong>Modern/Pirc (1...g6)</strong> — primary vs 1.e4 (B09/B06, 5+ games)</li>
+      <li><strong>Sicilian 2...d6 (B50/B53)</strong> — 3+ games; also 2...g6 Accel Dragon B35 (2 games)</li>
+      <li><strong>Scandinavian (1...d5 2...Qxd5) B01</strong> — 2 games</li>
+      <li><strong>Owen's Defence (1...b6) B00</strong> — 3 games; unusual flank opening</li>
+      <li>vs 1.d4: QGA (1...d5 cxd4) D27, King's Indian/Grünfeld g6 structures</li>
+      <li>No clear primary defense — wide, flexible, unorthodox Black repertoire</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Accuracy Profile (analysis in progress)</h3>
+    <ul>
+      <li>Stockfish movetime-800 running on latest 64 OTB games (2024–2026), 8 threads</li>
+      <li>At 2121 FIDE, expected average: 88–92%</li>
+      <li>Update when <code>scripts/data/daniel-zhang-analysis-results.json</code> completes</li>
+      <li>Key question: accuracy in unorthodox opening positions (Owen's, Modern)</li>
+      <li>Key question: accuracy in rapid (Melbourne events) vs classical</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Facts for Austin</h3>
+    <ul>
+      <li><strong>Not a Dragon player</strong> — Austin's Rossolimo and Moscow won't bypass a known system; Daniel plays 1...g6 and 1...d6, not 1...c5 2...Nc6</li>
+      <li>When Daniel plays 1...c5 2.Nf3 g6 as Black, Austin's Rossolimo (3.Bb5) still applies (2...Nc6 required, but if g6, Moscow 3.Bb5+)</li>
+      <li>Daniel's English (1.c4) is Austin's main challenge as Black — Austin's Nimzo transposition (1...Nf6 2...e6 3...Bb4) is the correct plan</li>
+      <li>Wide Black repertoire = Austin may face 1...g6 (Pirc) which is unusual in his White prep — plan needed</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Daniel as Black vs 1.e4 — Variation Breakdown (34 games, 2024–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Modern/Pirc 1...g6 (B06/B09)</strong></td><td>~5</td><td>~15%</td><td>1.e4 g6 2.d4 Bg7 3.Nc3 d6 4.Nf3 — solid development; Austrian 4.f4 optional</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Owen's Defence 1...b6 (B00)</strong></td><td>~3</td><td>~9%</td><td>1.e4 b6 2.d4 Bb7 3.Nc3 — central control; Austin has never faced this but it is harmless</td>
+    </tr>
+    <tr>
+      <td>Sicilian 1...c5 2.Nf3 d6 (B50/B53)</td><td>~3</td><td>~9%</td><td>Moscow 3.Bb5+ — sidesteps all Open Sicilian theory</td>
+    </tr>
+    <tr>
+      <td>Sicilian 1...c5 2.Nf3 g6 / 2.Nc3 Nc6 (B35/B23)</td><td>~4</td><td>~12%</td><td>Rossolimo 3.Bb5 (if 2.Nf3 → check for 2...Nc6) or Moscow 3.Bb5+</td>
+    </tr>
+    <tr>
+      <td>Scandinavian 1...d5 (B01)</td><td>~2</td><td>~6%</td><td>2.exd5 Qxd5 3.Nc3 Qa5 — standard development; Austin favors active piece play</td>
+    </tr>
+    <tr>
+      <td>French 1...e6 (C11)</td><td>~1</td><td>~3%</td><td>Tarrasch 3.Nd2 — Austin's fixed French weapon</td>
+    </tr>
+    <tr>
+      <td>Caro-Kann 1...c6 (B15)</td><td>~2</td><td>~6%</td><td>Exchange 3.exd5 cxd5 4.Bd3 — Austin's confirmed weapon</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Current-year picture (2026):</strong> Daniel's most recent games show 1.c4 English as White and varied Black responses. The Modern/Pirc (1...g6) is his most recurring Black pattern vs 1.e4, but he will also play 1...b6 Owen's or 1...c5 Sicilian depending on the opponent. No single dominant defense — Austin must be ready for multiple Black responses.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1 WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Navigating Daniel's Unorthodox Black</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Daniel does not play the Dragon. His Black game is built on unconventional responses: Modern (1...g6), Owen's (1...b6), Scandinavian (1...d5), and Sicilian 2...d6. Austin's Rossolimo/Moscow still apply vs Sicilian, but he must have a plan vs each of Daniel's unusual defenses.
+</div>
+
+<h3>Branch A1: Daniel plays 1...g6 (Pirc/Modern) → Solid Central Control (MOST LIKELY)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">A1 — 1...g6 Pirc/Modern (Daniel's primary Black weapon vs 1.e4)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">g6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">3. Nc3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">4. Nf3</span> <span class="note">[key-move: classical setup — solid, avoids overextension]</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Be2</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">6. O-O</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">7. h3</span> <span class="note">[prevents Bg4 pin; keeps options open]</span>
+</div>
+<p><strong>Plan:</strong> Austin plays the Classical Pirc setup: 2.d4 Bg7 3.Nc3 d6 4.Nf3. After 5.Be2 O-O 6.O-O, Austin has a solid, slightly better position. Key ideas: d4-d5 space-gaining push if Black plays ...c6 or ...e5; Bg5 pin on f6 knight; Nd2-c4 or f2-f4-f5 Austrian-style attack when ready. The Pirc is a "wait and see" defense — Black invites White to build a center and then strikes with ...c5 or ...e5. Austin should build patiently and not overextend early. 7.h3 prevents ...Bg4 and prepares Be3/Qd2 battery.</p>
+<p class="note">Eval: Position after 6.O-O is approximately +0.30 for White (classical advantage). Daniel has 5+ documented games in this structure — it is his most-studied Black position vs 1.e4.</p>
+</div>
+
+<h3>Branch A2: Daniel plays 1...c5 2.Nf3 d6 → Moscow 3.Bb5+</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">A2 — Sicilian 2...d6 → Moscow 3.Bb5+ (Austin's standard Sicilian weapon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">3. Bb5+</span> <span class="note">[key-move: Moscow — sidesteps all Open Sicilian theory]</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">4. a4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Nc3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">6. Bc4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">7. O-O</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">8. d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">9. Nxd4</span>
+</div>
+<p><strong>Plan:</strong> After 3.Bb5+ Nd7, Daniel cannot proceed with the standard Sicilian Dragon setup (g7–g6 is a wasted move order now). 4.a4 stops ...b5 queenside expansion. With 6.Bc4, Austin enters a quasi-Italian structure where the c4-bishop eyes e6/d5. The position after 9.Nxd4 is a Scheveningen-like structure where White has easy development and an IQP potential. Daniel's experience with this precise structure as Black is limited.</p>
+</div>
+
+<h3>Branch A3: Daniel plays 1...b6 → Owen's Defence</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">A3 — Owen's Defence 1...b6 (documented in Daniel's games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">b6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">Bb7</span>
+  <span class="mv-a">3. Nc3</span> <span class="mv-z">e6</span>
+  <span class="mv-a">4. Nf3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Bd3</span> <span class="mv-z">d5</span>
+  <span class="mv-a">6. e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">7. O-O</span>
+</div>
+<p><strong>Plan:</strong> Against Owen's (1...b6 2...Bb7), Austin builds a broad center with d4 and Nc3. After 5...d5 6.e5, we're in a structure resembling the Advance French — Austin's home territory from the Tarrasch. The Bd3 is well-placed for kingside attacks (Bd3+Nf3+Qd2). Black's Bb7 is passive here — it doesn't have a clear diagonal. Austin should play for f4-f5 attack or d5 break. No special preparation needed — this is standard central play.</p>
+</div>
+
+<h3>Branch A4: Daniel plays 1...d5 (Scandinavian) or 1...c6 (Caro-Kann)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">A4 — Scandinavian 1...d5 or Caro-Kann 1...c6</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="note">vs Scandinavian 1...d5:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">2. exd5</span> <span class="mv-z">Qxd5</span>
+  <span class="mv-a">3. Nc3</span> <span class="mv-z">Qa5</span>
+  <span class="mv-a">4. d4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Nf3</span> <span class="mv-z">Bf5</span>
+  <span class="mv-a">6. Bc4</span>
+</div>
+<div class="move-line">
+  <span class="note">vs Caro-Kann 1...c6:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">c6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3. exd5</span> <span class="mv-z">cxd5</span>
+  <span class="mv-a">4. Bd3</span> <span class="note">[Exchange CK — Austin's confirmed weapon]</span>
+</div>
+<p><strong>Notes:</strong> Scandinavian: After 2...Qxd5 3.Nc3 Qa5, Austin builds with d4 Nf3 Bc4 and aims for a quick 0-0 with queenside initiative. 6.Bc4 eyes f7 and prepares Ng5 ideas. Caro-Kann: Austin plays Exchange 4.Bd3 (confirmed 2026 weapon, Bxh7+ Greek Gift executed Oct 2026). Daniel has limited CK experience as Black.</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>d4–d5 space gaining vs Pirc</td>
+      <td>Branch A1: after Nc3 Nf3 Be2 O-O</td>
+      <td>d5 advance cramps Black; Ne4 outpost; then f4-f5 kingside attack</td>
+    </tr>
+    <tr>
+      <td>Moscow bishop retreat (a4)</td>
+      <td>Branch A2: 3.Bb5+ Nd7 4.a4 → ...a6 Bc4</td>
+      <td>Prevents b5 expansion; Bc4 targets e6/d5 long-term</td>
+    </tr>
+    <tr>
+      <td>Advance French structure vs Owen's</td>
+      <td>Branch A3: 1...b6 2.d4 → e5 advance</td>
+      <td>Passive Bb7; Austin plays f4–f5 kingside storm with Bd3+Nf3</td>
+    </tr>
+    <tr>
+      <td>Bc4 Scandinavian initiative</td>
+      <td>Branch A4: 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 → Bc4 Ng5</td>
+      <td>Queen is misplaced on a5; Ng5 attacks f7; Bc4 battery</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2 BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo Transposition vs Daniel's English</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Daniel plays 1.c4 as his primary White weapon (~50% of games). Austin's response is the Nimzo-Indian transposition: 1...Nf6 2...e6, waiting for Nc3 to play 3...Bb4 (Nimzo) or 3...d5 (Queen's Gambit Declined structure). When Daniel plays 1.e4, Austin plays his standard Taimanov Sicilian (2...e6).
+</div>
+
+<h3>Branch B1: Daniel plays 1.c4 → Nimzo Transposition (MAIN)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">B1 — 1.c4 English → Nimzo transposition (most likely)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. c4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2. Nc3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Nf3</span> <span class="mv-a">Bb4</span> <span class="note">[key-move: Nimzo transposition — Bxc3+ ...b6/...Ba6/...Ne4]</span>
+  <span class="mv-z">4. Qc2</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5. a3</span> <span class="mv-a">Bxc3</span>
+  <span class="mv-z">6. Qxc3</span> <span class="mv-a">b6</span>
+  <span class="mv-z">7. b4</span> <span class="mv-a">Ba6</span>
+</div>
+<p><strong>Plan:</strong> After 1.c4 Nf6 2.Nc3 e6 3.Nf3 Bb4, Austin has achieved a Nimzo-Indian structure from Black. The 4.Qc2 line (most common English/Nimzo) leads to ...Bxc3 and ...b6/...Ba6 — Austin's deeply studied Nimzo plan. The Ba6 bishop targets the c4 pawn and the queenside. Austin has study wins in this exact structure (Laksshana Deepak E46, Aaryan Kovuru E01). Key idea: ...Ne4 outpost + ...f5 or ...d5 central break.</p>
+<p class="note">If Daniel plays 2.g3 instead of 2.Nc3 (he has 1.c4 e5 responses too), Austin plays 2...c5 or 2...d5 → Reversed English structure, equal game.</p>
+</div>
+
+<h3>Branch B2: Daniel plays 1.c4 without Nc3 → Flexible QI</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">B2 — 1.c4 Nf3 (no Nc3) → Queen's Indian / Nimzo-Larsen defense</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. c4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. g3</span> <span class="mv-a">d5</span> <span class="note">[key-move: d5 break — the antidote when White fianchettoes without Nc3]</span>
+  <span class="mv-z">4. Bg2</span> <span class="mv-a">dxc4</span>
+  <span class="mv-z">5. O-O</span> <span class="mv-a">Bb4</span>
+</div>
+<div class="move-line">
+  <span class="note">Alternative if 3.b3 (Nimzo-Larsen):</span>
+  <span class="mv-z">1. c4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. b3</span> <span class="mv-a">d5</span> <span class="note">[same 3...d5 plan works here too]</span>
+  <span class="mv-z">4. Bb2</span> <span class="mv-a">Bd6</span>
+  <span class="mv-z">5. e3</span> <span class="mv-a">O-O</span>
+</div>
+<p><strong>Plan:</strong> When Daniel fianchettoes without playing Nc3, Austin's ...d5! break gives immediate central equality. After 3...d5 4.Bg2 dxc4 5.O-O Bb4, Austin has an extra pawn (c4) and active piece play. The Nimzo-Larsen (3.b3) is less sharp — Austin plays 3...d5 4.Bb2 Bd6 and builds classically. Austin has a confirmed draw (Oct 2026) in the Nimzo-Larsen with 3...d5 structure vs Sriram Sarja.</p>
+</div>
+
+<h3>Branch B3: Daniel plays 1.e4 → Taimanov Sicilian (STANDARD)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">B3 — 1.e4 → Taimanov Sicilian (Austin's fixed weapon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4. Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5. Nc3</span> <span class="mv-a">Qc7</span> <span class="note">[B47 Bastrikov — Austin's standard]</span>
+  <span class="mv-z">6. Be3</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7. f3</span> <span class="mv-a">b5</span>
+  <span class="mv-z">8. Qd2</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">9. g4</span> <span class="mv-a">Nxd4</span>
+  <span class="mv-z">10. Bxd4</span> <span class="mv-a">d6</span>
+</div>
+<p><strong>Plan:</strong> Daniel has played 1.e4 as White with Moscow (B51) and Chekhover (B53) — both requiring 2...d6 from Black. Austin's 2...e6 Taimanov blocks both. If Daniel plays Open Sicilian (2.Nf3 3.d4), Austin enters the English Attack Taimanov — his most studied line. 9...Nxd4! (Branch B1 of the Taimanov) gives Black active counterplay. Daniel's experience in the Taimanov position as White is limited.</p>
+</div>
+
+<h3>Branch B4: Daniel plays 1.e4 → Moscow/Chekhover with 2.Nf3 d6</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">B4 — If Daniel plays 1.e4 and Austin accidentally plays 2...d6 (don't do this!)</label>
+<div class="acc-content">
+<div class="callout callout-danger">
+  <strong>⚠️ NEVER play 2...d6 as Black.</strong> Austin's move order is ALWAYS 1...c5 2...e6 (never 2...d6). This branch is a reminder that Daniel uses Moscow B51 and Chekhover B53 as White — both require 2...d6. Austin's 2...e6 avoids them completely. If Austin accidentally plays 2...d6, Daniel would know the Moscow 3.Bb5+ from both sides and have a theoretical edge.
+</div>
+<p class="note">Austin's correct Black move order: <span class="mv-a">1...c5 2...e6</span> (Taimanov). Never 1...c5 2...d6. Never 1...c6 (Caro-Kann). Never 1...e5.</p>
+</div>
+
+<!-- Critical Taimanov rule -->
+<div class="callout callout-danger">
+  <strong>⚠️ MANDATORY — 6.Ndb5 d6! rule:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5: play <strong>6…d6!</strong> immediately. NEVER 6…Bc5?? — bishop trap loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → 7.Bf4 Nf6 8.Bg5 a6 9.Na3 → normal game.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile</h2>
+
+<div class="callout callout-gold">
+  <strong>Stockfish analysis complete</strong> — 64 games (2024–2026), movetime-800. Overall avg: <strong>91.1%</strong>. OTB classical: <strong>91.8%</strong> (51 games). Rapid: 89.1% (9 games). Online: 86.7% (4 games). As White: 91.4% (31g, 15W–11L–5D). As Black: 90.9% (33g, 11W–14L–8D).
+</div>
+
+<h3>Tournament Accuracy Breakdown</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>Ontario Open</td><td>5</td><td>1W–1L–3D</td><td>93.6%</td><td>Best classical event — solid vs ~2000 Elo field</td></tr>
+    <tr class="row-good"><td>Scarborough CC</td><td>3</td><td>2W–1L–0D</td><td>94.1%</td><td>High accuracy throughout; 97.7% peak</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>9</td><td>3W–3L–3D</td><td>92.2%</td><td>98.3% vs Qian (draw); 85.7% vs Salkeld (loss)</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>8</td><td>2W–3L–3D</td><td>92.4%</td><td>Consistent but 0 wins from draws; loss to Gao Heye</td></tr>
+    <tr><td>NAYCC 2025</td><td>9</td><td>5W–3L–1D</td><td>91.6%</td><td>Best result (5W) but 2 losses to 1900–2200 range</td></tr>
+    <tr><td>Lessing Open 2026</td><td>5</td><td>4W–1L–0D</td><td>91.7%</td><td>Germany OTB; strong result vs mixed field</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>4</td><td>2W–2L–0D</td><td>89.9%</td><td>84.7% vs Razin 2352 (loss); 90.2% vs Noritsyn 2444 (loss)</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2025</td><td>4</td><td>0W–3L–1D</td><td>90.1%</td><td>0 wins; 3 losses all vs 2100–2400 Elo — accuracy holds but results don't</td></tr>
+    <tr class="row-danger"><td>Melbourne Rapid 2026</td><td>9</td><td>5W–3L–1D</td><td>89.1%</td><td>[RAPID] High variance; 98.8% peak, 78.5% low</td></tr>
+    <tr class="row-danger"><td>Esports Nations Cup 2026</td><td>4</td><td>1W–3L–0D</td><td>86.7%</td><td>[ONLINE] 76.8% vs Alexander 2559 — worst game in dataset</td></tr>
+    <tr><td>NSCC 2025 / Surrey / Misc</td><td>3</td><td>1W–0L–2D</td><td>91.8%</td><td>Solid fill-in events</td></tr>
+  </tbody>
+</table>
+
+<h3>Known Error Patterns</h3>
+<table>
+  <thead>
+    <tr><th>#</th><th>Pattern</th><th>Key Example</th><th>Austin Exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>1</td>
+      <td><strong>King endgame navigation failures</strong></td>
+      <td>Canada Closed 2026 R4 vs Iordanescu (88.1% DRAW): <span class="bad-move">78.Ke4??</span> (CPL:1000, winning→lost), <span class="bad-move">79.Kf4??</span> (CPL:1000) — dropped a theoretical K+P win; R2 vs Salkeld (85.7% LOSS): <span class="bad-move">58.Ke7??</span> (CPL:1000, -8.74→-#)</td>
+      <td>Steer towards K+P endings if a rook exchange occurs — Daniel's king opposition and opposition judgment is unreliable</td>
+    </tr>
+    <tr class="row-danger">
+      <td>2</td>
+      <td><strong>Queen miscalculation vs 2300+ players</strong></td>
+      <td>Toronto Open 2026 R6 vs Razin 2352 (84.7% LOSS): <span class="bad-move">28.Qh3??</span> (CPL:729, -1.65→-8.94 blunder) then <span class="bad-move">35.Kg8??</span> (CPL:483) and <span class="bad-move">34.Qe7??</span> (CPL:359) — tactical collapse turning a close game to rout</td>
+      <td>Play sharp, combinational positions. Daniel's accuracy falls below 90% in 4 of 6 games vs 2300+ opposition. Austin at 1959 is not 2300+, but if positions get tactical Daniel's queen handling degrades under pressure</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Online/rapid accuracy drop</strong></td>
+      <td>Esports Nations Cup 2026 R3 vs Alexander 2559 (76.8%): B:6 M:4 — catastrophic collapse vs titled player online; Melbourne Rapid avg 89.1% vs 91.8% classical</td>
+      <td>Context note: Austin's match is OTB classical. Daniel is at his best in classical format — do not underestimate based on online results</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological Notes</h3>
+<ul style="padding-left:18px; line-height:2">
+  <li><strong>Accurate but not dominant:</strong> At 91.1% average Daniel rarely loses by tactical blunders in classical OTB — he is methodical and rarely hangs pieces. Austin's winning chances come from opening prep advantages (English middlegame complexity, Taimanov theory trap) rather than waiting for Daniel to blunder.</li>
+  <li><strong>Results don't match accuracy:</strong> Toronto Open 2025 (0W–3L, 90.1% avg) shows Daniel can play accurately and still lose — meaning he is tactically sound but can be outplayed positionally in structures he doesn't know. Austin's Nimzo-Indian formations (as Black) and Taimanov (as Black vs 1.e4) should put Daniel in unfamiliar territory.</li>
+  <li><strong>2009-born, Canada Closed regular:</strong> Daniel has played 17 Canada Closed/NAYCC games in this dataset — experienced in peer-level competition. He will not be rattled by the event atmosphere. Austin should play for opening preparation advantages, not psychological edges.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4 IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift1" checked>
+<label class="acc-label" for="ift1">Austin as White — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Daniel plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1…g6 (Pirc/Modern)</td>
+        <td><strong>2.d4 Bg7 3.Nc3 d6 4.Nf3 Nf6 5.Be2 O-O 6.O-O</strong></td>
+        <td>Classical setup — solid edge, avoid Austrian (4.f4) unless comfortable. 7.h3 prevents Bg4. Plan: d5 advance or Be3+Qd2 battery.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1…c5 2.Nf3 d6</td>
+        <td><strong>3.Bb5+ Moscow → 4.a4 Nf6 5.Nc3 a6 6.Bc4</strong></td>
+        <td>Austin's standard Sicilian weapon — prevents Dragon theory. Daniel has limited Moscow experience as Black.</td>
+      </tr>
+      <tr>
+        <td>1…c5 2.Nf3 g6 / 2.Nc3 Nc6</td>
+        <td><strong>3.Bb5 Rossolimo (if Nc6) or 3.Bb5+ Moscow (if 2...d6)</strong></td>
+        <td>Rossolimo prevents Accelerated Dragon. Daniel has 2 documented B35 games as Black — no dominant expertise.</td>
+      </tr>
+      <tr>
+        <td>1…b6 (Owen's Defence)</td>
+        <td><strong>2.d4 Bb7 3.Nc3 e6 4.Nf3 Bd3 5.e5</strong></td>
+        <td>Standard central control. Advance structure (e5) gives Austin space; Bb7 is passive. Similar to Tarrasch French Austin plays every day.</td>
+      </tr>
+      <tr>
+        <td>1…d5 (Scandinavian)</td>
+        <td><strong>2.exd5 Qxd5 3.Nc3 Qa5 4.d4 Nf6 5.Nf3 Bc4</strong></td>
+        <td>Standard Scandinavian development — Bc4 aims at f7, Ng5 threat. Daniel has 2 documented B01 games.</td>
+      </tr>
+      <tr>
+        <td>1…e6 (French)</td>
+        <td><strong>3.Nd2 (Tarrasch) — NEVER 3.e5 Advance</strong></td>
+        <td>Austin's fixed French weapon. Daniel played C11 once — limited experience.</td>
+      </tr>
+      <tr>
+        <td>1…c6 (Caro-Kann)</td>
+        <td><strong>3.exd5 cxd5 4.Bd3 (Exchange CK)</strong></td>
+        <td>Austin's confirmed weapon (Oct 2026, Bxh7+ Greek Gift). Daniel has B15 games as Black — some experience.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift2" checked>
+<label class="acc-label" for="ift2">Austin as Black — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Daniel plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1.c4 (English) → 2.Nc3</td>
+        <td><strong>1...Nf6 2...e6 3...Bb4 → Nimzo transposition</strong></td>
+        <td>Austin's fixed response vs 1.c4+Nc3. Deeply studied — wins vs Deepak (E46) and Kovuru (E01). Plan: Bxc3+ ...b6/...Ba6/...Ne4.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>1.c4 → 2.Nf3 (no Nc3)</td>
+        <td><strong>1...Nf6 2...e6 3...d5! → QGA-adjacent / Nimzo if Nc3 appears later</strong></td>
+        <td>3...d5 break gives immediate central equality. After exd5 Nxd5, Black has easy piece activity.</td>
+      </tr>
+      <tr>
+        <td>1.c4 → 2.g3 / 2.b3 (fianchetto)</td>
+        <td><strong>2...c5 or 2...e6 → 3...d5</strong></td>
+        <td>Reverse English structure. 3...d5 always equalizes vs fianchetto systems. Confirmed in Austin's Oct 2026 Nimzo-Larsen game.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1.e4 → 2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>1...c5 2...e6 → Taimanov B47/B48</strong></td>
+        <td>Austin's fixed Black weapon. 2...e6 blocks Daniel's Moscow (B51) AND Chekhover (B53) entirely.</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.Nf3 e6 3.Bb5 (Daniel plays Rossolimo)</td>
+        <td><strong>3...Nc6 4...Nge7 5...a6 → IQP structure</strong></td>
+        <td>IQP from Black's side — Austin understands this deeply from his own Rossolimo as White.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>5.Nc3 Qc7 6.Ndb5 (Taimanov trap)</td>
+        <td><strong>6…d6! (MANDATORY — not Bc5??)</strong></td>
+        <td>Critical: 6…Bc5?? → loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → normal game.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift3" checked>
+<label class="acc-label" for="ift3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:2">
+    <li><strong>Prepare the Pirc/Modern response</strong> — 1...g6 is Daniel's most common Black response vs 1.e4. Austin's standard Rossolimo/Moscow toolkit doesn't apply here. Plan: 2.d4 3.Nc3 4.Nf3 5.Be2 classical setup, then d5-advance or kingside battery.</li>
+    <li><strong>Know the Nimzo transposition cold vs 1.c4</strong> — Daniel plays 1.c4 in ~50% of his games. Austin's response (1...Nf6 2...e6 3...Bb4 or 3...d5) is non-negotiable. The 3...d5 break equalizes immediately if Daniel doesn't play Nc3.</li>
+    <li><strong>Austin's Taimanov is theory trap vs Daniel's 1.e4</strong> — after 2...e6, Daniel's Moscow (B51) and Chekhover (B53) are both blocked. If Daniel plays Open Sicilian (3.d4), Austin enters the English Attack Taimanov where he has 6+ studied games and Daniel has limited experience.</li>
+    <li><strong>Owen's Defence is harmless</strong> — 1...b6 looks strange but is structurally passive. Austin plays 2.d4 and advances in the center. No special preparation needed; treat it like a French with a misplaced bishop.</li>
+    <li><strong>No direct encounter yet</strong> — no game data exists between Austin and Daniel. Austin's prep advantage in both the Nimzo (as Black) and the Taimanov (as Black vs 1.e4) is real and exploitable.</li>
+    <li><strong>2009-born, 2121 FIDE</strong> — a young, ambitious player who may play sharply. Austin should not drift into passive positions; maintain piece activity and use his opening prep advantage in the first 15 moves.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1 — King endgame failure (Canada Closed 2026 R4 vs Iordanescu, White, 88.1% DRAW)</h3>
+<p class="note">Daniel had a theoretical K+P win but walked the king the wrong way in the endgame, allowing his opponent to draw. B:7 in this game — the most blunder-heavy game in the dataset outside rapid. CPL spikes at moves 60, 78, 79.</p>
+<table>
+  <thead><tr><th>Move</th><th>Played</th><th>Best</th><th>CPL</th><th>Before</th><th>After</th><th>Class</th></tr></thead>
+  <tbody>
+    <tr><td><strong>60 (White)</strong></td><td><span class="bad-move">g5</span></td><td>—</td><td>788</td><td>−0.97</td><td>−8.85</td><td>Blunder</td></tr>
+    <tr class="row-danger"><td><strong>78 (White)</strong></td><td><span class="bad-move">Ke4</span></td><td>—</td><td>1000</td><td>+∞ (mat)</td><td>+88.86</td><td>Blunder</td></tr>
+    <tr class="row-danger"><td><strong>79 (White)</strong></td><td><span class="bad-move">Kf4</span></td><td>—</td><td>1000</td><td>+∞ (mat)</td><td>+61.18</td><td>Blunder</td></tr>
+  </tbody>
+</table>
+<p><strong>Austin exploit:</strong> When an endgame simplification is possible (rook trade, bishop trade reaching K+P), push for it. Daniel's king navigation in pure K+P positions is unreliable — he had a forced win here and walked away with a draw. This is a training gap, not a one-off.</p>
+
+<h3>Pattern 2 — Queen tactical collapse under pressure (Toronto Open 2026 R6 vs Razin 2352, Black, 84.7% LOSS)</h3>
+<p class="note">Daniel played as Black vs Razin 2352. Three consecutive queen/king moves, all blunders. The game was close (around −1.65 at move 28) before the collapse. CPL sequence: 729, 359, 483 on three consecutive decisions.</p>
+<table>
+  <thead><tr><th>Move</th><th>Played</th><th>Best</th><th>CPL</th><th>Before</th><th>After</th><th>Class</th></tr></thead>
+  <tbody>
+    <tr class="row-danger"><td><strong>28 (Black)</strong></td><td><span class="bad-move">Qh3</span></td><td>—</td><td>729</td><td>−1.65</td><td>−8.94</td><td>Blunder</td></tr>
+    <tr><td><strong>34 (Black)</strong></td><td><span class="bad-move">Qe7</span></td><td>—</td><td>359</td><td>+0.70</td><td>−2.89</td><td>Blunder</td></tr>
+    <tr><td><strong>35 (Black)</strong></td><td><span class="bad-move">Kg8</span></td><td>—</td><td>483</td><td>−3.25</td><td>−8.08</td><td>Blunder</td></tr>
+  </tbody>
+</table>
+<p><strong>Austin exploit:</strong> Against 2300+ players Daniel's queen handling becomes unreliable. Austin at 1959 is not 2300+, but in sharp positions with queen activity Daniel's calculation can break down. Steer towards tactical, combinational positions (Austin's strength) rather than quiet strategic play.</p>
+
+<h3>Reference — Best classical game (Canada Closed 2026 R8 vs Qian 2076, White, 98.3% DRAW)</h3>
+<p class="note">Daniel's ceiling in this dataset: 98.3% accuracy, 0 blunders/0 mistakes/0 inaccuracies in a draw vs 2076 Elo (C67 Ruy Lopez). This represents Daniel at his absolute best — solid, error-free play. Austin should not expect Daniel to blunder his way to a loss in a quiet game. The opening prep advantage (Nimzo, Taimanov) is Austin's primary path to winning chances.</p>
+<div class="callout callout-blue">
+  <strong>Defensive ceiling context:</strong> Daniel's best games are draws vs 2000+ rated opponents where he played nearly perfectly. When Daniel is comfortable in a known structure (English opening, closed games) his accuracy approaches 95–98%. Austin's strategy: use the Nimzo transposition (unfamiliar to Daniel) and Taimanov (blocks Daniel's Moscow/Chekhover weapons) to get Daniel OUT of his known structures early.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
+<h2 class="reference">Part 6 — Full Accuracy Table (64 games, 2024–2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>Toronto Open 2026</td><td>R5</td><td>W</td><td>Achyuth</td><td>1934</td><td>Win</td><td>93.9%</td><td>A20</td><td>1/1/2</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R6</td><td>B</td><td>Razin</td><td>2352</td><td>Loss</td><td>84.7%</td><td>D03</td><td>3/2/2</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R3</td><td>W</td><td>Noritsyn</td><td>2444</td><td>Loss</td><td>90.2%</td><td>A26</td><td>2/4/6</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R2</td><td>B</td><td>Gribilas</td><td>1867</td><td>Win</td><td>90.8%</td><td>B22</td><td>1/2/4</td></tr>
+    <tr class="row-good"><td>Lessing Open 2026</td><td>R4</td><td>W</td><td>Hillert</td><td>—</td><td>Win</td><td>94.0%</td><td>—</td><td>0/1/1</td></tr>
+    <tr class="row-danger"><td>Lessing Open 2026</td><td>R5</td><td>B</td><td>Schramm</td><td>—</td><td>Loss</td><td>88.3%</td><td>—</td><td>2/0/3</td></tr>
+    <tr class="row-good"><td>Lessing Open 2026</td><td>R2</td><td>W</td><td>Huettinger</td><td>1630</td><td>Win</td><td>96.2%</td><td>—</td><td>1/0/4</td></tr>
+    <tr><td>Lessing Open 2026</td><td>R3</td><td>B</td><td>Margaryan</td><td>1612</td><td>Win</td><td>92.9%</td><td>—</td><td>3/1/5</td></tr>
+    <tr><td>Lessing Open 2026</td><td>R1</td><td>B</td><td>Kohlmeyer</td><td>1588</td><td>Win</td><td>87.0%</td><td>—</td><td>2/0/2</td></tr>
+    <tr class="row-danger"><td>Esports NC 2026 (online)</td><td>R3</td><td>W</td><td>Alexander</td><td>2559</td><td>Loss</td><td>76.8%</td><td>—</td><td>6/4/8</td></tr>
+    <tr class="row-danger"><td>Esports NC 2026 (online)</td><td>R4</td><td>B</td><td>Smail</td><td>2164</td><td>Loss</td><td>86.9%</td><td>—</td><td>0/3/1</td></tr>
+    <tr><td>Esports NC 2026 (online)</td><td>R1</td><td>W</td><td>Oberoi</td><td>2071</td><td>Loss</td><td>88.7%</td><td>—</td><td>1/1/4</td></tr>
+    <tr class="row-good"><td>Esports NC 2026 (online)</td><td>R2</td><td>B</td><td>Senthilkumar</td><td>2236</td><td>Win</td><td>94.2%</td><td>—</td><td>0/1/0</td></tr>
+    <tr class="row-good"><td>Melbourne Rapid 2026</td><td>R1</td><td>B</td><td>Thankeshvaran</td><td>1442</td><td>Win</td><td>98.8%</td><td>A04</td><td>1/0/2</td></tr>
+    <tr class="row-danger"><td>Melbourne Rapid 2026</td><td>R2</td><td>W</td><td>Ha</td><td>1568</td><td>Win</td><td>78.5%</td><td>A01</td><td>2/5/8</td></tr>
+    <tr><td>Melbourne Rapid 2026</td><td>R3</td><td>B</td><td>Gajula</td><td>1592</td><td>Loss</td><td>89.6%</td><td>B00</td><td>12/6/6</td></tr>
+    <tr class="row-good"><td>Melbourne Rapid 2026</td><td>R4</td><td>W</td><td>See</td><td>1560</td><td>Win</td><td>95.3%</td><td>A00</td><td>0/1/4</td></tr>
+    <tr class="row-danger"><td>Melbourne Rapid 2026</td><td>R5</td><td>B</td><td>Ramakrishnan</td><td>1651</td><td>Loss</td><td>83.8%</td><td>B00</td><td>1/1/4</td></tr>
+    <tr><td>Melbourne Rapid 2026</td><td>R6</td><td>W</td><td>Jalan</td><td>1536</td><td>Win</td><td>92.1%</td><td>A00</td><td>2/4/11</td></tr>
+    <tr><td>Melbourne Rapid 2026</td><td>R7</td><td>B</td><td>Subhash</td><td>318</td><td>Win</td><td>92.7%</td><td>B00</td><td>2/0/12</td></tr>
+    <tr class="row-danger"><td>Melbourne Rapid 2026</td><td>R8</td><td>W</td><td>Nguyen Thi Mai Hung</td><td>2080</td><td>Loss</td><td>89.0%</td><td>C11</td><td>3/7/10</td></tr>
+    <tr><td>Melbourne Rapid 2026</td><td>R9</td><td>B</td><td>Ramanathan</td><td>1711</td><td>Draw</td><td>82.4%</td><td>B01</td><td>4/3/7</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R9</td><td>B</td><td>Darvekar</td><td>2115</td><td>Loss</td><td>89.2%</td><td>B35</td><td>1/4/5</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R7</td><td>B</td><td>Kraiouchkine</td><td>2144</td><td>Draw</td><td>94.1%</td><td>B09</td><td>0/0/3</td></tr>
+    <tr class="row-good" style="background:#fffbe0;"><td><strong>Canada Closed 2026</strong></td><td><strong>R8</strong></td><td><strong>W</strong></td><td><strong>Qian</strong></td><td><strong>2076</strong></td><td><strong>Draw</strong></td><td><strong>98.3%</strong></td><td><strong>C67</strong></td><td><strong>0/0/0</strong></td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R6</td><td>W</td><td>Marchand</td><td>2074</td><td>Win</td><td>96.0%</td><td>A18</td><td>1/1/5</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R5</td><td>B</td><td>Vu</td><td>1983</td><td>Win</td><td>94.9%</td><td>D15</td><td>0/1/3</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R3</td><td>W</td><td>Klusa</td><td>1982</td><td>Win</td><td>95.2%</td><td>A16</td><td>0/2/11</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R4</td><td>W</td><td>Iordanescu</td><td>2108</td><td>Draw</td><td>88.1%</td><td>A19</td><td>7/2/4</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R2</td><td>B</td><td>Salkeld</td><td>2050</td><td>Loss</td><td>85.7%</td><td>B23</td><td>5/4/7</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R1</td><td>B</td><td>Clyde</td><td>2135</td><td>Loss</td><td>88.3%</td><td>A04</td><td>1/2/7</td></tr>
+    <tr><td>Toronto Open 2025</td><td>R4</td><td>B</td><td>Xu</td><td>1991</td><td>Draw</td><td>90.8%</td><td>E62</td><td>1/1/0</td></tr>
+    <tr><td>Toronto Open 2025</td><td>R5</td><td>B</td><td>Jaferian</td><td>2274</td><td>Loss</td><td>90.6%</td><td>B06</td><td>0/0/12</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2025</td><td>R4</td><td>W</td><td>Lai</td><td>2121</td><td>Loss</td><td>89.1%</td><td>A36</td><td>2/3/7</td></tr>
+    <tr><td>Toronto Open 2025</td><td>R2</td><td>W</td><td>Razin</td><td>2396</td><td>Loss</td><td>90.0%</td><td>A25</td><td>2/2/6</td></tr>
+    <tr class="row-good"><td>NAYCC 2025</td><td>R9</td><td>W</td><td>Kilari</td><td>1949</td><td>Win</td><td>94.5%</td><td>A11</td><td>0/0/5</td></tr>
+    <tr><td>NAYCC 2025</td><td>R8</td><td>W</td><td>Dhaliwal</td><td>2036</td><td>Loss</td><td>93.0%</td><td>A36</td><td>2/1/7</td></tr>
+    <tr><td>NAYCC 2025</td><td>R7</td><td>B</td><td>Lu</td><td>1974</td><td>Loss</td><td>90.7%</td><td>B09</td><td>2/0/2</td></tr>
+    <tr class="row-good"><td>NAYCC 2025</td><td>R6</td><td>B</td><td>Venkatesh</td><td>2218</td><td>Win</td><td>95.7%</td><td>A40</td><td>1/0/2</td></tr>
+    <tr><td>NAYCC 2025</td><td>R4</td><td>B</td><td>Guliyev</td><td>1693</td><td>Draw</td><td>88.5%</td><td>A37</td><td>1/2/8</td></tr>
+    <tr><td>NAYCC 2025</td><td>R5</td><td>W</td><td>McCallum</td><td>1882</td><td>Win</td><td>88.0%</td><td>A11</td><td>4/2/8</td></tr>
+    <tr class="row-good"><td>NAYCC 2025</td><td>R3</td><td>W</td><td>Song</td><td>1702</td><td>Win</td><td>94.4%</td><td>A18</td><td>0/0/1</td></tr>
+    <tr><td>NAYCC 2025</td><td>R1</td><td>W</td><td>Gahunia</td><td>—</td><td>Win</td><td>88.1%</td><td>A24</td><td>2/0/3</td></tr>
+    <tr><td>NAYCC 2025</td><td>R2</td><td>B</td><td>Tang</td><td>2246</td><td>Loss</td><td>91.3%</td><td>B06</td><td>2/1/6</td></tr>
+    <tr><td>Melbourne 2025</td><td>R2</td><td>B</td><td>Datar</td><td>2063</td><td>Loss</td><td>91.2%</td><td>B01</td><td>1/4/2</td></tr>
+    <tr class="row-danger"><td>Surrey Open</td><td>R1</td><td>W</td><td>Alp</td><td>—</td><td>Draw</td><td>85.5%</td><td>A15</td><td>2/3/7</td></tr>
+    <tr class="row-good"><td>Ontario Open</td><td>R6</td><td>W</td><td>Deshpande</td><td>2035</td><td>Win</td><td>95.0%</td><td>B15</td><td>2/1/4</td></tr>
+    <tr><td>Ontario Open</td><td>R3</td><td>W</td><td>Filipovich</td><td>1997</td><td>Loss</td><td>89.4%</td><td>A36</td><td>1/0/5</td></tr>
+    <tr class="row-good"><td>Ontario Open</td><td>R4</td><td>B</td><td>Bai Li</td><td>1992</td><td>Draw</td><td>97.1%</td><td>B31</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>Ontario Open</td><td>R1</td><td>W</td><td>Russell</td><td>1969</td><td>Draw</td><td>94.9%</td><td>B15</td><td>0/0/3</td></tr>
+    <tr><td>Ontario Open</td><td>R2</td><td>B</td><td>Yin</td><td>2135</td><td>Draw</td><td>91.8%</td><td>B99</td><td>1/1/4</td></tr>
+    <tr class="row-good"><td>NSCC 2025</td><td>R2</td><td>W</td><td>Xiang</td><td>—</td><td>Win</td><td>95.8%</td><td>C42</td><td>2/0/4</td></tr>
+    <tr class="row-good"><td>Scarborough CC</td><td>R4</td><td>B</td><td>Satish Alwar</td><td>1724</td><td>Win</td><td>97.7%</td><td>D05</td><td>0/1/1</td></tr>
+    <tr class="row-danger"><td>Scarborough CC</td><td>R3</td><td>W</td><td>Yang</td><td>2093</td><td>Loss</td><td>88.8%</td><td>B51</td><td>0/6/8</td></tr>
+    <tr class="row-good"><td>Scarborough CC</td><td>R2</td><td>B</td><td>Sekaran</td><td>1684</td><td>Win</td><td>95.8%</td><td>D20</td><td>0/1/7</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R9</td><td>W</td><td>Barron</td><td>2062</td><td>Draw</td><td>93.0%</td><td>C45</td><td>1/0/5</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R7</td><td>W</td><td>Mutyalapati</td><td>1985</td><td>Win</td><td>95.1%</td><td>D47</td><td>1/1/3</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R8</td><td>B</td><td>Darvekar</td><td>2024</td><td>Win</td><td>94.0%</td><td>B90</td><td>0/1/4</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R6</td><td>B</td><td>Hoekman</td><td>1994</td><td>Draw</td><td>88.6%</td><td>D27</td><td>1/3/2</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2025</td><td>R4</td><td>W</td><td>Gao, Heye</td><td>2003</td><td>Loss</td><td>93.7%</td><td>C45</td><td>2/1/4</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R5</td><td>B</td><td>Kola</td><td>1940</td><td>Draw</td><td>91.8%</td><td>D27</td><td>1/0/3</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R2</td><td>B</td><td>Lu</td><td>1999</td><td>Loss</td><td>90.9%</td><td>A31</td><td>0/2/13</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R1</td><td>W</td><td>Joseph Benher</td><td>2108</td><td>Loss</td><td>92.3%</td><td>C07</td><td>1/0/0</td></tr>
+    <tr class="row-danger"><td>Melbourne Int'l 2025</td><td>R4</td><td>B</td><td>Lin, Zehao</td><td>1725</td><td>Loss</td><td>88.3%</td><td>C01</td><td>3/2/7</td></tr>
+  </tbody>
+</table>
+<p class="note" style="margin-top:8px;">Row colors: <span style="background:#efffef;padding:2px 6px;border-radius:3px;">green ≥94%</span> · <span style="background:#fff0f0;padding:2px 6px;border-radius:3px;">red &lt;90% or losses</span> · gold = best game (98.3%). OTB classical avg: 91.8%. Online/rapid avg: 88.3%.</p>
+
+<p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-nolan-gm.html">Nolan Wu GM Plan</a>
+</p>
+
+</body>
+</html>
