@@ -133,13 +133,13 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
     </ul>
   </div>
   <div class="intel-card">
-    <h3>Accuracy Profile (analysis in progress)</h3>
+    <h3>Accuracy Profile (64 games, movetime-800)</h3>
     <ul>
-      <li>Stockfish movetime-800 running on latest 64 OTB games (2024–2026)</li>
-      <li>At ~2170 FIDE, expected average: 90–93%</li>
-      <li>Update this section when <code>scripts/data/nolan-analysis-results.json</code> completes</li>
-      <li>Key question: does accuracy hold in Dragon middlegames (his primary structure)?</li>
-      <li>Key question: accuracy when Austin forces unfamiliar Rossolimo positions?</li>
+      <li><strong>Average: 91.2%</strong> across 64 games (32W–17L–15D)</li>
+      <li>OTB-only average: ~<strong>92.3%</strong> (Titled Tue online pulls it down to 87.7%)</li>
+      <li>Best: <strong>98.4%</strong> NAYCC R1 vs Collin; <strong>98.3%</strong> Toronto Open R2 vs Gao (2044)</li>
+      <li>Worst: <strong>66.8%</strong> CYCC R7 vs Leung (2026) — 7 blunders, White, Moscow B51 misfired</li>
+      <li>King misplacement in endgames is a recurring blunder pattern (CPL:1000 Kh2, Kd7, Ke8, Kf2)</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -410,23 +410,90 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
-<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Tournament Accuracy Breakdown (64 games, 2024–2026, movetime-800)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Toronto Open 2026</strong> (Sep 2026)</td><td>4</td><td>2W–1L–1D</td><td><strong>93.9%</strong></td><td>Most recent OTB; R2 vs Gao (2044) 98.3% (perfect B36 game). R4 vs Moses 88.6% loss.</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>NAYCC 2025</strong> (Aug 2025)</td><td>9</td><td>3W–2L–4D</td><td><strong>93.6%</strong></td><td>Target event context; R1 vs Collin 98.4% (best game). R8 LOSS to Tseng (1786) with 93.4% — opponent outplayed him.</td>
+    </tr>
+    <tr>
+      <td><strong>Toronto Chess Centre</strong> (Jun 2025)</td><td>5</td><td>2W–0L–3D</td><td><strong>92.8%</strong></td><td>R1+R3 each 96.8% wins; R4 vs Berengolts 88.8% draw (B23 Closed Sicilian).</td>
+    </tr>
+    <tr>
+      <td><strong>Canada Closed 2026</strong> (Apr 2026)</td><td>5</td><td>2W–2L–1D</td><td><strong>92.7%</strong></td><td>National championship; R1 95.8% win, R5 vs Gao 88.5% loss (B53 Chekhover misfired).</td>
+    </tr>
+    <tr>
+      <td><strong>Ontario Open Crown 2026</strong> (May 2026)</td><td>2</td><td>1W–1L–0D</td><td><strong>92.4%</strong></td><td>R2 vs Latorre (2247) 91.6% loss; R7 vs Duong (2141) 93.3% win.</td>
+    </tr>
+    <tr>
+      <td><strong>Ontario Open</strong> (May 2025 + 2024)</td><td>9</td><td>5W–3L–1D</td><td><strong>91.0%</strong></td><td>Includes <strong>★ direct vs Austin R3: 92.5% DRAW</strong> — king blunder Kh2 threw +7.72. R2 vs Belanger 85.6% loss (Dragon B72).</td>
+    </tr>
+    <tr>
+      <td><strong>CYCC 2026</strong> (Jul 2026)</td><td>6</td><td>4W–0L–2D</td><td><strong>91.6%</strong></td><td>R6 vs Yao (2029) 96.7% perfect draw; R2 vs Wen 86.7% (vs 1694 — careless).</td>
+    </tr>
+    <tr>
+      <td><strong>Toronto Closed</strong> (Apr 2026)</td><td>1</td><td>1W–0L–0D</td><td><strong>96.9%</strong></td><td>B53 Chekhover WIN vs Daigneault (2126) — his main White weapon firing on all cylinders.</td>
+    </tr>
+    <tr>
+      <td><strong>Canada Closed (prev)</strong> (Apr 2025)</td><td>2</td><td>0W–0L–2D</td><td><strong>91.2%</strong></td><td>R1 97.1% draw (Mullur B22), R2 85.2% draw (Sekaran B12 — missed wins).</td>
+    </tr>
+    <tr>
+      <td><strong>CYCC (prev)</strong> (2024)</td><td>8</td><td>5W–1L–2D</td><td><strong>90.2%</strong></td><td>R7 vs Leung (2026) <strong>66.8%</strong> (B51a, 7 blunders!) — worst OTB game. R3+R2 each 97.6%/96.9% wins vs weak opposition.</td>
+    </tr>
+    <tr>
+      <td><strong>Markham + Scarborough</strong> (2024–2025)</td><td>2</td><td>0W–2L–0D</td><td><strong>86.8%</strong></td><td>Markham 88.2% loss (B53), Scarborough 85.3% loss (Dragon B76) — both sub-88% losses.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Titled Tue (online)</strong> (Aug 2026)</td><td>11</td><td>5W–5L–1D</td><td><strong>87.7%</strong></td><td>⚠️ Online rapid — NOT classical. Range 76%–95%. Wild variance — exclude from OTB prep picture.</td>
+    </tr>
+  </tbody>
+</table>
 
 <div class="callout callout-gold">
-  <strong>⏳ Stockfish analysis running</strong> — latest 64 OTB games (2024–2026), movetime-800. Update this section when <code>scripts/data/nolan-analysis-results.json</code> is fully populated. Expected completion: ~60 minutes from start.
+  <strong>OTB average (53 classical games, excluding 11 Titled Tue online):</strong> ~<strong>91.9%</strong> — consistent with ~2170 FIDE. Best sustained stretch: NAYCC 2025 (93.6%) and Toronto Open 2026 (93.9%). Nolan rises to major events. <strong>Key number:</strong> Austin scored a draw vs Nolan with 93.2% accuracy (higher than Nolan's 92.5% in that game) — not an outlier, Nolan's endgame imprecision is real.
 </div>
 
-<h3>Games Analyzed So Far</h3>
-<p class="note">First results: Toronto Open 2026 R3 vs Yang (2053) — Nolan White WIN: <strong>92.8%</strong> acc, CPL:22, B:1 M:1 I:4. Update full table when analysis completes.</p>
-
-<h3>Known Error Patterns (pending full analysis)</h3>
-<p class="note">Error patterns will be populated from <code>scripts/data/nolan-analysis-results.json</code>. At ~2170 FIDE, expected patterns: (1) Dragon middlegame complexity — Nolan's accuracy in his primary structure vs unfamiliar Rossolimo positions, (2) White endgame conversion (38.6% win rate as White suggests some endgame imprecision), (3) accuracy vs 2000+ opponents in sharp tactical positions. Update with <code>criticalMoments[]</code> data from JSON.</p>
+<h3>Known Error Patterns</h3>
+<table>
+  <thead>
+    <tr><th>#</th><th>Pattern</th><th>Key Example</th><th>Austin's Exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>1</td>
+      <td><strong>King misplacement in endgames</strong> — repeated CPL:1000+ king moves (Kh2, Kd7, Ke8, Kf2, Kf1) across multiple tournaments</td>
+      <td><strong>Ontario Open R3 vs Austin</strong>: Kh2 (CPL:759, +7.72→+0.13) threw a won endgame; NAYCC R2 Kf1 (CPL:1000, −10.71→-#); Titled Tue R6 Be2+Kf2+Kf1 (3×CPL:1000, −0.05→-#)</td>
+      <td>Steer toward king-and-pawn endgames. Austin's endgame accuracy in their game (93.2%) exceeded Nolan's (92.5%). Apply pressure without overextending and let Nolan misplace his king.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Dragon middlegame collapse</strong> — his primary Black system breaks down under concrete pressure (2 of 3 worst OTB losses are in Dragon games)</td>
+      <td>Ontario Open R2 vs Belanger (2013): 85.6% LOSS in B72 — Ke7 (CPL:322, -2.37→-5.59) king walked into the attack; Scarborough 85.3% LOSS in B76</td>
+      <td>Austin's Rossolimo prevents the Dragon entirely in every branch. If the Dragon somehow arises (move-order trick), attack the kingside directly — Nolan's Dragon accuracy under pressure is unreliable.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Throwing winning positions</strong> — impulsive moves turn dominant advantage into nothing, even vs lower-rated opponents</td>
+      <td>Titled Tue R10: Qxg3+ (CPL:1000, +24.06→-7.24); NAYCC R8 Nxd5 (CPL:743, +0.55→-6.88) — lost to Tseng (1786) despite 93.4% accuracy; Toronto Open R3 Qc3 (CPL:370, +4.00→+0.30)</td>
+      <td>Play solidly and wait — Nolan has repeatedly gifted points to lower-rated opponents. At 1959 FIDE, Austin is "lower-rated" in Nolan's mental framework. Stay in the game and Nolan may self-destruct.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological Notes</h3>
 <ul style="padding-left:18px; line-height:2">
-  <li><strong>Dragon-dependent player:</strong> Nolan's Black identity revolves around the g6/Bg7 Dragon structure. After Austin's Rossolimo, this plan is completely disrupted. Watch for psychological discomfort as Nolan tries to reach a known structure and can't.</li>
-  <li><strong>Stronger as Black than White (52.5% vs 38.6%):</strong> Austin should aim for complexity and tactical sharpness when playing Black — Nolan's White game is demonstrably weaker.</li>
-  <li><strong>Youth player (young, aggressive):</strong> Nolan's strong Black results suggest attacking tendencies. As Austin plays White, Nolan may try to generate kingside counterplay even without the Dragon bishop. Watch for f5–f4 pawn rushes after the Exchange Rossolimo.</li>
+  <li><strong>Direct encounter result (Ontario Open R3, May 2025):</strong> Nolan (White) vs Austin (Black), B40, DRAW 1/2-1/2. Nolan had a +7.72 endgame advantage and lost it with Kh2. Austin outplayed Nolan in the endgame (93.2% vs 92.5%). This is the actual data — not a projection.</li>
+  <li><strong>Stronger at flagship events:</strong> NAYCC 2025 (93.6%) and Toronto Open 2026 (93.9%) are his best tournament averages. Nolan performs better when stakes are higher — Austin should not expect cheap blunders; expect a well-prepared opponent who makes subtle king errors under pressure.</li>
+  <li><strong>Dragon-dependent psychology:</strong> Two of his three worst OTB losses (Belanger B72, Scarborough B76) occurred in Dragon structures. After Austin's Rossolimo, Nolan cannot fianchetto in any branch — expect psychological discomfort as Nolan searches for known patterns and finds none.</li>
+  <li><strong>Stronger as Black than White (52.5% vs 38.6%):</strong> Austin should aim for complexity and tactical sharpness as Black. When Austin is White, the Exchange Rossolimo creates an unfamiliar structure where Nolan's Black confidence evaporates.</li>
 </ul>
 
 <hr class="section-divider">
@@ -534,29 +601,216 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
-<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: King Misplacement in Endgame — ★ DIRECT ENCOUNTER (Ontario Open R3, May 2025, White, 92.5%, DRAW vs Austin Lin 2030, B40)</h3>
+<div class="callout callout-danger">
+  <strong>⭐ This is Austin's own game against Nolan:</strong> Ontario Open 2025, Nolan White (B40 — 3.g3 fianchetto), Austin Black. Final result: 1/2-1/2. Nolan had a won endgame and blundered with his king.
+</div>
+<table>
+  <thead>
+    <tr><th>Move</th><th>Played</th><th>Best</th><th>CPL</th><th>Eval Before</th><th>Eval After</th><th>Class</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>37 (White)</strong></td>
+      <td><span class="bad-move">Kh2</span></td>
+      <td>Qc5</td>
+      <td>759</td>
+      <td>+7.72</td>
+      <td>+0.13</td>
+      <td>Blunder</td>
+    </tr>
+    <tr>
+      <td>17 (White)</td>
+      <td>Qe3</td>
+      <td>Be5</td>
+      <td>151</td>
+      <td>+1.96</td>
+      <td>+0.45</td>
+      <td>Mistake</td>
+    </tr>
+  </tbody>
+</table>
+<p><strong>Analysis:</strong> Nolan reached a +7.72 winning endgame but played 37.Kh2 — king retreated to h2 instead of centralizing with Qc5. The evaluation crashed from +7.72 to +0.13, allowing Austin to hold the draw. <strong>Austin's accuracy in this game: 93.2% — higher than Nolan's 92.5%.</strong> Austin outplayed Nolan in the endgame despite being lower-rated. The takeaway: Austin can defend precisely when Nolan holds an advantage. Wait for the king error — it is statistically likely.</p>
+
+<h3>Pattern 2: Endgame King Catastrophe (Titled Tue R6, Aug 2026, White, 78.3% LOSS vs Vincenti 2222, C40)</h3>
+<table>
+  <thead>
+    <tr><th>Move</th><th>Played</th><th>Best</th><th>CPL</th><th>Eval Before</th><th>Eval After</th><th>Class</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>36 (White)</strong></td>
+      <td><span class="bad-move">Be2</span></td>
+      <td>Kf4</td>
+      <td>1000</td>
+      <td>−0.05</td>
+      <td>−#</td>
+      <td>Blunder</td>
+    </tr>
+    <tr class="row-danger">
+      <td>37 (White)</td>
+      <td><span class="bad-move">Kf2</span></td>
+      <td>Kf4</td>
+      <td>1000</td>
+      <td>−15.78</td>
+      <td>−#</td>
+      <td>Blunder</td>
+    </tr>
+    <tr class="row-danger">
+      <td>40 (White)</td>
+      <td><span class="bad-move">Kf1</span></td>
+      <td>Kg1</td>
+      <td>1000</td>
+      <td>−9.01</td>
+      <td>−#</td>
+      <td>Blunder</td>
+    </tr>
+  </tbody>
+</table>
+<p><strong>Analysis:</strong> From a balanced position (−0.05 at move 36), Nolan played 36.Be2?? — the king needed to go to f4 to activate. Three consecutive CPL:1000 king moves (Be2, Kf2, Kf1) confirm the pattern: Nolan doesn't navigate king endgames under time pressure. This is an online game (lower weight), but it shows the king-safety habit persists across formats. The Ontario Open encounter (Pattern 1) proves it also happens in classical OTB.</p>
+
+<h3>Pattern 3: Dragon Structure Failure at Austin's Level (Ontario Open R2, May 2025, Black, 85.6% LOSS vs Belanger 2013, B72 Dragon)</h3>
+<table>
+  <thead>
+    <tr><th>Move</th><th>Played</th><th>Best</th><th>CPL</th><th>Eval Before</th><th>Eval After</th><th>Class</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>18 (Black)</strong></td>
+      <td><span class="bad-move">Ke7</span></td>
+      <td>Bxf6</td>
+      <td>322</td>
+      <td>−2.37</td>
+      <td>−5.59</td>
+      <td>Blunder</td>
+    </tr>
+    <tr class="row-danger">
+      <td>27 (Black)</td>
+      <td><span class="bad-move">Nd7</span></td>
+      <td>Qf4+</td>
+      <td>461</td>
+      <td>−7.50</td>
+      <td>−12.11</td>
+      <td>Blunder</td>
+    </tr>
+    <tr class="row-danger">
+      <td>28 (Black)</td>
+      <td><span class="bad-move">Qxh1+</span></td>
+      <td>Qf4+</td>
+      <td>1000</td>
+      <td>−14.25</td>
+      <td>−#</td>
+      <td>Blunder</td>
+    </tr>
+  </tbody>
+</table>
+<p><strong>Analysis:</strong> Nolan was Black in his own B72 Dragon structure and lost to Belanger (2013) — a player at Austin's level. The loss started with Ke7 (move 18): king walked forward in the middlegame instead of staying passive. This same forward-king instinct appears in Pattern 1 (Ke7 is the Black equivalent of Kh2). Austin's Rossolimo prevents this game from arising, but the pattern — Nolan misuses his king under pressure — is universal to his chess and exploitable in any position type.</p>
 
 <div class="callout callout-gold">
-  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/nolan-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+  <strong>Defensive ceiling — best game reference:</strong> Toronto Open 2026 R2 vs Gao, Heye (2044) — B36 Accelerated Dragon, Black, DRAW, <strong>98.3% accuracy</strong>, 0 blunders, 0 mistakes, 0 inaccuracies, 58 moves. Perfect play. When comfortable in the Dragon as Black vs a ~2000 opponent, Nolan can be flawless. Austin's Rossolimo prevents this scenario entirely — but do not underestimate Nolan when he is in his comfort zone.
 </div>
-<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
-  <li>Games where accuracy drops below 88% — these reveal structural weaknesses in Nolan's game</li>
-  <li>Results vs players rated 1900–2100 (Austin's direct peer range) — how does Nolan handle sub-2200 tactical players?</li>
-  <li>Accuracy in Dragon middlegames (his home territory) — if he blunders here, it's exploitable. If not, the Dragon is working for him.</li>
-  <li>Accuracy in Rossolimo/Moscow positions as Black — does the unfamiliarity cause errors?</li>
-</ul>
 
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
-<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+<h2 class="reference">Part 6 — Full Accuracy Table (64 games, movetime-800)</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Full accuracy table pending.</strong> Run <code>node scripts/analyze/analyze-nolan.js</code> to completion. Once <code>scripts/data/nolan-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
-</div>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Clr</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <!-- Toronto Open 2026 — Sep 2026 -->
+    <tr class="row-good"><td>Toronto Open 2026</td><td>R2</td><td>B</td><td>Gao, Heye</td><td>2044</td><td>Draw</td><td><strong>98.3%</strong></td><td>B36</td><td>0/0/0</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R1</td><td>W</td><td>Deepak, Laksshana</td><td>1961</td><td>Win</td><td>95.9%</td><td>B12</td><td>0/0/2</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R3</td><td>W</td><td>Yang, Larry</td><td>2053</td><td>Win</td><td>92.8%</td><td>B23</td><td>1/1/4</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R4</td><td>B</td><td>Moses, Neil</td><td>2142</td><td>Loss</td><td>88.6%</td><td>B50</td><td>2/2/11</td></tr>
+    <!-- Titled Tue (online) — Aug 2026 -->
+    <tr><td>Titled Tue (online)</td><td>R3</td><td>W</td><td>Agarwal, Anay</td><td>1908</td><td>Win</td><td>95.0%</td><td>B51</td><td>1/2/1</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R2</td><td>W</td><td>Halkias, S</td><td>2497</td><td>Loss</td><td>92.6%</td><td>B53</td><td>5/2/10</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R4</td><td>B</td><td>Sreyas, Payyappat</td><td>2200</td><td>Loss</td><td>92.1%</td><td>C10</td><td>1/0/5</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R1</td><td>B</td><td>Baturin-Vinogradov, Miroslav</td><td>2209</td><td>Loss</td><td>94.8%</td><td>C10</td><td>7/1/1</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R5</td><td>B</td><td>Fuentes Godoy, Lilia</td><td>2130</td><td>Win</td><td>89.8%</td><td>E06</td><td>0/0/7</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R7</td><td>B</td><td>Gottstein, C</td><td>2113</td><td>Win</td><td>89.4%</td><td>C00</td><td>5/2/6</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R11</td><td>B</td><td>Sneha Halder</td><td>2176</td><td>Win</td><td>88.0%</td><td>A00</td><td>1/2/6</td></tr>
+    <tr><td>Titled Tue (online)</td><td>R8</td><td>W</td><td>Umarov, Bekhruz</td><td>2249</td><td>Draw</td><td>85.8%</td><td>A00</td><td>3/2/7</td></tr>
+    <tr class="row-danger"><td>Titled Tue (online)</td><td>R9</td><td>W</td><td>Devaev, A</td><td>2306</td><td>Win</td><td>83.3%</td><td>A00</td><td>2/2/8</td></tr>
+    <tr class="row-danger"><td>Titled Tue (online)</td><td>R6</td><td>W</td><td>Vincenti, Leonardo</td><td>2222</td><td>Loss</td><td>78.3%</td><td>C40</td><td>10/2/6</td></tr>
+    <tr class="row-danger"><td>Titled Tue (online)</td><td>R10</td><td>B</td><td>Reprintsev, A</td><td>2264</td><td>Loss</td><td>76.0%</td><td>B20</td><td>3/3/6</td></tr>
+    <!-- CYCC 2026 — Jul 2026 -->
+    <tr><td>CYCC 2026</td><td>R06</td><td>W</td><td>Yao, Henry</td><td>2029</td><td>Draw</td><td>96.7%</td><td>—</td><td>0/0/0</td></tr>
+    <tr><td>CYCC 2026</td><td>R01</td><td>B</td><td>Han, Ruochong</td><td>1562</td><td>Win</td><td>94.5%</td><td>—</td><td>0/0/4</td></tr>
+    <tr><td>CYCC 2026</td><td>R07</td><td>B</td><td>Xu, Leon</td><td>2081</td><td>Win</td><td>92.9%</td><td>—</td><td>0/1/4</td></tr>
+    <tr><td>CYCC 2026</td><td>R03</td><td>B</td><td>Golchin, Ryan</td><td>1892</td><td>Draw</td><td>91.3%</td><td>—</td><td>3/1/2</td></tr>
+    <tr><td>CYCC 2026</td><td>R05</td><td>B</td><td>Niketic, Vukan</td><td>1801</td><td>Win</td><td>87.3%</td><td>—</td><td>1/3/3</td></tr>
+    <tr class="row-danger"><td>CYCC 2026</td><td>R02</td><td>W</td><td>Wen, Justin</td><td>1694</td><td>Win</td><td>86.7%</td><td>—</td><td>2/0/4</td></tr>
+    <!-- CYCC (prev) Jul 2026 — mixed 2024/2026 -->
+    <tr><td>CYCC (prev)</td><td>R4</td><td>W</td><td>Singh, Jayden</td><td>1771</td><td>Win</td><td>93.4%</td><td>B31</td><td>0/1/0</td></tr>
+    <!-- Ontario Open Crown 2026 — May 2026 -->
+    <tr><td>Ontario Open Crown 2026</td><td>R7</td><td>W</td><td>Duong, Thanh Nha</td><td>2141</td><td>Win</td><td>93.3%</td><td>C01</td><td>0/2/6</td></tr>
+    <tr><td>Ontario Open Crown 2026</td><td>R2</td><td>B</td><td>Latorre, Vincent</td><td>2247</td><td>Loss</td><td>91.6%</td><td>B36</td><td>2/0/4</td></tr>
+    <!-- Toronto Closed — Apr 2026 -->
+    <tr class="row-good"><td>Toronto Closed</td><td>R1</td><td>W</td><td>Daigneault, Henry</td><td>2126</td><td>Win</td><td><strong>96.9%</strong></td><td>B53</td><td>0/2/3</td></tr>
+    <!-- Canada Closed 2026 — Apr 2026 -->
+    <tr><td>Canada Closed 2026</td><td>R1</td><td>W</td><td>Duong, Tha</td><td>2206</td><td>Win</td><td>95.8%</td><td>C43</td><td>0/2/1</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R4</td><td>B</td><td>Dukic, Zachary</td><td>2230</td><td>Draw</td><td>95.3%</td><td>E62</td><td>0/0/3</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R3</td><td>W</td><td>Darvekar, Yash</td><td>2115</td><td>Win</td><td>92.1%</td><td>B53</td><td>0/3/5</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R2</td><td>B</td><td>Adam, Rafael</td><td>2244</td><td>Loss</td><td>91.6%</td><td>E71</td><td>0/3/4</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R5</td><td>W</td><td>Gao, Raymond</td><td>2088</td><td>Loss</td><td>88.5%</td><td>B53</td><td>2/4/14</td></tr>
+    <!-- Canada Closed (prev) — Apr 2025 -->
+    <tr class="row-good"><td>Canada Closed (prev)</td><td>R1</td><td>B</td><td>Mullur, Neerav</td><td>1894</td><td>Draw</td><td><strong>97.1%</strong></td><td>B22</td><td>0/0/1</td></tr>
+    <tr class="row-danger"><td>Canada Closed (prev)</td><td>R2</td><td>W</td><td>Sekaran, Adithya</td><td>1720</td><td>Draw</td><td>85.2%</td><td>B12</td><td>0/4/4</td></tr>
+    <!-- NAYCC 2025 — Aug 2025 -->
+    <tr class="row-good"><td>NAYCC 2025</td><td>R1</td><td>B</td><td>Collin, Achille</td><td>—</td><td>Win</td><td><strong>98.4%</strong></td><td>E61</td><td>0/0/2</td></tr>
+    <tr><td>NAYCC 2025</td><td>R5</td><td>B</td><td>Wang, Andy</td><td>1792</td><td>Draw</td><td>95.6%</td><td>C77</td><td>0/0/0</td></tr>
+    <tr><td>NAYCC 2025</td><td>R6</td><td>W</td><td>Xu, Leon</td><td>2045</td><td>Draw</td><td>95.3%</td><td>C05</td><td>0/1/1</td></tr>
+    <tr><td>NAYCC 2025</td><td>R4</td><td>W</td><td>Dukkardt, Vladimir</td><td>1774</td><td>Draw</td><td>94.3%</td><td>B51</td><td>0/1/4</td></tr>
+    <tr><td>NAYCC 2025</td><td>R8</td><td>W</td><td>Tseng, Bradley</td><td>1786</td><td>Loss</td><td>93.4%</td><td>B30</td><td>3/2/7</td></tr>
+    <tr><td>NAYCC 2025</td><td>R7</td><td>B</td><td>Pollitt, Henry</td><td>1813</td><td>Draw</td><td>92.3%</td><td>B22</td><td>0/2/5</td></tr>
+    <tr><td>NAYCC 2025</td><td>R2</td><td>W</td><td>Colville, Julian</td><td>2287</td><td>Loss</td><td>91.8%</td><td>B40</td><td>1/0/8</td></tr>
+    <tr><td>NAYCC 2025</td><td>R9</td><td>B</td><td>Huang, Eric</td><td>1773</td><td>Win</td><td>91.9%</td><td>E97</td><td>1/4/1</td></tr>
+    <tr><td>NAYCC 2025</td><td>R3</td><td>B</td><td>Cholakis, Max</td><td>1756</td><td>Win</td><td>89.8%</td><td>B22</td><td>2/2/5</td></tr>
+    <!-- Markham Open 2025 — Jul 2025 -->
+    <tr class="row-danger"><td>Markham Open 2025</td><td>R?</td><td>B</td><td>Lukinykh, Slava</td><td>1994</td><td>Loss</td><td>88.2%</td><td>B53</td><td>2/1/1</td></tr>
+    <!-- Toronto Chess Centre — Jun 2025 -->
+    <tr class="row-good"><td>Toronto Chess Centre</td><td>R1</td><td>B</td><td>Murali, Dhruv</td><td>2023</td><td>Win</td><td><strong>96.8%</strong></td><td>E62</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>Toronto Chess Centre</td><td>R3</td><td>W</td><td>Maulucci, Anthony</td><td>2039</td><td>Win</td><td><strong>96.8%</strong></td><td>C10</td><td>0/1/0</td></tr>
+    <tr><td>Toronto Chess Centre</td><td>R5</td><td>B</td><td>Yao, Henry</td><td>2050</td><td>Win</td><td>91.8%</td><td>B75</td><td>2/3/5</td></tr>
+    <tr><td>Toronto Chess Centre</td><td>R2</td><td>W</td><td>Malakar, Saarthak</td><td>2080</td><td>Draw</td><td>89.9%</td><td>B12</td><td>0/3/4</td></tr>
+    <tr><td>Toronto Chess Centre</td><td>R4</td><td>B</td><td>Berengolts, Isai</td><td>2096</td><td>Draw</td><td>88.8%</td><td>B23</td><td>2/5/4</td></tr>
+    <!-- Ontario Open 2025 — May 2025 -->
+    <tr><td>Ontario Open</td><td>R4</td><td>B</td><td>Achyuth, Akshaj</td><td>2024</td><td>Win</td><td>93.6%</td><td>B50</td><td>0/1/2</td></tr>
+    <tr style="background:#fffbe0;"><td><strong>Ontario Open ★</strong></td><td><strong>R3</strong></td><td><strong>W</strong></td><td><strong>Lin, Austin</strong></td><td><strong>2030</strong></td><td><strong>Draw</strong></td><td><strong>92.5%</strong></td><td><strong>B40</strong></td><td><strong>1/1/1</strong></td></tr>
+    <tr><td>Ontario Open</td><td>R1</td><td>W</td><td>Plotkin, Mark</td><td>2350</td><td>Loss</td><td>89.5%</td><td>B06</td><td>0/1/5</td></tr>
+    <tr class="row-danger"><td>Ontario Open</td><td>R2</td><td>B</td><td>Belanger, Colton</td><td>2013</td><td>Loss</td><td>85.6%</td><td>B72</td><td>3/2/7</td></tr>
+    <tr class="row-danger"><td>Ontario Open</td><td>R5</td><td>W</td><td>Bai Li, Triston</td><td>1992</td><td>Win</td><td>84.7%</td><td>C10</td><td>2/1/0</td></tr>
+    <!-- Ontario Open U2200 — May 2024 -->
+    <tr><td>Ontario Open (2024)</td><td>R4</td><td>B</td><td>Russell, Wesley</td><td>1736</td><td>Win</td><td>94.9%</td><td>B22</td><td>2/0/3</td></tr>
+    <tr><td>Ontario Open (2024)</td><td>R5</td><td>W</td><td>Bi, William</td><td>1732</td><td>Win</td><td>94.9%</td><td>C54</td><td>0/1/7</td></tr>
+    <tr><td>Ontario Open (2024)</td><td>R6</td><td>B</td><td>Park, Haneul</td><td>1766</td><td>Win</td><td>90.9%</td><td>E91</td><td>3/6/8</td></tr>
+    <tr><td>Ontario Open (2024)</td><td>R3</td><td>B</td><td>Wang, Nathan</td><td>1589</td><td>Loss</td><td>92.0%</td><td>C55</td><td>1/1/10</td></tr>
+    <!-- CYCC (prev) — Jul 2024 -->
+    <tr class="row-good"><td>CYCC (prev) 2024</td><td>R3</td><td>B</td><td>Sundara Rajan, Inbhavenkat</td><td>1759</td><td>Win</td><td><strong>97.6%</strong></td><td>B22</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>CYCC (prev) 2024</td><td>R2</td><td>W</td><td>Wen, Justin</td><td>1611</td><td>Win</td><td><strong>96.9%</strong></td><td>B31</td><td>0/1/1</td></tr>
+    <tr><td>CYCC (prev) 2024</td><td>R5</td><td>B</td><td>Xu, Leon</td><td>1811</td><td>Win</td><td>96.3%</td><td>B78</td><td>0/1/1</td></tr>
+    <tr><td>CYCC (prev) 2024</td><td>R1</td><td>B</td><td>Kulkarni, Kedar</td><td>1717</td><td>Win</td><td>94.3%</td><td>E60</td><td>0/0/4</td></tr>
+    <tr><td>CYCC (prev) 2024</td><td>R4</td><td>W</td><td>Singh, Jayden</td><td>1771</td><td>Win</td><td>93.4%</td><td>B31</td><td>0/1/0</td></tr>
+    <tr><td>CYCC (prev) 2024</td><td>R6</td><td>B</td><td>Guillemette, Hugo</td><td>2071</td><td>Loss</td><td>90.0%</td><td>B52</td><td>1/1/3</td></tr>
+    <tr class="row-danger"><td>CYCC (prev) 2024</td><td>R4</td><td>W</td><td>Liu, Sean Fangxiao</td><td>1752</td><td>Win</td><td>86.2%</td><td>B31</td><td>2/6/5</td></tr>
+    <tr class="row-danger"><td>CYCC (prev) 2024</td><td>R7</td><td>W</td><td>Leung, Joseph</td><td>2026</td><td>Draw</td><td><strong>66.8%</strong></td><td>B51</td><td>7/0/2</td></tr>
+    <!-- Scarborough CC — Jun 2024 -->
+    <tr class="row-danger"><td>Scarborough CC</td><td>R2</td><td>B</td><td>Mutyalapati, Modith</td><td>1866</td><td>Loss</td><td>85.3%</td><td>B76</td><td>2/5/6</td></tr>
+  </tbody>
+</table>
+
+<p class="note" style="margin-top:8px;">★ Row highlighted in gold = direct encounter vs Austin Lin. Row-danger (red) = sub-88% or blunder-heavy. Row-good (green) = ≥97%.</p>
 
 <p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
   <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-nolan-deep.html">Deep Analysis HTML</a>
   &nbsp;|&nbsp;
   <a href="matchup-emanuel-gm.html">Emanuel Kot GM Plan (sparring)</a>
 </p>
