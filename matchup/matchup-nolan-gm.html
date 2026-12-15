@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Wu, Nolan — NAYCC 2026</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Wu, Nolan</h1>
+<div class="subtitle">
+  <span><strong>NAYCC 2026 Potential Opponent</strong></span>
+  <span>Nolan: ~2170 FIDE · Canada · youth player</span>
+  <span>Austin: 1959 FIDE · <strong>−211 Austin underdog</strong></span>
+  <span>No direct encounter · 117 OTB games in dataset (2021–2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> At −211 FIDE, Nolan is a strong Canadian youth player Austin can realistically compete against. His game is built on the Dragon/fianchetto structure as Black and 1.e4 with Moscow/Chekhover weapons as White. Austin's Rossolimo (3.Bb5) sidesteps the Dragon entirely, and his Taimanov 2…e6 blocks the Moscow (which requires 2…d6 first). The key preparation focus: Austin has a structural opening advantage in both colors — convert that advantage into a middlegame where tactical sharpness matters.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Nolan as White (56 games, 22W–16L–18D)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> (54/56 games)</li>
+      <li><strong>Sicilian: Moscow B51/B52 (6 games)</strong> + Chekhover B53 (4 games) — these require 2…d6 from Black; Austin's 2…e6 Taimanov blocks both</li>
+      <li><strong>B40 fianchetto (3.g3)</strong> vs 2…e6 — 2 documented games (2025); Austin must prepare for this</li>
+      <li>Caro-Kann Advance B12 — 6 games (Austin plays Exchange 4.Bd3)</li>
+      <li>Italian C54 (5 games) vs 1…e5; Exchange French C01 (1W) vs French</li>
+      <li>38.6% White win rate — below average; concrete openings benefit him more</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Nolan as Black (61 games, 32W–20L–9D)</h3>
+    <ul>
+      <li><strong>1…c5 Sicilian</strong> — 32 games (primary Black weapon)</li>
+      <li><strong>Dragon/g6 structure is his PRIMARY system</strong>: B72–B78 (open Dragon), B36 Accel Dragon, B23/B25 Closed Sicilian g6 — fianchettoes the bishop in almost all Sicilian games</li>
+      <li>Austin's Rossolimo (3.Bb5) sidesteps ALL Dragon lines</li>
+      <li>1…Nf6 (18 games) — vs 1.d4; KID/fianchetto structure (E62)</li>
+      <li>52.5% Black win rate — his strongest color</li>
+      <li>B52 Moscow as Black (4 games): 2W-2L — has experience vs 3.Bb5+</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Accuracy Profile (analysis in progress)</h3>
+    <ul>
+      <li>Stockfish movetime-800 running on latest 64 OTB games (2024–2026)</li>
+      <li>At ~2170 FIDE, expected average: 90–93%</li>
+      <li>Update this section when <code>scripts/data/nolan-analysis-results.json</code> completes</li>
+      <li>Key question: does accuracy hold in Dragon middlegames (his primary structure)?</li>
+      <li>Key question: accuracy when Austin forces unfamiliar Rossolimo positions?</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Facts for Austin</h3>
+    <ul>
+      <li><strong>Rossolimo 3.Bb5 wipes out the Dragon</strong> — Nolan's entire Black Sicilian identity is built on g6/Bg7 structures. After 3.Bb5 (Nc6 → Exchange), those plans collapse immediately.</li>
+      <li>Austin's Taimanov 2…e6 blocks Moscow (B51) AND Chekhover (B53) — both require 2…d6</li>
+      <li>Nolan has played 3.g3 fianchetto against 2…e6 in 2025 — Austin must have a plan for this specific sideline</li>
+      <li>Nolan's White record (38.6%) is weaker than his Black record (52.5%) — Austin should aim for a sharp, unbalanced game as Black</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Nolan as Black — Sicilian Variation Breakdown (32 games, 2021–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Open Dragon / g6 structure</strong> (B71–B78 + B72/B75)</td><td>~10</td><td>31%</td><td>Rossolimo 3.Bb5 vs 2…Nc6; Moscow 3.Bb5+ vs 2…d6 — Dragon bypassed</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Accelerated Dragon B36</strong> (2…Nc6 3.d4 cxd4 4.Nxd4 g6)</td><td>2</td><td>6%</td><td>Rossolimo 3.Bb5 (before he can play g6)</td>
+    </tr>
+    <tr>
+      <td>Closed Sicilian g6 (B23/B25, 2.Nc3)</td><td>3</td><td>9%</td><td>Austin plays 2.Nf3 not 2.Nc3; sideline</td>
+    </tr>
+    <tr>
+      <td>Moscow/Canal as Black (B52)</td><td>4</td><td>13%</td><td>N/A — this is Nolan facing 3.Bb5+; Austin IS the one playing Bb5+</td>
+    </tr>
+    <tr>
+      <td>Alapin as Black (B22, 2.c3)</td><td>3</td><td>9%</td><td>N/A — this is Nolan vs Alapin; Austin plays 2.Nf3</td>
+    </tr>
+    <tr>
+      <td>Open Sicilian 2…d6 (various B50/B53/B62)</td><td>~10</td><td>31%</td><td>Moscow 3.Bb5+ sidesteps Open Sicilian theory</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Current-year picture (2026):</strong> Nolan's most recent Sicilian games show Accelerated Dragon (B36, Sep 2026 vs Gao/Latorre) and Open Dragon tendency (B50, Sep 2026). The Dragon structure dominates his Black repertoire. Austin's Rossolimo prevents the Dragon in every branch — this is the most important strategic decision in this matchup.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1 WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Rossolimo 3.Bb5 Kills the Dragon</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Nolan's entire Black identity is the Dragon/g6 fianchetto. After Austin plays 3.Bb5, Nolan cannot play g6 without losing the bishop pair. The Exchange Rossolimo (4.Bxc6) + h4 is Austin's sharpest weapon — the same line used in Reyansh prep.
+</div>
+
+<h3>Branch A1: Nolan plays 1…c5 2…Nc6 → Exchange Rossolimo + h4 (MAIN)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">A1 — Exchange Rossolimo + h4 (most likely — Nolan loves 2…Nc6 Accel Dragon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bb5</span> <span class="note">[key-move: Rossolimo — prevents Dragon entirely]</span> <span class="mv-z">g6</span>
+  <span class="mv-a">4. Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5. d3</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">6. h4!</span> <span class="note">[key-move: Austin's h4 weapon — immediate kingside pressure]</span> <span class="mv-z">h5</span>
+  <span class="mv-a">7. Nc3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">8. Bg5</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">9. Ne2</span> <span class="mv-z">e5</span>
+</div>
+<p><strong>Plan:</strong> After 4.Bxc6 dxc6, Black has doubled c-pawns and cannot fianchetto without h4–h5 pressure shutting down the kingside. Austin's 6.h4! creates immediate tension — Nolan must decide whether to block with 6...h5 (weakening g5) or allow h5 (cramping his Dragon setup). Key idea: Nc3–Ne2 repositions the knight to f4 or g3, targeting the h5 pawn. Austin should NOT castle kingside early — keep king flexible. The doubled c-pawns are a permanent structural weakness Austin will attack in the endgame.</p>
+<p class="note">Evidence: This exact Exchange Rossolimo + h4 line was developed for Austin vs Reyansh (2067) — Austin's most recent sharp sparring preparation. The line is in his muscle memory.</p>
+</div>
+
+<h3>Branch A2: Nolan plays 1…c5 2…d6 → Moscow 3.Bb5+</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">A2 — Moscow 3.Bb5+ (if Nolan plays 2…d6 Dragon move order)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">3. Bb5+</span> <span class="note">[key-move: Moscow — sidesteps the entire Dragon]</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">4. a4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Nc3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">6. Bc4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">7. O-O</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">8. d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">9. Nxd4</span>
+</div>
+<p><strong>Plan:</strong> After 3.Bb5+ Nd7, Nolan cannot fianchetto without losing time (d6 is already played, g7–g6 would be a wasted move order). Austin's 4.a4 prevents the typical b5 queenside expansion. With 6.Bc4, Austin enters a quasi-Italian structure where Black's ...e6 blocks the Dragon bishop. Nolan has experience here as Black (B52 — 4 games), but his record is 2W-2L — no dominant expertise.</p>
+<p class="note">Nolan's B52 experience: He faced 3.Bb5+ as Black 4 times (2022-2026) with 2W-2L — no structural advantage for Nolan here.</p>
+</div>
+
+<h3>Branch A3: Nolan plays 1…c5 2…Nc6, then 3…e6 (Taimanov sideline)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">A3 — After 3.Bb5 e6 (Nolan doesn't play g6)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bb5</span> <span class="mv-z">e6</span>
+  <span class="mv-a">4. O-O</span> <span class="mv-z">Nge7</span>
+  <span class="mv-a">5. c3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">6. Ba4</span> <span class="mv-z">b5</span>
+  <span class="mv-a">7. Bc2</span> <span class="mv-z">d5</span>
+  <span class="mv-a">8. exd5</span> <span class="mv-z">Nxd5</span>
+  <span class="mv-a">9. d4</span>
+</div>
+<p><strong>Plan:</strong> If Nolan avoids the Dragon entirely and plays 3…e6, Austin enters the IQP structure after 9.d4 cxd4 10.Nxd4. This is a Lichess cloud eval +0.88 (depth 15) position with White having a small but concrete advantage. Nolan's fianchetto plan is gone; Austin has a solid positional game. Play for d4–d5 break or e4–e5 advance. Nolan has zero documented experience in this structure as Black.</p>
+</div>
+
+<h3>Branch A4: Nolan plays 1…e6 (French) or 1…c6 (Caro-Kann)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">A4 — vs French/Caro-Kann (less likely but must know)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="note">vs French 1…e6:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3. Nd2</span> <span class="note">[Tarrasch — NEVER 3.e5 Advance]</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4. e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">5. Bd3</span> <span class="mv-z">c5</span>
+  <span class="mv-a">6. c3</span>
+</div>
+<div class="move-line">
+  <span class="note">vs Caro-Kann 1…c6:</span>
+  <span class="mv-a">1. e4</span> <span class="mv-z">c6</span>
+  <span class="mv-a">2. d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3. exd5</span> <span class="mv-z">cxd5</span>
+  <span class="mv-a">4. Bd3</span> <span class="note">[Exchange CK — Austin's confirmed weapon]</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">5. c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6. Nf3</span>
+</div>
+<p><strong>Notes:</strong> Nolan has played French 5 times (5 Black games show e6 as first move). He faces the Rubinstein (3.Nd2 dxe4) or Tarrasch from White. Austin's standard Tarrasch (3.Nd2) applies. Caro-Kann: Nolan has 0 documented CK games as Black; unlikely. Austin plays Exchange 4.Bd3 (confirmed weapon, Bxh7+ Greek Gift executed Oct 2026).</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>h4–h5 kingside storm</td>
+      <td>Exchange Rossolimo (Bxc6 dxc6) + 6.h4!</td>
+      <td>Nolan's Dragon bishop (g7) becomes passive; h5 restricts Nf6; Ne2–f4 targets h5 pawn</td>
+    </tr>
+    <tr>
+      <td>Doubled c-pawn endgame</td>
+      <td>Exchange Rossolimo → 4.Bxc6 dxc6</td>
+      <td>c6 pawn is a permanent weakness in any endgame; aim to win it with Nc3-b4-a6 or d3-d4-d5</td>
+    </tr>
+    <tr>
+      <td>Moscow bishop retreat (a4)</td>
+      <td>3.Bb5+ Nd7 4.a4 → ...a6 is answered by Bc4</td>
+      <td>Prevents b5 expansion; maintains Bc4 pressure on e6/d5</td>
+    </tr>
+    <tr>
+      <td>IQP d4–d5 break</td>
+      <td>Branch A3 (3…e6 line)</td>
+      <td>d4–d5 exd5 cxd5 creates passed pawn; or e5 advance with Nc3–Ne4 attack on d6</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2 BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov 2…e6 Blocks Moscow and Chekhover</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Nolan's two sharpest White Sicilian weapons (Moscow B51 and Chekhover B53) both require Black to play 2…d6. Austin's Taimanov move order (2…e6) prevents both. After 2…e6, Nolan has only played 3.g3 (fianchetto sideline, 2 games in 2025) or generic Open Sicilian. Austin should know the Taimanov main lines AND the 3.g3 sideline cold.
+</div>
+
+<h3>Branch B1: Nolan plays 3.d4 → Open Sicilian → Taimanov B47/B48 (MOST LIKELY)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">B1 — Open Sicilian main line → Taimanov English Attack</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4. Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5. Nc3</span> <span class="mv-a">Qc7</span> <span class="note">[B47 Bastrikov — Austin's standard]</span>
+  <span class="mv-z">6. Be3</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7. f3</span> <span class="mv-a">b5</span>
+  <span class="mv-z">8. Qd2</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">9. g4</span> <span class="mv-a">Nxd4</span>
+  <span class="mv-z">10. Bxd4</span> <span class="mv-a">d6</span>
+</div>
+<p><strong>Plan:</strong> This is Austin's home territory — the English Attack. After Black's 7...b5 and 8...Bb7, Austin has queenside counterplay (b4, c5) against White's g4–g5 kingside attack. Key: Austin must play quickly on the queenside. After 10...d6, the typical plan is ...Nd7 → Nc5 or ...e5 15.Nb3 to stabilize. The 9...Nxd4! exchange reduces White's center control and gains a tempo. This is the same structure Austin used in PAM 2026 (draw vs 2069) and his best-studied Taimanov line.</p>
+<p class="note">Eval: +0.10 depth 21 at move 9 — position is balanced. Austin's prep advantage over Nolan in this structure is real: Nolan has zero documented Taimanov experience as White.</p>
+</div>
+
+<h3>Branch B2: Nolan plays 3.g3 → Fianchetto Sideline (DOCUMENTED IN 2025)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">B2 — 3.g3 Fianchetto (Nolan used this vs 2…e6 in May + Aug 2025!)</label>
+<div class="acc-content">
+<div class="callout callout-danger">
+  <strong>⚠️ PREPARE THIS:</strong> Nolan played 3.g3 against Black's 2…e6 twice in 2025 (B40 vs Colville 2287, B40 vs Lin 2030). One win, one loss for Nolan. This is a documented weapon Austin must know cold.
+</div>
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. g3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">4. Bg2</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">5. O-O</span> <span class="mv-a">d5!</span> <span class="note">[key-move: central break — the antidote to 3.g3]</span>
+  <span class="mv-z">6. exd5</span> <span class="mv-a">Nxd5</span>
+  <span class="mv-z">7. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">8. Nxd4</span> <span class="mv-a">Nxd4</span>
+  <span class="mv-z">9. Qxd4</span> <span class="mv-a">Nf6!</span>
+</div>
+<p><strong>Plan:</strong> The standard antidote to 3.g3 is an early ...d5! break. After 5...d5! 6.exd5 Nxd5, Austin has achieved full central equality. The g2 bishop (Nolan's fianchetto) is not dangerous because the central pawns are exchanged. Austin's ...Nf6 develops naturally, and after ...Be7 O-O, the position is fully equal. White's fianchetto system scored 50% for Nolan — it's a sideline, not a main weapon.</p>
+<p class="note">From Nolan's B40 games: vs Lin (2030), the game went 3.g3 Nc6 4.Bg2 Nf6 5.Qe2 d5 6.exd5 Nxd5 → equal position, draw. Austin should aim for the same simplified position.</p>
+</div>
+
+<h3>Branch B3: Nolan plays 3.Bb5 (vs 2…e6) — Sicilian-Kan/Taimanov 3.Bb5</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">B3 — 3.Bb5 (rare but possible — Nolan loves Bb5 as White)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Bb5</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">4. O-O</span> <span class="mv-a">Nge7</span>
+  <span class="mv-z">5. c3</span> <span class="mv-a">a6</span>
+  <span class="mv-z">6. Ba4</span> <span class="mv-a">b5</span>
+  <span class="mv-z">7. Bc2</span> <span class="mv-a">d5</span>
+  <span class="mv-z">8. exd5</span> <span class="mv-a">Nxd5</span>
+</div>
+<p><strong>Plan:</strong> After 3.Bb5 Nc6, Black enters an IQP structure — the same Branch A3 of Austin's White repertoire, but reversed colors. Black has excellent piece activity with 4...Nge7 (developing toward d5). After 7...d5 8.exd5 Nxd5, Black has easy equality and the two bishops potentially. This is Austin's IQP structure from the other side — he understands it deeply.</p>
+</div>
+
+<h3>Branch B4: Nolan plays 3.Nc3 (Closed Sicilian) or 3.c3 (Alapin)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">B4 — Closed (3.Nc3) or Alapin (3.c3)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="note">vs 3.Nc3 Closed Sicilian:</span>
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Nc3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">4. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">5. Nxd4</span> <span class="mv-a">Qc7</span> <span class="note">[Taimanov transposition]</span>
+</div>
+<div class="move-line">
+  <span class="note">vs 3.c3 Alapin:</span>
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. c3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">4. exd5</span> <span class="mv-a">Qxd5</span>
+  <span class="mv-z">5. d4</span> <span class="mv-a">Nc6</span>
+</div>
+<p><strong>Plan:</strong> vs 3.Nc3: After 3.Nc3 Nc6 4.d4 cxd4 5.Nxd4, we're in Taimanov territory (Black plays 5...Qc7). Austin is fully prepared here. vs Alapin 3.c3: Austin plays 3...d5! (standard response) → 4.exd5 Qxd5 5.d4 — a Tarrasch-like structure where Black has excellent activity. Nolan has used the Alapin as Black 3 times; he would know it from both sides.</p>
+</div>
+
+<!-- Critical Taimanov rule -->
+<div class="callout callout-danger">
+  <strong>⚠️ MANDATORY — 6.Ndb5 d6! rule (must know cold):</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5: play <strong>6…d6!</strong> immediately. NEVER 6…Bc5?? — that loses by move 10 to the Bc7! bishop trap (PAM 2026 R7 catastrophe). 6…d6! → 7.Bf4 Nf6 8.Bg5 a6 9.Na3 Be7 — Black has a normal game.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Stockfish analysis running</strong> — latest 64 OTB games (2024–2026), movetime-800. Update this section when <code>scripts/data/nolan-analysis-results.json</code> is fully populated. Expected completion: ~60 minutes from start.
+</div>
+
+<h3>Games Analyzed So Far</h3>
+<p class="note">First results: Toronto Open 2026 R3 vs Yang (2053) — Nolan White WIN: <strong>92.8%</strong> acc, CPL:22, B:1 M:1 I:4. Update full table when analysis completes.</p>
+
+<h3>Known Error Patterns (pending full analysis)</h3>
+<p class="note">Error patterns will be populated from <code>scripts/data/nolan-analysis-results.json</code>. At ~2170 FIDE, expected patterns: (1) Dragon middlegame complexity — Nolan's accuracy in his primary structure vs unfamiliar Rossolimo positions, (2) White endgame conversion (38.6% win rate as White suggests some endgame imprecision), (3) accuracy vs 2000+ opponents in sharp tactical positions. Update with <code>criticalMoments[]</code> data from JSON.</p>
+
+<h3>Psychological Notes</h3>
+<ul style="padding-left:18px; line-height:2">
+  <li><strong>Dragon-dependent player:</strong> Nolan's Black identity revolves around the g6/Bg7 Dragon structure. After Austin's Rossolimo, this plan is completely disrupted. Watch for psychological discomfort as Nolan tries to reach a known structure and can't.</li>
+  <li><strong>Stronger as Black than White (52.5% vs 38.6%):</strong> Austin should aim for complexity and tactical sharpness when playing Black — Nolan's White game is demonstrably weaker.</li>
+  <li><strong>Youth player (young, aggressive):</strong> Nolan's strong Black results suggest attacking tendencies. As Austin plays White, Nolan may try to generate kingside counterplay even without the Dragon bishop. Watch for f5–f4 pawn rushes after the Exchange Rossolimo.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4 IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift1" checked>
+<label class="acc-label" for="ift1">Austin as White — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Nolan plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-good">
+        <td>1…c5 2.Nf3 Nc6</td>
+        <td><strong>3.Bb5 Rossolimo → 4.Bxc6 dxc6 5.d3 Bg7 6.h4!</strong></td>
+        <td>Exchange Rossolimo + h4: wipes out Dragon structure entirely; Austin's tested weapon from Reyansh prep</td>
+      </tr>
+      <tr class="row-good">
+        <td>1…c5 2.Nf3 d6</td>
+        <td><strong>3.Bb5+ Moscow → 4.a4 Nf6 5.Nc3</strong></td>
+        <td>Sidesteps Dragon; Nolan has mixed results in Moscow as Black (2W-2L). 4.a4 stops b5 expansion.</td>
+      </tr>
+      <tr>
+        <td>After 3.Bb5: 3…e6</td>
+        <td><strong>4.O-O Nge7 5.c3 a6 6.Ba4 b5 7.Bc2 d5 8.exd5</strong></td>
+        <td>IQP position (+0.88 depth 15). Nolan has zero documented experience in this structure as Black.</td>
+      </tr>
+      <tr>
+        <td>1…e6 (French)</td>
+        <td><strong>3.Nd2 (Tarrasch) — NEVER 3.e5 Advance</strong></td>
+        <td>Austin's fixed French weapon. Nolan has faced the Tarrasch (C07/C10) as Black — no specific surprise here.</td>
+      </tr>
+      <tr>
+        <td>1…c6 (Caro-Kann)</td>
+        <td><strong>3.exd5 cxd5 4.Bd3 (Exchange CK)</strong></td>
+        <td>Austin's confirmed weapon (Oct 2026, Bxh7+ Greek Gift). Nolan has 0 documented CK games as Black.</td>
+      </tr>
+      <tr>
+        <td>1…e5</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4 (Italian)</strong></td>
+        <td>Austin's 2026 weapon vs 1…e5. NOT Ruy Lopez. Nolan has limited 1…e5 as Black experience.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift2" checked>
+<label class="acc-label" for="ift2">Austin as Black — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Nolan plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-good">
+        <td>1.e4 → 2.Nf3 → 3.d4</td>
+        <td><strong>1…c5 2…e6 → Taimanov B47/B48</strong></td>
+        <td>Austin's fixed weapon. The 2…e6 move order prevents Nolan's Moscow (B51) and Chekhover (B53) entirely.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>1.e4 c5 2.Nf3 e6 3.g3 (fianchetto)</td>
+        <td><strong>3…Nc6 4…Nf6 5…d5! (central break)</strong></td>
+        <td>DOCUMENTED: Nolan used 3.g3 twice in 2025. The antidote is 5…d5! — equal after exchange. Austin must have this memorized.</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.Nf3 e6 3.Bb5</td>
+        <td><strong>3…Nc6 4…Nge7 5…a6 → IQP structure</strong></td>
+        <td>IQP from Black's side — Austin understands this deeply. After d5–exd5, Black has full equality.</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.Nf3 e6 3.Nc3</td>
+        <td><strong>3…Nc6 4…Qc7 → Taimanov after 4.d4</strong></td>
+        <td>Standard transposition to Taimanov after 4.d4 cxd4 5.Nxd4 Qc7. Austin is fully prepared.</td>
+      </tr>
+      <tr>
+        <td>1.e4 c5 2.Nf3 e6 3.c3 (Alapin)</td>
+        <td><strong>3…d5 4.exd5 Qxd5</strong></td>
+        <td>Standard Alapin equalizer. Nolan has used this 3 times as Black himself — he knows it from both sides.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>5.Nc3 Qc7 6.Ndb5 (Taimanov trap)</td>
+        <td><strong>6…d6! (MANDATORY — not Bc5??)</strong></td>
+        <td>Critical: 6…Bc5?? → loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → 7.Bf4 Nf6 8.Bg5 a6 9.Na3 → normal game.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift3" checked>
+<label class="acc-label" for="ift3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:2">
+    <li><strong>Rossolimo destroys Nolan's chess identity</strong> — his Black game is built entirely on the Dragon/g6 fianchetto. After 3.Bb5 (Nc6) or 3.Bb5+ (d6), Nolan cannot fianchetto without losing time and structure. This is not a subtle edge — it's a complete preparation mismatch.</li>
+    <li><strong>Know 3.g3 cold</strong> — Nolan used it twice in 2025 and may use it again at NAYCC. The plan is simple: 3…Nc6 4…Nf6 5…d5! — equal position, Austin plays familiar structure. Don't be surprised by this sideline.</li>
+    <li><strong>Austin's Taimanov is a structural trap for Nolan</strong> — after 2…e6, both the Moscow (B51) and Chekhover (B53) weapons disappear. Nolan would need to play the pure Open Sicilian (3.d4), entering Taimanov territory where Austin has 6+ studied games and Nolan has 0.</li>
+    <li><strong>Know 6.Ndb5 d6! cold</strong> — if Nolan plays the main Taimanov as White, he may probe 6.Ndb5 to test Austin's theory. The response must be instant: 6…d6!, never 6…Bc5??.</li>
+    <li><strong>Stronger as Black</strong> — Nolan's 52.5% Black win rate vs 38.6% White win rate suggests Austin should play sharp, complex chess when playing Black. The imbalanced Taimanov English Attack (9...Nxd4!) creates double-edged play where tactical sharpness matters more than technique.</li>
+    <li><strong>Doubled c-pawn endgame</strong> — in the Exchange Rossolimo (Bxc6 dxc6), Austin should steer toward endgames. The doubled c-pawn is a permanent structural weakness that Austin can exploit even from equal middlegame positions.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/nolan-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+</div>
+<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
+  <li>Games where accuracy drops below 88% — these reveal structural weaknesses in Nolan's game</li>
+  <li>Results vs players rated 1900–2100 (Austin's direct peer range) — how does Nolan handle sub-2200 tactical players?</li>
+  <li>Accuracy in Dragon middlegames (his home territory) — if he blunders here, it's exploitable. If not, the Dragon is working for him.</li>
+  <li>Accuracy in Rossolimo/Moscow positions as Black — does the unfamiliarity cause errors?</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
+<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Full accuracy table pending.</strong> Run <code>node scripts/analyze/analyze-nolan.js</code> to completion. Once <code>scripts/data/nolan-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
+</div>
+
+<p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-emanuel-gm.html">Emanuel Kot GM Plan (sparring)</a>
+</p>
+
+</body>
+</html>
