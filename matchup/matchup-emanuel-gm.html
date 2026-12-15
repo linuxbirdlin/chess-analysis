@@ -132,13 +132,13 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
     </ul>
   </div>
   <div class="intel-card">
-    <h3>Accuracy Profile (analysis in progress)</h3>
+    <h3>Accuracy Profile (59 games, movetime-800)</h3>
     <ul>
-      <li>Stockfish movetime-800 running on latest 64 OTB games (2025–2026)</li>
-      <li>Fallsview 2026 (1 game complete): <strong>90.1%</strong></li>
-      <li>Full accuracy data pending — section will update when analysis completes</li>
-      <li>At 2357 FIDE, expected average: 92–95%</li>
-      <li>Key question: does accuracy drop in complex Sicilian middlegames?</li>
+      <li><strong>Average: 93.6%</strong> across 59 games (32W–9L–18D)</li>
+      <li>Best: <strong>98.8%</strong> draw vs Plotkin (2370) — Hart House RW 2026</li>
+      <li>Worst: <strong>75.6%</strong> win vs Park (2412) — NAYCC R3 (blew +7.3, still won)</li>
+      <li>Lost to Ren (2114) with 93% accuracy — peer-range players CAN beat him</li>
+      <li>Sicilian as Black (B33): 75.6%–97.6% spread — exploitable when in unfamiliar lines</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -392,29 +392,86 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
-<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+<h2 class="analysis">Part 3 — Accuracy Profile</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Stockfish analysis running</strong> — latest 64 OTB games (2025–2026), movetime-800. Currently 1/64 games complete. Update this section when <code>scripts/data/emanuel-analysis-results.json</code> is fully populated. Expected completion: ~60 minutes from start.
-</div>
-
-<h3>Games Completed So Far</h3>
+<h3>Tournament Accuracy Breakdown (59 games, 2025–2026, movetime-800)</h3>
 <table>
   <thead>
     <tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr>
   </thead>
   <tbody>
-    <tr>
-      <td>Fallsview 2026</td><td>1</td><td>?</td><td><strong>90.1%</strong></td><td>First game complete</td>
+    <tr class="row-good">
+      <td>World Youth 2026</td><td>8</td><td>6W–0L–2D</td><td><strong>94.9%</strong></td><td>Field avg 2300–2483 — elite performance; 6 wins, 0 losses</td>
+    </tr>
+    <tr class="row-good">
+      <td>Canada Closed 2026</td><td>4</td><td>3W–1L–0D</td><td><strong>94.9%</strong></td><td>Beat Chiku-Ratte (2331) at 96%; 1 loss in R7 with 6 blunders</td>
     </tr>
     <tr>
-      <td><em>(remaining 63 games pending)</em></td><td>63</td><td>—</td><td>—</td><td>Analysis running</td>
+      <td>Hart House RW 2026</td><td>6</td><td>3W–0L–3D</td><td>94.3%</td><td>3 near-perfect games (0B/0M/0I); R2 83.3% outlier vs Gavrilin</td>
+    </tr>
+    <tr>
+      <td>Royal City / Crown 2025–26</td><td>16</td><td>6W–5L–5D</td><td>94.0%</td><td>5 losses — most games, widest spread; lost to players 2114–2483</td>
+    </tr>
+    <tr>
+      <td>NAYCC 2025</td><td>9</td><td>6W–0L–3D</td><td>93.4%</td><td>6 wins, 0 losses; R3 75.6% outlier vs Park (2412) — still won</td>
+    </tr>
+    <tr>
+      <td>National Capital op</td><td>3</td><td>2W–1L–0D</td><td>93.3%</td><td>Loss vs Sambuev (2544) with 91.3% — elite-level performance</td>
+    </tr>
+    <tr>
+      <td>Broadcast (league)</td><td>6</td><td>2W–1L–3D</td><td>92.7%</td><td>Mixed field (1965–2452); loss vs Noritsyn (2452)</td>
+    </tr>
+    <tr>
+      <td>Ottawa Winter op</td><td>3</td><td>2W–0L–1D</td><td>91.5%</td><td>Drew Sambuev (2538) at 95.5% — exceptional</td>
+    </tr>
+    <tr>
+      <td>Eastern Ontario op</td><td>3</td><td>2W–0L–1D</td><td>90.7%</td><td>R4 86.5% — imprecise but won vs Rousskikh (2236)</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Fallsview 2026</td><td>1</td><td>0W–1L–0D</td><td>90.1%</td><td>Loss vs Dudin (2590) — highest-rated opponent in dataset</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Known Error Patterns (pending full analysis)</h3>
-<p class="note">Error pattern analysis will be populated once the full Stockfish JSON is available. With 2357 FIDE and a 231-game dataset, expected patterns: (1) technical conversion of winning positions (his 61W rate as White suggests strong conversion), (2) any accuracy drops in complex Taimanov middlegames on either side. Check <code>scripts/data/emanuel-analysis-results.json</code> once complete.</p>
+<div class="callout callout-gold">
+  <strong>Accuracy summary:</strong> Emanuel averages <strong>93.6%</strong> across 59 games — consistent with his 2357 FIDE level. His highest-accuracy environments are elite events (World Youth, Canada Closed) where his opening preparation is deepest. The Royal City/Crown series shows 5 losses — the only opponent pool that consistently punishes him. His <em>worst</em> game (75.6%) was still a win: his resilience floor is high. For Austin: target an unbalanced, preparation-breaking position. The Rossolimo forces Emanuel into unfamiliar territory where his accuracy variance (75.6%–97.6% in Sicilian as Black) becomes an exploitable factor.
+</div>
+
+<h3>Known Error Patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example (from JSON)</th><th>Austin's Exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>K+P endgame king misplacement</strong></td>
+      <td>Canada Closed R7: Kf3 (CPL:1000, −8.88→−83.77), then Kd5 (CPL:1000, →−#). Lost game immediately from king walking to wrong squares in R+P ending.</td>
+      <td>Force rook vs rook + pawns endings — king placement errors occur under pressure. This pattern is consistent (see also Royal City R4 Kh5).</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Peer-range losses (king error repeat)</strong></td>
+      <td>Royal City R4 vs Ren (2114): Kh5 (CPL:1000, −8.45→−#). Same king-to-wrong-square pattern. <em>Lost to a 2114 player</em> — Austin (1959) is in this range.</td>
+      <td>Pattern is consistent across multiple games. Austin can target this if he reaches a losing-but-drawable R+P ending and forces king-activity decisions.</td>
+    </tr>
+    <tr>
+      <td><strong>Sicilian complexity crash (Pelikan)</strong></td>
+      <td>NAYCC 2025 R3 vs Park (2412), B33 Pelikan, Black, 75.6%: blew +7.31 advantage with bxa3+O-O blunders. Still won because Park also collapsed.</td>
+      <td>Rossolimo bypasses Pelikan entirely. This worst-case accuracy scenario disappears after Austin plays 3.Bb5 — Emanuel's known complexity crash is avoided for the opponent, but Austin still benefits from the structure change.</td>
+    </tr>
+    <tr>
+      <td><strong>Won position → draw (tactical overreach)</strong></td>
+      <td>Hart House RW R2 vs Gavrilin (2153), C78m Ruy Lopez, White, 83.3% draw: 2 blunders including an unsound sacrifice. Had +3.65, game ended drawn.</td>
+      <td>As Black in complex positions, Emanuel occasionally overreaches and throws wins. Hold firm in the middlegame; don't allow cheap tricks after move 20.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological Notes</h3>
+<ul style="padding-left:18px; line-height:2">
+  <li><strong>Sub-2200 losses:</strong> Emanuel has lost to Ren (2114) and Sai Krishna (unrated, Canada Closed R7). Austin's peer range <em>can</em> beat him. The Ren loss came with 93% — Emanuel played well but the opponent played extremely well. These games confirm that outcome isn't just accuracy-driven.</li>
+  <li><strong>Accuracy decoupled from results:</strong> The 75.6% game was still a WIN. Emanuel benefits from opponent errors; his resilience in losing positions is high. Austin must play clean — don't rely on Emanuel self-destructing.</li>
+  <li><strong>Near-perfect defensive ceiling:</strong> Hart House RW R3 vs Jaferian (2196): 98.2%, 0B/0M/0I. R4 vs Moses (2222): 97.7%, 0B/0M/0I. When in a familiar structure (Caro-Kann, Ruy Lopez), his accuracy is elite-level. This confirms: keep Emanuel OUT of familiar structures. The Rossolimo guarantee is essential.</li>
+</ul>
 
 <hr class="section-divider">
 
@@ -526,27 +583,135 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
-<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/emanuel-analysis-results.json</code> once the Stockfish run completes. With 231 OTB games at 2357 FIDE, expected pattern: low blunder rate (1–3 total across 64 games), errors concentrated in complex tactical positions or time pressure. Update this section with <code>criticalMoments[]</code> data from the JSON.
+<h3>Pattern 1: K+P Endgame King Misplacement — Canada Closed 2026 R7 vs Sai Krishna (C77 Ruy Lopez, White, 89.9%, LOSS)</h3>
+
+<p>Emanuel reached a R+P endgame around move 45 with a slight disadvantage (−8.88). Instead of centralizing his king to hold the draw, it walked to the wrong squares twice in succession.</p>
+
+<div class="move-line">
+  <span class="note">Move 50: King heads the wrong direction — needs d1/d2, not f3</span><br>
+  <span class="mv-a">50. Kf3</span> <span class="bad-move">CPL: 1000 · eval −8.88 → −83.77</span><br>
+  <span class="note">King on f3 allows Black to coordinate rook and king immediately. The correct idea was to blockade the passer from the front.</span><br>
+  <span class="mv-a">53. Kd5</span> <span class="bad-move">CPL: 1000 · eval −83.55 → −#</span><br>
+  <span class="note">King marches into a forced mating net — game immediately over. Same pattern as Royal City R4 (Kh5, CPL:1000, lost to Ren 2114).</span>
 </div>
 
-<p>What to look for when updating:</p>
-<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
-  <li>Games where Emanuel's accuracy drops below 88% — these reveal structural weaknesses Austin can target</li>
-  <li>Results vs players rated 2000–2200 (Austin's peer range) — this tests whether Emanuel handles lower-rated tactical players well</li>
-  <li>Blunders in Sicilian middlegames specifically (Rauzer/Pelikan/Najdorf) — these confirm whether the complexity Austin creates will produce errors</li>
-</ul>
+<p><strong>Exploit:</strong> Force rook + pawn endgames where king activity is critical. This pattern occurred twice in the 59-game dataset — Canada Closed vs unknown Elo, and Royal City vs Ren (2114). Both were losses. Austin's peer-range (1959) is close to Ren's (2114); if the game reaches a defensive R+P ending, force king-decision moments.</p>
+
+<hr style="border:1px solid #eee; margin:16px 0">
+
+<h3>Pattern 2: Sicilian Complexity Crash — NAYCC 2025 R3 vs Park (2412), B33 Pelikan, Black, 75.6%, WIN</h3>
+
+<p>Emanuel (Black, Pelikan B33) built a commanding +7.31 advantage. Then a double-blunder sequence threw it all away — yet he still won because Park also collapsed. This is his worst accuracy game but paradoxically a WIN, illustrating how much opponent errors can mask Emanuel's own inaccuracies.</p>
+
+<div class="move-line">
+  <span class="note">Moves 20–21: Emanuel had +7.31 (nearly won) — then:</span><br>
+  <span class="mv-z">20... bxa3</span> <span class="bad-move">CPL: 723 · eval +7.23 → 0.00</span><br>
+  <span class="mv-z">21... O-O</span> <span class="bad-move">CPL: 773 · eval +7.31 → −0.42</span><br>
+  <span class="note">Two consecutive blunders threw away a decisive advantage. His accuracy in this Pelikan middlegame was 75.6% — his worst game in the dataset. He still won because Park also played badly.</span>
+</div>
+
+<p><strong>Key insight:</strong> This pattern only emerges in Pelikan (B33) complexity. Austin's Rossolimo (3.Bb5) prevents Pelikan entirely — this exact crash scenario is eliminated before move 3. The Rossolimo bypasses not just preparation but also Emanuel's most documented accuracy vulnerability.</p>
+
+<hr style="border:1px solid #eee; margin:16px 0">
+
+<h3>Best Game Reference — Hart House RW 2026 R6 vs Plotkin (2370), A21 English, Black, 98.8%, WIN</h3>
+
+<p>Emanuel's best documented game: Black vs a 2370 opponent in the English Opening, essentially perfect play (0 blunders, 0 mistakes, 1 inaccuracy). This represents his ceiling when in prepared territory. Austin's 1.e4 forces Sicilian/1…e5 territory where his accuracy varies far more (B33 Pelikan spreads from 75.6% to 97.6%); never give him a symmetrical English on move 1.</p>
+
+<h3>Sub-88% Games Summary</h3>
+<table>
+  <thead>
+    <tr><th>Game</th><th>Acc%</th><th>Result</th><th>ECO</th><th>B/M/I</th><th>Austin insight</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>NAYCC 2025 R3 vs Park (2412), Black</td><td><strong>75.6%</strong></td><td>WIN</td><td>B33</td><td>3/0/2</td><td>Pelikan complexity crash — still won. Rossolimo prevents this.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Hart House RW R2 vs Gavrilin (2153), White</td><td><strong>83.3%</strong></td><td>DRAW</td><td>C78m</td><td>2/0/6</td><td>Unsound sacrifice threw +3.65 advantage — tactical overreach.</td>
+    </tr>
+    <tr>
+      <td>Royal City R8 vs Marchand (2160), Black</td><td><strong>85.5%</strong></td><td>WIN</td><td>B23</td><td>2/4/7</td><td>Closed Sicilian — 2 blunders, 4 mistakes; still won. Opponent was much weaker.</td>
+    </tr>
+    <tr>
+      <td>Eastern Ontario R4 vs Rousskikh (2236), Black</td><td><strong>86.5%</strong></td><td>WIN</td><td>B31</td><td>3/3/8</td><td>Rossolimo as Black (B31) — imprecise but won. Austin's Rossolimo as White forces different dynamics.</td>
+    </tr>
+  </tbody>
+</table>
 
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
-<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+<h2 class="reference">Part 6 — Full Accuracy Table (59 games, movetime-800)</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Full accuracy table pending.</strong> Run <code>node scripts/analyze/analyze-emanuel.js</code> to completion. Once <code>scripts/data/emanuel-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
-</div>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>Fallsview 2026</td><td>R6</td><td>Black</td><td>Dudin</td><td>2590</td><td>LOSS</td><td>90.1%</td><td>?</td><td>1/0/9</td></tr>
+    <tr class="row-good"><td>World Youth 2026</td><td>R11</td><td>Black</td><td>Zhang</td><td>2300</td><td>WIN</td><td>96.9%</td><td>A07</td><td>0/0/0</td></tr>
+    <tr><td>World Youth 2026</td><td>R10</td><td>White</td><td>Vallee</td><td>2401</td><td>WIN</td><td>94.9%</td><td>C70</td><td>0/1/6</td></tr>
+    <tr><td>World Youth 2026</td><td>R9</td><td>Black</td><td>Mamedov</td><td>2464</td><td>WIN</td><td>93.8%</td><td>A20</td><td>0/1/9</td></tr>
+    <tr><td>World Youth 2026</td><td>R8</td><td>White</td><td>Atoyan</td><td>2378</td><td>DRAW</td><td>95.4%</td><td>E46</td><td>0/0/3</td></tr>
+    <tr><td>World Youth 2026</td><td>R7</td><td>Black</td><td>Kvaloy</td><td>2483</td><td>WIN</td><td>93.4%</td><td>E06</td><td>1/0/3</td></tr>
+    <tr><td>World Youth 2026</td><td>R6</td><td>White</td><td>Besou</td><td>2411</td><td>WIN</td><td>94.4%</td><td>E00</td><td>0/0/3</td></tr>
+    <tr class="row-good"><td>World Youth 2026</td><td>R5</td><td>Black</td><td>Atanasov</td><td>2470</td><td>DRAW</td><td><strong>98.8%</strong></td><td>E10</td><td>0/0/0</td></tr>
+    <tr><td>World Youth 2026</td><td>R4</td><td>Black</td><td>Kurbanbaev</td><td>2019</td><td>WIN</td><td>91.4%</td><td>C70</td><td>0/4/4</td></tr>
+    <tr><td>Broadcast (league)</td><td>R3</td><td>White</td><td>Nandish V S</td><td>2236</td><td>DRAW</td><td>91.6%</td><td>E43</td><td>0/2/5</td></tr>
+    <tr><td>Broadcast (league)</td><td>R2</td><td>Black</td><td>Olsen</td><td>2149</td><td>DRAW</td><td>94.7%</td><td>A06</td><td>0/0/1</td></tr>
+    <tr><td>Broadcast (league)</td><td>R1</td><td>White</td><td>Coetsee</td><td>1965</td><td>WIN</td><td>97.2%</td><td>B46</td><td>1/2/1</td></tr>
+    <tr><td>Eastern Ontario op</td><td>R4</td><td>Black</td><td>Rousskikh</td><td>2236</td><td>WIN</td><td>86.5%</td><td>B31</td><td>3/3/8</td></tr>
+    <tr><td>Eastern Ontario op</td><td>R5</td><td>White</td><td>Rodrigue-Lemieux</td><td>2633</td><td>DRAW</td><td>96.1%</td><td>B12</td><td>0/0/0</td></tr>
+    <tr><td>Eastern Ontario op</td><td>R3</td><td>White</td><td>Vu</td><td>2106</td><td>WIN</td><td>89.5%</td><td>C67</td><td>3/1/3</td></tr>
+    <tr class="row-danger"><td>Royal City / Crown</td><td>R7</td><td>White</td><td>Liang</td><td>2440</td><td>LOSS</td><td>94.4%</td><td>B48</td><td>1/0/1</td></tr>
+    <tr><td>Royal City / Crown</td><td>R6</td><td>Black</td><td>Plotkin</td><td>2280</td><td>DRAW</td><td>97.5%</td><td>D37</td><td>0/0/2</td></tr>
+    <tr><td>Royal City / Crown</td><td>R4</td><td>Black</td><td>Dhaliwal</td><td>2116</td><td>WIN</td><td>94.2%</td><td>C02</td><td>1/0/4</td></tr>
+    <tr><td>Royal City / Crown</td><td>R5</td><td>White</td><td>Joseph Benher</td><td>2180</td><td>DRAW</td><td>96.4%</td><td>C11</td><td>0/0/2</td></tr>
+    <tr class="row-danger"><td>Royal City / Crown</td><td>R2</td><td>Black</td><td>Preotu</td><td>2483</td><td>LOSS</td><td>92.9%</td><td>A06</td><td>1/0/1</td></tr>
+    <tr><td>Royal City / Crown</td><td>R3</td><td>White</td><td>Gavrilin</td><td>2156</td><td>DRAW</td><td>89.9%</td><td>B90</td><td>1/2/9</td></tr>
+    <tr class="row-good"><td>Royal City / Crown</td><td>R1</td><td>White</td><td>Barron</td><td>2028</td><td>WIN</td><td>98.3%</td><td>C88</td><td>0/0/1</td></tr>
+    <tr><td>Broadcast (league)</td><td>R6</td><td>White</td><td>Gao</td><td>2088</td><td>WIN</td><td>91.8%</td><td>B90</td><td>5/3/12</td></tr>
+    <tr class="row-danger"><td>Broadcast (league)</td><td>R5</td><td>Black</td><td>Noritsyn S.</td><td>2452</td><td>LOSS</td><td>90.5%</td><td>B30</td><td>1/1/13</td></tr>
+    <tr><td>Broadcast (league)</td><td>R2</td><td>White</td><td>Kola</td><td>2064</td><td>DRAW</td><td>90.3%</td><td>B90</td><td>1/3/2</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R3</td><td>White</td><td>Velasquez</td><td>1925</td><td>WIN</td><td>96.1%</td><td>C70</td><td>0/1/1</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R4</td><td>Black</td><td>Chiku-Ratte</td><td>2331</td><td>WIN</td><td>96.0%</td><td>E46</td><td>1/1/3</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R7</td><td>White</td><td>Sai Krishna G V</td><td>—</td><td>LOSS</td><td>89.9%</td><td>C77</td><td>6/1/2</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R1</td><td>Black</td><td>Klusa</td><td>1982</td><td>WIN</td><td>97.5%</td><td>B33</td><td>0/0/1</td></tr>
+    <tr><td>Hart House RW 2026</td><td>R5</td><td>White</td><td>Noritsyn S.</td><td>2463</td><td>DRAW</td><td>90.5%</td><td>C88n</td><td>0/4/9</td></tr>
+    <tr class="row-good"><td>Hart House RW 2026</td><td>R6</td><td>Black</td><td>Plotkin</td><td>2370</td><td>WIN</td><td><strong>98.8%</strong></td><td>A21</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>Hart House RW 2026</td><td>R3</td><td>White</td><td>Jaferian</td><td>2196</td><td>DRAW</td><td>98.2%</td><td>B15v</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>Hart House RW 2026</td><td>R4</td><td>Black</td><td>Moses</td><td>2222</td><td>WIN</td><td>97.7%</td><td>B33n</td><td>0/0/0</td></tr>
+    <tr><td>Hart House RW 2026</td><td>R2</td><td>White</td><td>Gavrilin</td><td>2153</td><td>DRAW</td><td>83.3%</td><td>C78m</td><td>2/0/6</td></tr>
+    <tr><td>Hart House RW 2026</td><td>R1</td><td>Black</td><td>Qian</td><td>2047</td><td>WIN</td><td>97.4%</td><td>D24c</td><td>0/2/1</td></tr>
+    <tr><td>Ottawa Winter op</td><td>R4</td><td>White</td><td>Moses</td><td>2316</td><td>WIN</td><td>88.6%</td><td>C70</td><td>4/2/0</td></tr>
+    <tr><td>Ottawa Winter op</td><td>R5</td><td>Black</td><td>Sambuev</td><td>2538</td><td>DRAW</td><td>95.5%</td><td>A18</td><td>1/0/2</td></tr>
+    <tr><td>Ottawa Winter op</td><td>R3</td><td>Black</td><td>Jutras</td><td>2110</td><td>WIN</td><td>90.3%</td><td>D30</td><td>0/1/4</td></tr>
+    <tr class="row-danger"><td>National Capital op</td><td>R4</td><td>Black</td><td>Sambuev</td><td>2544</td><td>LOSS</td><td>91.3%</td><td>A06</td><td>2/1/4</td></tr>
+    <tr><td>National Capital op</td><td>R2</td><td>White</td><td>Zhu</td><td>1935</td><td>WIN</td><td>96.8%</td><td>B12</td><td>0/1/4</td></tr>
+    <tr><td>National Capital op</td><td>R3</td><td>Black</td><td>Azar</td><td>2222</td><td>WIN</td><td>91.8%</td><td>B45</td><td>1/1/5</td></tr>
+    <tr><td>NAYCC 2025</td><td>R9</td><td>White</td><td>Mou</td><td>2240</td><td>WIN</td><td>96.4%</td><td>C07</td><td>5/1/8</td></tr>
+    <tr><td>NAYCC 2025</td><td>R7</td><td>Black</td><td>Patel</td><td>2114</td><td>DRAW</td><td>96.7%</td><td>A07</td><td>0/0/0</td></tr>
+    <tr><td>NAYCC 2025</td><td>R8</td><td>White</td><td>Yang</td><td>2372</td><td>WIN</td><td>91.9%</td><td>C72</td><td>1/0/8</td></tr>
+    <tr><td>NAYCC 2025</td><td>R6</td><td>Black</td><td>Guo</td><td>2311</td><td>WIN</td><td>97.6%</td><td>B33</td><td>0/1/0</td></tr>
+    <tr><td>NAYCC 2025</td><td>R4</td><td>White</td><td>Cherukuri</td><td>2252</td><td>DRAW</td><td>93.2%</td><td>B57</td><td>0/2/3</td></tr>
+    <tr><td>NAYCC 2025</td><td>R5</td><td>White</td><td>Das</td><td>2259</td><td>DRAW</td><td>95.9%</td><td>B90</td><td>0/0/4</td></tr>
+    <tr class="row-danger"><td>NAYCC 2025</td><td>R3</td><td>Black</td><td>Park</td><td>2412</td><td>WIN</td><td><strong>75.6%</strong></td><td>B33</td><td>3/0/2</td></tr>
+    <tr><td>NAYCC 2025</td><td>R1</td><td>Black</td><td>Zhuang</td><td>1706</td><td>WIN</td><td>97.5%</td><td>B23</td><td>1/0/4</td></tr>
+    <tr><td>NAYCC 2025</td><td>R2</td><td>White</td><td>Lu</td><td>2042</td><td>WIN</td><td>95.5%</td><td>B32</td><td>1/1/5</td></tr>
+    <tr class="row-good"><td>Royal City / Crown</td><td>R9</td><td>White</td><td>Cummings (IM)</td><td>2252</td><td>DRAW</td><td>97.5%</td><td>C42</td><td>0/0/0</td></tr>
+    <tr><td>Royal City / Crown</td><td>R7†</td><td>Black</td><td>Qian</td><td>2134</td><td>WIN</td><td>95.5%</td><td>B33</td><td>0/0/6</td></tr>
+    <tr><td>Royal City / Crown</td><td>R8</td><td>Black</td><td>Marchand</td><td>2160</td><td>WIN</td><td>85.5%</td><td>B23</td><td>2/4/7</td></tr>
+    <tr class="row-danger"><td>Royal City / Crown</td><td>R6†</td><td>White</td><td>Jaferian</td><td>2285</td><td>LOSS</td><td>89.6%</td><td>B45</td><td>1/5/6</td></tr>
+    <tr class="row-danger"><td>Royal City / Crown</td><td>R4†</td><td>Black</td><td>Ren</td><td>2114</td><td>LOSS</td><td>93.0%</td><td>D02</td><td>2/1/3</td></tr>
+    <tr class="row-danger"><td>Royal City / Crown</td><td>R4†</td><td>Black</td><td>Jesse Ren</td><td>2114</td><td>LOSS</td><td>92.8%</td><td>E11</td><td>2/1/3</td></tr>
+    <tr><td>Royal City / Crown</td><td>R5†</td><td>White</td><td>Wang</td><td>1993</td><td>WIN</td><td>94.5%</td><td>B33</td><td>0/2/2</td></tr>
+    <tr><td>Royal City / Crown</td><td>R3†</td><td>White</td><td>Gao</td><td>2068</td><td>WIN</td><td>95.1%</td><td>C88</td><td>0/0/2</td></tr>
+  </tbody>
+</table>
+<p class="note" style="margin-top:6px">† = Royal City / Crown label covers multiple tournament years (Royal City Open + Crown Open 2025–26). Row-danger = loss or below-88% game. Row-good = ≥97% accuracy or elite upset win.</p>
 
 <p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
   <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
