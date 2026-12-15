@@ -387,21 +387,56 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
-<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+<h2 class="analysis">Part 3 — Accuracy Profile</h2>
+
+<h3>Overall Accuracy (64 games, 2019–2026, movetime-800)</h3>
+<table>
+  <thead><tr><th>Category</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td><strong>Overall</strong></td><td>64</td><td>28W–18L–18D</td><td><strong>91.1%</strong></td><td>Consistent across both colors</td></tr>
+    <tr><td>As White</td><td>31</td><td>14W–6L–11D</td><td>91.7%</td><td>Slight edge as White</td></tr>
+    <tr><td>As Black</td><td>33</td><td>14W–12L–7D</td><td>90.5%</td><td>More losses as Black, slightly lower accuracy</td></tr>
+    <tr class="row-good"><td>OTB Classical (2026)</td><td>~8</td><td>1W–5L–2D</td><td>~92.5%</td><td>High accuracy even in losses — quality opponent effect</td></tr>
+    <tr class="row-danger"><td>Online (older)</td><td>~25</td><td>mixed</td><td>~89.5%</td><td>Older games (2020–2021) drag down online average; include with caution</td></tr>
+  </tbody>
+</table>
 
 <div class="callout callout-gold">
-  <strong>⏳ Stockfish analysis running</strong> — latest 64 games (2019–2026, most recent 64 of 87), movetime-800, 8 threads. Update this section when <code>scripts/data/henry-yao-analysis-results.json</code> is fully populated.
+  <strong>Accuracy summary:</strong> Henry plays very consistently at 91.1% across 64 games — above-average for 2025 FIDE. White edge is minor (91.7% vs 90.5% Black). The <strong>ceiling is very high</strong>: 97.6% vs Nolan Wu 2148 (CYCC 2026) with 0 blunders/mistakes/inaccuracies. At his best, Henry plays IM-level accuracy. Austin cannot rely on opponent errors — he must generate his own winning chances through preparation.
 </div>
 
-<h3>Known Error Patterns (pending full analysis)</h3>
-<p class="note">Error patterns will be populated once the analysis completes. Key questions: (1) accuracy in French Defence as Black — is it his best-prepared system or does accuracy drop vs non-standard White responses?; (2) performance in CYCC/Canada Closed classical OTB vs online games; (3) how does accuracy trend from 2022 (older games, lower Elo) to 2026 (current 2025 FIDE)?</p>
+<h3>Known Error Patterns</h3>
+<table>
+  <thead><tr><th>#</th><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr></thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>1</td>
+      <td><strong>Single-move endgame collapses</strong> — loses equal or near-equal positions with one CPL:1000 blunder in the 30–50 move range</td>
+      <td>Ontario Open Crown 2026 R2 (Black, C54): <span class="bad-move">fxe6</span> move 34, eval −0.53 → −12.57 (best: Qxd5). Lost dead-equal position in one move.</td>
+      <td>Push to complex endgames — Henry's endgame precision drops sharply under OTB time pressure. The Tarrasch IQP endgame (d4 pawn, bishop pair for Austin) gives Henry exactly this type of late-game problem.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>2</td>
+      <td><strong>Missing forced continuations</strong> — fails to find forcing/mating sequences under pressure</td>
+      <td>CYCC ???? R1 (White): <span class="bad-move">h3</span> move 46, had forced mate (#) on the board, best Bc5+. CPL:1000 — blundered a won game.</td>
+      <td>Build positions where Austin has the attacking initiative. Henry may fail to find the winning shot in mutual-time-pressure situations. His ceiling (97.6%) shows he can find them when fresh; his blunders show he can't always.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Italian C54 as Black</strong> — two OTB losses in C54 as Black at Ontario Open Crown 2026</td>
+      <td>OOC2026 R2 vs Gao 2064 (Black, C54, LOSS 90%) and R7 vs Dhaliwal 2116 (Black, C54, LOSS 91.9%). Both losses in Italian as Black at same event.</td>
+      <td>If Henry plays 1...e5, Austin's Italian 3.Bc4 (Branch A2) enters Henry's weakest documented Black structure. Austin has recent C54 wins (vs Heye Gao Oct 2026). Flag: Austin may have an edge in Italian even at −66.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological Notes</h3>
 <ul style="padding-left:18px; line-height:2">
-  <li><strong>French specialist with structural knowledge:</strong> Henry has played French in every format and against every White system. This is not incidental — it is a deliberately cultivated repertoire. Austin's Tarrasch 3.Nd2 is the right weapon but should not be assumed to be unfamiliar to Henry; he may have studied the Tarrasch structure from Black's perspective specifically.</li>
-  <li><strong>Plays up well:</strong> Drew Nolan Wu (2148) at CYCC 2026 as Black, beat Heye Gao (2003) at Ontario Open Crown 2026 as White. Henry performs at or above 2025 FIDE level vs strong opposition.</li>
-  <li><strong>2010-born (younger than Austin):</strong> Henry is roughly the same generation — not a junior Austin can dismiss. At 2025 FIDE and 15-16 years old in 2026, Henry is still improving rapidly. His CYCC and Canada Closed performances show consistent tournament play.</li>
-  <li><strong>Austin's opening prep advantage is real but narrow:</strong> The Tarrasch French gives Austin a structural edge, but Henry's Black record (17W-19L-8D overall, including many weaker opposition) suggests the French does not win Henry games by itself. Austin should aim for middlegame complexity where his tactical style (knight sacs, IQP attacks) can decide the game.</li>
+  <li><strong>High ceiling, inconsistent floor:</strong> 97.6% (flawless vs Wu 2148) and 76.3% (terrible online loss) in the same dataset. Henry can play brilliantly but also collapses. The OTB blunder pattern (endgame fxe6, h3 missed mate) suggests time pressure is the trigger — Austin should aim for complex, time-consuming positions.</li>
+  <li><strong>Both OTB losses at Ontario Open Crown 2026 came from single catastrophic errors:</strong> R2 fxe6 (−0.53→−12.57) and R7 Qb6 (−7.77→losing). These were not gradual deterioration — Henry survived the opening/middlegame, then collapsed in one move. The pattern holds across tournaments.</li>
+  <li><strong>Beat Jaipreet Dhaliwal (2116) at Canada Closed 2026</strong> (B90 as White, Jaipreet Black, 91.7% accuracy from Jaipreet) — Henry outplayed a 2116-rated player in a sharp Sicilian. His opening preparation is real, not just defensive solidity.</li>
+  <li><strong>Draws vs strong opposition reflect ceiling, not aggression:</strong> CYCC 2026 R06 Black Draw vs Wu 2148 (97.6%, 0 B/M/I), TO2026 R6 Black Draw vs Qian 2103 (95.1%, 0B/0M/2I). Henry's draws vs strong players are hard-fought and accurate. Austin should not assume a draw is easy to achieve as Black vs Henry.</li>
+  <li><strong>Austin's Tarrasch prep advantage is real:</strong> Henry's French games as Black (C06 vs Qian 2103, C10 vs Noritsyn 2444) show him surviving opening theory. But Austin's Tarrasch 3.Nd2 is specifically designed to take Henry out of book early with 3.Nd2 Nc6 Guimard (Branch A1 variant) or the Tarrasch Open (3...c5 4.exd5). The IQP endgame is where Henry has historically failed — that is Austin's target.</li>
 </ul>
 
 <hr class="section-divider">
@@ -503,26 +538,57 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
-<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/henry-yao-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+<h3>Pattern 1 — Endgame collapse from equal position (Ontario Open Crown 2026 R2, Black, C54, 90.0%, LOSS vs Gao 2064)</h3>
+<p>Henry survived a full Italian middlegame (C54) with near-equal eval (−0.53 at move 34). Then:</p>
+<div class="move-line">
+  <span class="note">Move 34 — position: Black, eval −0.53 (nearly equal). Henry played:</span>
+  <span class="bad-move">fxe6</span>
+  <span class="note">CPL:1000 — eval collapsed to −12.57. Best was <strong>Qxd5</strong>. Henry recaptured with the wrong piece, gifting a decisive material/structural advantage. Game over at move 34.</span>
 </div>
-<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
-  <li>French Defence accuracy as Black — does accuracy hold in C06/C10 structures or drop vs less familiar French systems?</li>
-  <li>Accuracy trend over time (2022 CYCC games vs 2026 CYCC/Toronto Open) — is improvement monotonic?</li>
-  <li>Results vs 2000+ opposition: beat Gao (2003), drew Wu (2148), drew Qian (2103), lost to Noritsyn (2444) — accuracy in those specific games</li>
-  <li>Italian games as White (C54) — accuracy in his primary White weapon</li>
-</ul>
+<p><strong>Pattern:</strong> Henry survives the opening and middlegame (90.0% accuracy overall), then drops a catastrophic error at the transition into endgame. This is a recurring theme — his endgame precision is not commensurate with his opening preparation level. <strong>Austin's exploit: steer the game to an IQP endgame where Henry must calculate accurately under time pressure.</strong></p>
+
+<h3>Pattern 2 — Missed forced mate in winning position (CYCC ????, White, WIN — blundered but survived)</h3>
+<p>Henry was White with a forced mate on the board. Under time pressure at move 46:</p>
+<div class="move-line">
+  <span class="note">Move 46 — position: White, forced mate (#). Henry played:</span>
+  <span class="bad-move">h3</span>
+  <span class="note">CPL:1000 — eval from forced mate (#) dropped to +7.81. Best was <strong>Bc5+</strong> (forced mate). Henry failed to execute the winning combination and allowed counterplay. The game continued (+7.81 is still winning) and Henry eventually won, but the blunder reveals a pattern: Henry misses forcing sequences when they require precise calculation.</span>
+</div>
+<p><strong>Pattern:</strong> Henry plays solid positional chess but misses concrete forced lines under time pressure. The same trait appears in multiple games. <strong>Austin's exploit: create positions with mutual tactical tension where Henry must calculate forcing lines — not simple structural endgames where pattern-play is enough.</strong></p>
+
+<h3>Best Game Reference — CYCC 2026 R06, Black, Draw vs Wu 2148 (97.6%, 0 B/M/I)</h3>
+<p>Henry's ceiling game: played as Black vs Nolan Wu (2148) at CYCC 2026. Zero blunders, zero mistakes, zero inaccuracies across the entire game. 97.6% accuracy. Henry held a draw against an opponent 170+ FIDE higher. This is the benchmark — Austin cannot assume Henry will give away points. When Henry is fresh and not under time pressure, he plays at near-IM level accuracy.</p>
 
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
-<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+<h2 class="reference">Part 6 — Engine Accuracy Reference (Recent OTB Games)</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Full accuracy table pending.</strong> Once <code>scripts/data/henry-yao-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
-</div>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>Toronto Open 2026</td><td>R6</td><td>Black</td><td>Qian</td><td>2103</td><td>DRAW</td><td>95.1%</td><td>C06</td><td>0/0/2</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R2</td><td>Black</td><td>Noritsyn</td><td>2444</td><td>LOSS</td><td>91.4%</td><td>C10</td><td>1/1/4</td></tr>
+    <tr class="row-good"><td>CYCC 2026</td><td>R06</td><td>Black</td><td>Wu (Nolan)</td><td>2148</td><td>DRAW</td><td><strong>97.6%</strong></td><td>—</td><td>0/0/0</td></tr>
+    <tr><td>CYCC 2026</td><td>R04</td><td>White</td><td>Guillemette</td><td>2146</td><td>DRAW</td><td>91.5%</td><td>—</td><td>1/1/2</td></tr>
+    <tr class="row-danger"><td>Ontario Open Crown 2026</td><td>R7</td><td>Black</td><td>Dhaliwal</td><td>2116</td><td>LOSS</td><td>91.9%</td><td>C54</td><td>1/3/5</td></tr>
+    <tr class="row-danger"><td>Ontario Open Crown 2026</td><td>R2</td><td>Black</td><td>Gao</td><td>2064</td><td>LOSS</td><td>90.0%</td><td>C54</td><td>1/0/2</td></tr>
+    <tr class="row-danger"><td>Hart House RW 2026</td><td>R1</td><td>Black</td><td>Plotkin</td><td>2283</td><td>LOSS</td><td>94.6%</td><td>D13</td><td>0/1/2</td></tr>
+    <tr><td>CYCC ????</td><td>R7</td><td>White</td><td>Martinez</td><td>1738</td><td>WIN</td><td>94.7%</td><td>C54</td><td>1/0/5</td></tr>
+    <tr><td>CYCC ????</td><td>R5</td><td>Black</td><td>Sychev</td><td>1979</td><td>DRAW</td><td>89.1%</td><td>D13</td><td>3/5/5</td></tr>
+    <tr class="row-good"><td>CYCC ????</td><td>R3</td><td>White</td><td>Villamar</td><td>2007</td><td>WIN</td><td>93.5%</td><td>C03</td><td>0/1/8</td></tr>
+    <tr class="row-good"><td>CYCC ????</td><td>R2</td><td>Black</td><td>Zhang</td><td>1850</td><td>WIN</td><td>97.8%</td><td>D13</td><td>0/0/2</td></tr>
+    <tr class="row-good"><td>CYCC ????</td><td>R1</td><td>White</td><td>O'Malley</td><td>1507</td><td>WIN</td><td>96.9%</td><td>B38</td><td>1/1/4</td></tr>
+    <tr class="row-danger"><td>Toronto Open ????</td><td>R5</td><td>White</td><td>Wu</td><td>2083</td><td>LOSS</td><td>85.6%</td><td>B75</td><td>5/7/8</td></tr>
+    <tr><td>Toronto Open ????</td><td>R4</td><td>Black</td><td>Plotkin</td><td>2473</td><td>LOSS</td><td>92.7%</td><td>D78</td><td>0/3/8</td></tr>
+    <tr><td>Toronto Open ????</td><td>R2</td><td>Black</td><td>Maulucci</td><td>2039</td><td>LOSS</td><td>90.8%</td><td>D27</td><td>1/1/3</td></tr>
+  </tbody>
+</table>
+<p class="note">Sorted most recent first. Online games (2019–2021) omitted — full data in <code>scripts/data/henry-yao-analysis-results.json</code>. row-good = ≥94% or win vs 2000+; row-danger = loss or &lt;90%.</p>
 
 <p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
   <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>

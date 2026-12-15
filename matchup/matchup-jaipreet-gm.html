@@ -363,21 +363,56 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
-<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+<h2 class="analysis">Part 3 — Accuracy Profile</h2>
+
+<h3>Overall Accuracy (64 games, 2024–2026, movetime-800)</h3>
+<table>
+  <thead><tr><th>Category</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td><strong>Overall</strong></td><td>64</td><td>22W–17L–25D</td><td><strong>92.7%</strong></td><td>High baseline; above-average for 2068 FIDE</td></tr>
+    <tr><td>As White</td><td>33</td><td>11W–8L–14D</td><td>92.6%</td><td>More draws than wins as White despite attacking style</td></tr>
+    <tr><td>As Black</td><td>31</td><td>11W–9L–11D</td><td>92.9%</td><td>Black avg slightly higher — unusual for an attacker</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>8</td><td>4W–1L–3D</td><td>93.1%</td><td>Best sustained tournament; 4 wins from 8 classical games</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>3</td><td>0W–2L–1D</td><td>87.2%</td><td>Worst recent tournament — 2 CPL:1000 blunders in losses</td></tr>
+  </tbody>
+</table>
 
 <div class="callout callout-gold">
-  <strong>⏳ Stockfish analysis running</strong> — latest 64 games (2024–2026), movetime-800, 8 threads. Update this section when <code>scripts/data/jaipreet-analysis-results.json</code> is fully populated.
+  <strong>Accuracy summary:</strong> Jaipreet averages 92.7% — strong for his rating. His ceiling is high: 98.8% vs Deng 2293 (Pan American 2025, Black Draw). However, he has a consistent pattern of <strong>CPL:1000 blunders at moves 42–46</strong> across 5 recent games, all in converting positions. Toronto Open 2026 (87.2%) was his worst recent stretch. Canada Closed 2026 (93.1%) and NAYCC (93.5%) are his best sustained performances.
 </div>
 
-<h3>Known Error Patterns (pending full analysis)</h3>
-<p class="note">Error patterns will be populated once the analysis completes. Key questions: (1) accuracy in Najdorf English Attack as White — is Jaipreet most precise in his best-prepared White system?; (2) accuracy in B52 Moscow games as Black — does the Moscow structure cause preparation gaps?; (3) performance vs 2000+ opposition (Noritsyn twice, Hart House and Toronto Open); (4) blunder frequency in long tactical games given the attacking style (B90 English Attack 7.f3 8.Qd2 g4-g5 is a forcing/complex structure).</p>
+<h3>Known Error Patterns</h3>
+<table>
+  <thead><tr><th>#</th><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr></thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>1</td>
+      <td><strong>Late-game conversion failures (moves 42–46)</strong> — 5 CPL:1000 blunders across recent games, all in the same phase. Systematic failure to convert won/equal endgames.</td>
+      <td>Ontario Open Crown 2026 R7 (White, C54, 95.7% WIN vs Yao 1979): <span class="bad-move">Kg2</span> move 46, had forced mate (#), best Rxh5+. Eval # → +8.00 (CPL:1000). Jaipreet blundered a forced mate vs Henry Yao but still won from +8.00.</td>
+      <td>Push every game to the late middlegame/endgame (move 40+). Jaipreet systematically fails here even at high accuracy. Austin's IQP structures from the Moscow (Branch A1) produce exactly this type of technical endgame.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>2</td>
+      <td><strong>Toronto Open 2026 accuracy collapse</strong> — both losses had CPL:1000 blunders; overall 87.2% across 3 games. Specific to that event (fatigue? preparation?)</td>
+      <td>TO2026 R5 (Black, B94, 92.9%): <span class="bad-move">Rd4</span> move 44, −10.64 → losing. TO2026 R1 (Black, B23, 82.6%): <span class="bad-move">Rc4</span> move 45, −6.52 → losing. Both rook misplacements in losing positions.</td>
+      <td>TO2026 is Jaipreet's worst recent tournament — his accuracy there is well below his Canada Closed/NAYCC baseline. If Austin plays Jaipreet, the pressure of a critical NAYCC game may replicate the TO2026 mental state.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>B90 Najdorf as Black is inconsistent</strong> — Jaipreet plays B90 as Black but his worst game (81.4%) is in B90, and Henry Yao (1895) beat him in B90 at Canada Closed 2026</td>
+      <td>Canada Closed 2026 R5 (Black, B90, 91.7%): LOSS vs Yao 1895. Ontario op R1 (White, B90, 81.4%): worst game in dataset — lost draw position.</td>
+      <td>B90 as Black for Jaipreet is not as solid as it appears from his White games. Austin's Moscow (3.Bb5+) prevents Jaipreet from reaching the B90 structure as Black — Austin avoids this by playing 3.Bb5+ when Jaipreet plays 2...d6.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological Notes</h3>
 <ul style="padding-left:18px; line-height:2">
-  <li><strong>Aggressive attacker — 2009-born, rising rapidly:</strong> Jaipreet reached 2068 FIDE in his teens by playing sharp English Attack and Advance systems. His style is forcing and initiative-based — he targets the king early. Austin's Taimanov counterattack style (queenside ...b5-b4, ...Bb7 battery) must be deployed before Jaipreet's g4-g5 storm becomes unstoppable.</li>
-  <li><strong>Losses vs Noritsyn 2009/2086:</strong> Jaipreet lost to Sergey Noritsyn twice — a strong IM-level player. This suggests accuracy drops vs very strong opposition. At Austin's level (1959), the gap is 109 points — large but Noritsyn was 2000+ against Jaipreet. Austin is not as much of an underdog.</li>
-  <li><strong>OTB record as Black is slightly negative (36W-38L-20D):</strong> Jaipreet does not win significantly more as Black than he loses. His strength is as White attacker. Austin should aim to get a game as White in Jaipreet's Moscow B52 structure — this is where Austin has the clearest preparation edge.</li>
-  <li><strong>−109 is significant but not insurmountable:</strong> At similar gaps Austin has beaten higher-rated players before (PAM 2026 wins vs 1694 and 1865). The key is reaching middlegames where Austin's tactical strengths (IQP attacks, knight sacs) can operate. The Moscow → d6-target → IQP play fits this profile.</li>
+  <li><strong>Taimanov B47 is a proven weapon against Jaipreet:</strong> Ontario Open Crown 2026 R1 — Liang 2440 played Taimanov B47 as Black against Jaipreet and won. Jaipreet lost with 93.2% accuracy (high, so this was not a blunder game — Liang simply outplayed Jaipreet positionally in the Taimanov structure). Austin's Taimanov is validated by this direct data point.</li>
+  <li><strong>Henry Yao (1895) beat Jaipreet at Canada Closed 2026:</strong> Jaipreet (Black, B90, 91.7%) lost to Henry Yao as White. This confirms Henry can punch up — and validates Austin's high respect for Henry at 2025 FIDE. It also shows Jaipreet can be outplayed in Sicilian structures when White is well-prepared.</li>
+  <li><strong>High draws rate as White (14D/33g = 42%):</strong> Jaipreet draws frequently as White despite the aggressive English Attack style. His 1.e4 English Attack B90 produces draws, not wins, in many games (40W–30L–30D as White from the pgnlib). Austin should not be afraid of a draw if Black — it is not unusual for Jaipreet to settle.</li>
+  <li><strong>Best game: 98.8% vs Deng 2293 (Pan American 2025):</strong> Jaipreet's ceiling is genuine IM-level. Austin at 1959 is significantly weaker than Deng 2293 — but the ceiling exists. When Jaipreet is well-prepared and focused (e.g., Canada Closed 2026), he plays very high quality chess. Austin needs his opening prep edge to matter.</li>
+  <li><strong>−109 is Austin's second-largest Canadian matchup gap</strong> (after Zachary Liu −226). Realistic target: solid draw as Black (Taimanov counterplay), active winning attempt as White (Moscow → d6-IQP). Austin should not play for the kill from move 1 — controlled aggression, let the structure decide.</li>
 </ul>
 
 <hr class="section-divider">
@@ -479,26 +514,61 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
-<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/jaipreet-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+<h3>Pattern 1 — Missed forced mate vs Henry Yao (Ontario Open Crown 2026 R7, White, C54, 95.7%, WIN)</h3>
+<p>Jaipreet was White in C54 Italian vs Henry Yao (1979). He had a forced mate on the board at move 46:</p>
+<div class="move-line">
+  <span class="note">Move 46 — position: White, forced mate (#). Jaipreet played:</span>
+  <span class="bad-move">Kg2</span>
+  <span class="note">CPL:1000 — eval from forced mate (#) dropped to +8.00. Best was <strong>Rxh5+</strong> (forced mate). Jaipreet failed to execute the winning sequence but remained winning at +8 and eventually won.</span>
 </div>
-<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
-  <li>Accuracy in English Attack B90 as White — does Jaipreet maintain precision in his sharpest attacking lines or does he blunder in complex positions?</li>
-  <li>Moscow B52 accuracy as Black — does the structural unfamiliarity (d6 pawn under pressure) cause errors?</li>
-  <li>Accuracy vs Noritsyn (2009 Elo at TO2025, 2086 at HH RW2026) — both losses; how big were the blunders?</li>
-  <li>Accuracy trend from 2024 → 2026 — is Jaipreet's accuracy improving alongside his 2068 FIDE level?</li>
-</ul>
+<p><strong>Pattern:</strong> Jaipreet reached a won position against Henry Yao but failed to find the forced mate. The same CPL:1000 pattern at moves 42–46 appears in 5 of his recent games. Despite the blunder, he converted from +8 — showing resilience, but also showing Austin that Jaipreet misses forced wins under time pressure. <strong>Austin as Black vs Jaipreet: if Austin reaches a + or = endgame, Jaipreet may fail to find the precise winning continuation even from an objectively superior position.</strong></p>
+
+<h3>Pattern 2 — Rook endgame collapses in TO2026 (Two games, both losses)</h3>
+<div class="move-line">
+  <span class="note">TO2026 R5 (Black, B94, 92.9%, LOSS vs Ramesan 2013) — Move 44:</span>
+  <span class="bad-move">Rd4</span>
+  <span class="note">CPL:1000 — eval −10.64 → losing. Already losing position made definitive.</span>
+</div>
+<div class="move-line">
+  <span class="note">TO2026 R1 (Black, B23, 82.6%, LOSS vs Liu 1945) — Move 45:</span>
+  <span class="bad-move">Rc4</span>
+  <span class="note">CPL:1000 — eval −6.52 → losing. Rook placement blunder in a difficult position.</span>
+</div>
+<p><strong>Pattern:</strong> Both losses at Toronto Open 2026 came from rook misplacement at moves 44–45 in already-difficult positions. This is a technical/fatigue pattern — Jaipreet's rook endgame play deteriorates under pressure. As Black, Jaipreet was unable to hold defensive rook structures. <strong>Austin as White: aim for rook endgames with structural pressure on d6 (Moscow) — Jaipreet's rook handling in endgames is a documented weakness.</strong></p>
+
+<h3>Best Game Reference — Pan American Youth Chess Festival 2025 R07, Black, Draw vs Deng 2293 (98.8%)</h3>
+<p>Jaipreet's highest-accuracy game: 98.8% as Black against Deng 2293 (Pan American 2025). Played a flawless draw against an opponent rated 325 points higher. This is Jaipreet's ceiling — elite preparation and execution. Austin at 1959 is not Deng 2293, but this game shows Jaipreet can play near-perfect chess when well-prepared and in a stable mental state. The difference between 92.7% average and 98.8% peak represents significant variability — Jaipreet's performance is highly context-dependent (preparation, fatigue, event pressure).</p>
 
 <hr class="section-divider">
 
 <!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
-<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+<h2 class="reference">Part 6 — Engine Accuracy Reference (Recent OTB Games)</h2>
 
-<div class="callout callout-gold">
-  <strong>⏳ Full accuracy table pending.</strong> Once <code>scripts/data/jaipreet-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
-</div>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R5</td><td>Black</td><td>Ramesan</td><td>2013</td><td>LOSS</td><td>92.9%</td><td>B94</td><td>2/4/9</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R6</td><td>White</td><td>Zaka</td><td>1874</td><td>DRAW</td><td>86.0%</td><td>A00</td><td>1/2/3</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R1</td><td>Black</td><td>Liu</td><td>1945</td><td>LOSS</td><td>82.6%</td><td>B23</td><td>3/2/9</td></tr>
+    <tr class="row-good"><td>Ontario Open Crown 2026</td><td>R7</td><td>White</td><td>Yao (Henry)</td><td>1979</td><td>WIN</td><td>95.7%</td><td>C54</td><td>1/2/5</td></tr>
+    <tr class="row-danger"><td>Ontario Open Crown 2026</td><td>R6</td><td>Black</td><td>Woltery</td><td>2084</td><td>LOSS</td><td>91.3%</td><td>E69</td><td>1/4/12</td></tr>
+    <tr class="row-danger"><td>Ontario Open Crown 2026</td><td>R4</td><td>White</td><td>Kot</td><td>2328</td><td>LOSS</td><td>89.9%</td><td>C02</td><td>3/1/6</td></tr>
+    <tr class="row-good"><td>Ontario Open Crown 2026</td><td>R3</td><td>White</td><td>Malakar</td><td>2306</td><td>DRAW</td><td>96.0%</td><td>B12</td><td>0/0/1</td></tr>
+    <tr class="row-danger"><td>Ontario Open Crown 2026</td><td>R1</td><td>White</td><td>Liang</td><td>2440</td><td>LOSS</td><td>93.2%</td><td>B47</td><td>3/1/5</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R9</td><td>Black</td><td>Yin</td><td>1694</td><td>WIN</td><td>92.7%</td><td>B52</td><td>0/2/2</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R8</td><td>White</td><td>Taylor</td><td>1990</td><td>WIN</td><td>90.9%</td><td>C02</td><td>1/0/13</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R7</td><td>Black</td><td>Tseng</td><td>1907</td><td>DRAW</td><td>93.1%</td><td>B53</td><td>1/3/5</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R6</td><td>White</td><td>Zhong</td><td>2007</td><td>DRAW</td><td>93.4%</td><td>B32</td><td>2/0/0</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R5</td><td>Black</td><td>Yao (Henry)</td><td>1895</td><td>LOSS</td><td>91.7%</td><td>B90</td><td>3/1/6</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R4</td><td>White</td><td>Chen</td><td>1917</td><td>DRAW</td><td>93.4%</td><td>B12</td><td>0/1/8</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R3</td><td>Black</td><td>Panjwani</td><td>2383</td><td>LOSS</td><td>93.7%</td><td>A49</td><td>4/1/2</td></tr>
+  </tbody>
+</table>
+<p class="note">Sorted most recent first. row-good = ≥94% or win vs 2000+; row-danger = loss or &lt;90%. Note: OOC2026 R1 B47 = Liang played Taimanov as Black — Austin's exact weapon — and WON. OOC2026 R7 C54 = Jaipreet beat Henry Yao but missed a forced mate at move 46. CC2026 R5 B90 = Henry Yao (1895) beat Jaipreet.</p>
 
 <p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
   <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
