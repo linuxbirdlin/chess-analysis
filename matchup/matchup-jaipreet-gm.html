@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Dhaliwal, Jaipreet Singh — NAYCC 2026</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Dhaliwal, Jaipreet Singh</h1>
+<div class="subtitle">
+  <span><strong>NAYCC 2026 Potential Opponent</strong></span>
+  <span>Jaipreet: 2068 FIDE · Canada · 2009-born</span>
+  <span>Austin: 1959 FIDE · <strong>−109 Austin underdog</strong></span>
+  <span>No direct encounter · 194 OTB games (Jan 2023–Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Jaipreet Dhaliwal at 2068 FIDE is Austin's second-highest-rated Canadian opponent (after Zachary Liu 2185). The −109 gap is significant but not insurmountable — Austin's Taimanov Sicilian sidesteps Jaipreet's English Attack preparation, and Jaipreet's Sicilian 2...d6 order as Black walks directly into Austin's Moscow 3.Bb5+ weapon. With 194 OTB games, Jaipreet is well-documented: Najdorf English Attack B90 (18 games most common ECO), French Advance C02 (11 games), Moscow B52 (8 games as Black inviting 3.Bb5+), Sicilian Closed B23 (5 games). Key edge: Jaipreet plays French Advance (3.e5) as White — Austin plays Tarrasch (3.Nd2), not the Advance, so Austin will never enter Jaipreet's most-prepared French structure.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Jaipreet as White (100 games, pgnlib)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> (99/100 games)</li>
+      <li><strong>Najdorf English Attack B90</strong> (18 games total / 12 recent OTB) — primary Sicilian weapon; 6.Be3 7.f3 8.Qd2 g4-g5 attack</li>
+      <li><strong>French Advance C02</strong> (11 games) — 3.e5 Advance structure; <em>Austin never enters this — plays Tarrasch 3.Nd2 as Black</em></li>
+      <li><strong>Caro-Kann Advance B12</strong> (6 games) — 3.e5 Advance vs Caro</li>
+      <li><strong>Italian C54</strong> (6 games) — Giuoco Piano vs 1...e5</li>
+      <li><strong>Sicilian Closed B23</strong> (5 games) — 2.Nc3 without d4; possible anti-Taimanov sideline</li>
+      <li>W–L–D as White (OTB): 40W–30L–30D</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Jaipreet as Black (94 games, pgnlib)</h3>
+    <ul>
+      <li><strong>Sicilian 2...d6 → Moscow B52</strong> (8 games) — most common ECO as Black; Jaipreet plays 1...c5 2.Nf3 d6, inviting 3.Bb5+ from White. <strong>Austin's Moscow weapon applies directly.</strong></li>
+      <li><strong>Najdorf B90</strong> (6 games) — also plays Najdorf when White plays Open Sicilian (2.Nf3 3.d4)</li>
+      <li><strong>Sicilian B50/B32</strong> (6 combined games) — various Sicilian sub-systems</li>
+      <li><strong>Benoni A56</strong> (4 games) + KID E60/E90/E92 (6 combined) — vs 1.d4</li>
+      <li><strong>Scandinavian B01</strong> (3 games) — rare; possible surprise as Black</li>
+      <li>W–L–D as Black (OTB): 36W–38L–20D</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Accuracy Profile (analysis in progress)</h3>
+    <ul>
+      <li>Stockfish movetime-800 running on latest 64 games (2024–2026), 8 threads</li>
+      <li>At 2068 FIDE, expected average: 89–93%</li>
+      <li>Update when <code>scripts/data/jaipreet-analysis-results.json</code> completes</li>
+      <li>Key question: accuracy in Najdorf English Attack as White (his most-prepared White system)</li>
+      <li>Key question: accuracy in B52 Moscow games as Black — does Jaipreet have good defensive preparation after 3.Bb5+?</li>
+      <li>Losses vs Noritsyn 2009 (TO2025), Noritsyn 2086 (HH RW2026) — accuracy in those games?</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Facts for Austin</h3>
+    <ul>
+      <li><strong>Moscow B52 is Austin's White weapon</strong> — Jaipreet plays 1...c5 2...d6 in 8 documented games; Austin plays 3.Bb5+ (Moscow). Direct prep match — Austin has practiced Moscow from his own games and knows this structure.</li>
+      <li><strong>Taimanov sidesteps English Attack B90</strong> — Jaipreet's #1 White weapon (B90, 18 games total) is the English Attack 6.Be3 7.f3 8.Qd2 targeting Najdorf. Austin's 1...c5 2...e6 enters Taimanov B46/B48 not Najdorf — Jaipreet's English Attack preparation is structurally different.</li>
+      <li><strong>French Advance trap avoided</strong> — Jaipreet plays French Advance C02 (11 games) as White. Austin's Tarrasch (3.Nd2) means Austin never faces Jaipreet's Advance structure as Black.</li>
+      <li><strong>Sicilian Closed B23 wildcard</strong> — Jaipreet plays 2.Nc3 (Closed Sicilian, 5 games) as a possible anti-Taimanov sideline. Austin needs a solid Black response to this.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Jaipreet as Black vs 1.e4 — Variation Breakdown (pgnlib, 2023–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Sicilian 2...d6 → Moscow B52 (1...c5 2.Nf3 d6 3.Bb5+)</strong></td><td>8</td><td>~27%</td><td><strong>Moscow 3.Bb5+</strong> (Austin's direct weapon — exact match)</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Najdorf B90</strong> (1...c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6)</td><td>6</td><td>~20%</td><td>If Jaipreet plays Open after 3.d4: Austin continues 3.Bb5+? No — after 2...d6 3.Bb5+ Jaipreet faces Moscow. Only if White plays 3.d4 immediately does Jaipreet reach Najdorf. Austin plays Moscow (3.Bb5+), making Najdorf irrelevant.</td>
+    </tr>
+    <tr>
+      <td>Sicilian B50/B32 (various)</td><td>6</td><td>~20%</td><td>Various Sicilian sub-systems — if 2...Nc6 → Rossolimo 3.Bb5; if 2...d6 → Moscow 3.Bb5+</td>
+    </tr>
+    <tr>
+      <td>Scandinavian B01 (rare)</td><td>3</td><td>~10%</td><td>1...d5 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 Nf6 5.Nf3 — standard development. Jaipreet rarely plays this.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Key insight:</strong> Jaipreet plays 1...c5 and then 2...d6 in the majority of his Black vs 1.e4 games. After 1.e4 c5 2.Nf3 d6, Austin plays <strong>3.Bb5+</strong> (Moscow) — this is Austin's standard weapon and matches Jaipreet's most common Black system perfectly. Jaipreet has 8 documented B52 Moscow games as Black, meaning he has played this structure before but it is not his primary comfort zone (he prefers 1.d4 structures or the Benoni as Black vs 1.d4). The 2026 picture: Toronto Open Sep 2026, Canada Closed Apr 2026 — Jaipreet was active and presumably playing his standard 2...d6 Sicilian order.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1 WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Moscow 3.Bb5+ (Direct Weapon Match)</h2>
+
+<div class="callout callout-blue">
+  <strong>Core advantage:</strong> Jaipreet plays 1...c5 2.Nf3 d6 in 8 documented games — Austin's Moscow 3.Bb5+ hits this exact structure. Austin has practiced Moscow from his own games and knows the structural ideas (a4 space, Bc4 battery, d4 break). Jaipreet's English Attack B90 preparation (his main tournament weapon) is designed for the Najdorf — after Moscow, he is in unfamiliar territory.
+</div>
+
+<h3>Branch A1: Jaipreet plays 1...c5 2...d6 → Moscow 3.Bb5+ (MOST LIKELY, 8 documented games)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">A1 — Sicilian 2...d6 → Moscow 3.Bb5+ Nd7 (confirmed in 8 pgnlib games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">3. Bb5+</span> <span class="note">[key-move: Moscow — Austin's weapon when Jaipreet plays 2...d6]</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">4. a4</span> <span class="note">[key-move: a4 — locks queenside space, prevents ...b5]</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. Nc3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">6. Bc4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">7. O-O</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">8. d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">9. Nxd4</span>
+</div>
+<p><strong>Main Moscow plan (3...Nd7):</strong> After 3.Bb5+ Nd7, Austin plays 4.a4 to lock queenside space and deny ...b5. 5.Nc3 Nf6 6.Bc4 — Austin repositions the bishop to a more active diagonal before Black can close with ...e6. After 7.0-0 Be7 8.d4 cxd4 9.Nxd4, Austin has a central IQP position with well-developed pieces. Plan: Re1, Qd3, Nf5 ideas, or b3+Ba3 to pressure d6. Jaipreet's d6 pawn is a long-term target.</p>
+<div class="move-line">
+  <span class="note">Alternative: if 3...Bd7 (less common):</span>
+  <span class="mv-a">3. Bb5+</span> <span class="mv-z">Bd7</span>
+  <span class="mv-a">4. Bxd7+</span> <span class="mv-z">Qxd7</span>
+  <span class="mv-a">5. O-O</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">6. c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">7. d4</span>
+</div>
+<p><strong>Moscow 3...Bd7 exchange:</strong> After 4.Bxd7+ Qxd7, White has the bishop pair gone but gains a tempo and Black's queen is misplaced on d7. 5.0-0 Nc6 6.c3 Nf6 7.d4 — standard IQP play. Austin has bishop pair gone but structural advantage remains (d6 pawn target, Black queen on d7 is awkward).</p>
+</div>
+
+<h3>Branch A2: Jaipreet plays 1...c5 2...Nc6 → Rossolimo 3.Bb5</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">A2 — Sicilian 2...Nc6 → Rossolimo 3.Bb5 (Austin's standard weapon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bb5</span> <span class="note">[key-move: Rossolimo — Austin's standard vs 2...Nc6]</span> <span class="mv-z">g6</span>
+  <span class="mv-a">4. Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5. d3</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">6. h4</span> <span class="note">[key-move: h4! — Austin's deviation]</span>
+</div>
+<p><strong>Exchange Rossolimo + h4:</strong> After 4.Bxc6 dxc6 5.d3, Austin plays 6.h4! — the aggressive Rossolimo deviation Austin has practiced in matchup prep. The h-file advance gives kingside pressure before Black can castle safely. Jaipreet has 6 B23 Sicilian Closed games suggesting he is comfortable in closed Sicilian structures but the Exchange Rossolimo puts him in a different pawn structure entirely. Austin has practiced this in multiple matchup preparations.</p>
+</div>
+
+<h3>Branch A3: Jaipreet plays 1...c5 and White plays 2.Nc3 (Jaipreet's Closed Sicilian knowledge)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">A3 — Austin's standard: ignore Jaipreet's B23 preparation</label>
+<div class="acc-content">
+<div class="callout callout-gold">
+  <strong>Note:</strong> Jaipreet plays 2.Nc3 (Closed Sicilian B23) as White — meaning he KNOWS the Closed Sicilian from White's side. This doesn't affect Austin as White (Austin plays 2.Nf3 not 2.Nc3). The B23 games are Jaipreet's White games, not Black. As Black vs Austin's 1.e4 2.Nf3, Jaipreet reaches Moscow or Open structures — not Closed. Austin's Moscow (3.Bb5+) or Rossolimo (3.Bb5 vs 2...Nc6) are the weapons regardless.
+</div>
+</div>
+
+<h3>Branch A4: Jaipreet plays 1...e5 → Italian 3.Bc4</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">A4 — 1...e5 (rarely plays this, but possible)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1. e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2. Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3. Bc4</span> <span class="note">[key-move: Italian — Austin's vs 1...e5 weapon; NOT Ruy Lopez]</span> <span class="mv-z">Bc5</span>
+  <span class="mv-a">4. c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5. d4</span>
+</div>
+<p><strong>Italian Classical C54:</strong> Jaipreet plays Italian C54 (6 games) as White, so he knows this structure from both sides. After 3.Bc4 Bc5 4.c3 Nf6 5.d4 — IQP position. Austin has practiced Italian in study games and the structure is familiar. Jaipreet rarely plays 1...e5 as Black but it cannot be ruled out. This would be a symmetrical-knowledge game.</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>Moscow d6 target</td>
+      <td>Branch A1: 3.Bb5+ Nd7 4.a4 Nf6 5.Nc3 6.Bc4 7.O-O 8.d4</td>
+      <td>d6 pawn is a chronic weakness in the Moscow. Austin's bishop on c4 eyes d5. Plan: b3+Ba3 to attack d6 diagonally, or Nf5 knight outpost.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Moscow a4 space advantage</td>
+      <td>4.a4 immediately after 3.Bb5+ Nd7</td>
+      <td>Prevents ...b5 queenside expansion. Austin gains permanent queenside space advantage. Jaipreet's queenside counterplay is restricted — he cannot achieve the typical Sicilian ...b5-b4 breakthrough.</td>
+    </tr>
+    <tr>
+      <td>Rossolimo h4 kingside storm</td>
+      <td>Branch A2: 4.Bxc6 dxc6 5.d3 Bg7 6.h4!</td>
+      <td>Austin's deviation — h4-h5 threatens to rip open h-file before Jaipreet castles kingside. Austin has practiced this in Reyansh and Zachary matchup prep.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2 BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sidesteps Jaipreet's English Attack</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Jaipreet's #1 White weapon is the Najdorf English Attack B90 (18 games total) — 6.Be3 7.f3 8.Qd2 g4-g5 kingside storm. Austin's Taimanov 1...c5 2...e6 enters B46/B48 (not B90 Najdorf) — Jaipreet's English Attack structure has significant differences vs the Taimanov vs the Najdorf. Additionally, Jaipreet plays French Advance C02 as White (11 games) — Austin's Tarrasch 3.Nd2 means Austin never faces Jaipreet's Advance structure as Black. Two of Jaipreet's main White weapons are sidestepped simultaneously.
+</div>
+
+<h3>Branch B1: Jaipreet plays 1.e4 → Taimanov Sicilian (STANDARD)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">B1 — 1.e4 → Taimanov Sicilian 1...c5 2...e6 (Austin's fixed Black weapon)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4. Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5. Nc3</span> <span class="mv-a">Qc7</span>
+  <span class="note">[key-move: B47 Bastrikov — Austin's standard Taimanov]</span>
+  <span class="mv-z">6. Be3</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7. f3</span> <span class="mv-a">b5</span>
+  <span class="mv-z">8. Qd2</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">9. g4</span> <span class="mv-a">Nxd4</span>
+  <span class="mv-z">10. Bxd4</span> <span class="mv-a">d6</span>
+</div>
+<p><strong>English Attack Taimanov:</strong> Jaipreet plays 6.Be3 7.f3 8.Qd2 (English Attack) in his Sicilian White games — this is designed for Najdorf (5...a6). After Austin's 5...Qc7 (Taimanov/Bastrikov), the English Attack structure still arrives, but Austin's queen placement (c7 not d8) gives different tactical resources. 9...Nxd4! gives Black active queenside counterplay with ...b4, ...d5. Austin has 6+ study games in this exact B47 structure. At move 10, Austin has a solid Taimanov with ...Bb7 and queenside counterplay — Jaipreet's g4 advance is premature if Austin responds accurately.</p>
+</div>
+
+<h3>Branch B2: Jaipreet plays 2.Nc3 (Closed Sicilian) — potential anti-Taimanov sideline</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">B2 — If Jaipreet plays 2.Nc3 (Closed Sicilian B23 — 5 games as White)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2. Nc3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">3. g3</span> <span class="mv-a">g6</span>
+  <span class="mv-z">4. Bg2</span> <span class="mv-a">Bg7</span>
+  <span class="mv-z">5. d3</span> <span class="mv-a">d6</span>
+  <span class="mv-z">6. Be3</span> <span class="mv-a">e6</span>
+  <span class="mv-a">...</span>
+</div>
+<div class="callout callout-gold">
+  <strong>Closed Sicilian approach:</strong> Jaipreet has 5 B23 games as White — this is a credible sideline. After 1.e4 c5 2.Nc3, Austin plays 2...Nc6 → standard Closed Sicilian structure. Austin does NOT play 2...e6 Taimanov here because without 2.Nf3 3.d4, the Taimanov structure doesn't arise in the same way. After 2...Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 d6, Austin has a solid Dragon-like setup with fianchetto. The Closed Sicilian gives White less central control — Austin's solid structure should hold. Plan: ...Nge7-d4, ...Rb8-b4 counterplay.
+</div>
+</div>
+
+<h3>Branch B3: Jaipreet plays 1.e4 and French Advance C02 (Austin plays Tarrasch)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">B3 — 1...e6 → Tarrasch if Jaipreet plays French Advance C02 (Austin's weapon sidesteps this entirely)</label>
+<div class="acc-content">
+<div class="callout callout-green">
+  <strong>Austin plays 1...c5, not 1...e6.</strong> Austin's Black response to 1.e4 is ALWAYS 1...c5 (Taimanov Sicilian). Austin never plays 1...e6 (French) as Black. Jaipreet's French Advance C02 preparation (11 games) is completely irrelevant — Austin will never reach that position. This is a free preparation advantage for Austin.
+</div>
+</div>
+
+<h3>Branch B4: Jaipreet plays 1.d4 (very rare)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">B4 — If Jaipreet plays 1.d4 (essentially no documented games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1. d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2. c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3. Nc3</span> <span class="mv-a">Bb4</span>
+  <span class="note">[key-move: Nimzo-Indian Bxc3+ — Austin's fixed 1.d4 response]</span>
+</div>
+<p><strong>Notes:</strong> Jaipreet plays 1.e4 in 99/100 White games — 1.d4 is essentially impossible to plan for specifically. If it occurs, Austin plays Nimzo-Indian (3...Bb4 Bxc3+ ...b6/...Ba6/...Ne4). Jaipreet plays Benoni A56 and KID structures as Black vs 1.d4 — but as White, 1.d4 is not in his documented repertoire.</p>
+</div>
+
+<!-- Critical Taimanov rule -->
+<div class="callout callout-danger">
+  <strong>⚠️ MANDATORY — 6.Ndb5 d6! rule:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5: play <strong>6…d6!</strong> immediately. NEVER 6…Bc5?? — bishop trap loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → 7.Bf4 Nf6 8.Bg5 a6 9.Na3 → normal game.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3 ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile (Analysis In Progress)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Stockfish analysis running</strong> — latest 64 games (2024–2026), movetime-800, 8 threads. Update this section when <code>scripts/data/jaipreet-analysis-results.json</code> is fully populated.
+</div>
+
+<h3>Known Error Patterns (pending full analysis)</h3>
+<p class="note">Error patterns will be populated once the analysis completes. Key questions: (1) accuracy in Najdorf English Attack as White — is Jaipreet most precise in his best-prepared White system?; (2) accuracy in B52 Moscow games as Black — does the Moscow structure cause preparation gaps?; (3) performance vs 2000+ opposition (Noritsyn twice, Hart House and Toronto Open); (4) blunder frequency in long tactical games given the attacking style (B90 English Attack 7.f3 8.Qd2 g4-g5 is a forcing/complex structure).</p>
+
+<h3>Psychological Notes</h3>
+<ul style="padding-left:18px; line-height:2">
+  <li><strong>Aggressive attacker — 2009-born, rising rapidly:</strong> Jaipreet reached 2068 FIDE in his teens by playing sharp English Attack and Advance systems. His style is forcing and initiative-based — he targets the king early. Austin's Taimanov counterattack style (queenside ...b5-b4, ...Bb7 battery) must be deployed before Jaipreet's g4-g5 storm becomes unstoppable.</li>
+  <li><strong>Losses vs Noritsyn 2009/2086:</strong> Jaipreet lost to Sergey Noritsyn twice — a strong IM-level player. This suggests accuracy drops vs very strong opposition. At Austin's level (1959), the gap is 109 points — large but Noritsyn was 2000+ against Jaipreet. Austin is not as much of an underdog.</li>
+  <li><strong>OTB record as Black is slightly negative (36W-38L-20D):</strong> Jaipreet does not win significantly more as Black than he loses. His strength is as White attacker. Austin should aim to get a game as White in Jaipreet's Moscow B52 structure — this is where Austin has the clearest preparation edge.</li>
+  <li><strong>−109 is significant but not insurmountable:</strong> At similar gaps Austin has beaten higher-rated players before (PAM 2026 wins vs 1694 and 1865). The key is reaching middlegames where Austin's tactical strengths (IQP attacks, knight sacs) can operate. The Moscow → d6-target → IQP play fits this profile.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4 IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="ift1" checked>
+<label class="acc-label" for="ift1">Austin as White — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Jaipreet plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1…c5 2…d6 → Sicilian 2...d6</td>
+        <td><strong>3.Bb5+ (Moscow) — Austin's direct weapon</strong></td>
+        <td>Jaipreet has 8 documented B52 Moscow games as Black. Austin's 3.Bb5+ hits this exactly. Plan: 4.a4 to deny ...b5, 6.Bc4 to eye d6, 8.d4 for central IQP.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>3...Nd7 (most common Moscow response)</td>
+        <td><strong>4.a4 Nf6 5.Nc3 a6 6.Bc4 e6 7.O-O Be7 8.d4 cxd4 9.Nxd4</strong></td>
+        <td>IQP position with d6 target. Austin has long-term structural pressure. Plan: b3+Ba3 to attack d6, or Nf5 outpost. Jaipreet is not in his comfort zone.</td>
+      </tr>
+      <tr>
+        <td>3...Bd7 (less common)</td>
+        <td><strong>4.Bxd7+ Qxd7 5.O-O Nc6 6.c3 Nf6 7.d4</strong></td>
+        <td>Exchange gives Austin clear IQP play. Black queen misplaced on d7. Standard structural advantage continues.</td>
+      </tr>
+      <tr>
+        <td>1…c5 2…Nc6 → Sicilian 2...Nc6</td>
+        <td><strong>3.Bb5 (Rossolimo) → 4.Bxc6 dxc6 5.d3 Bg7 6.h4!</strong></td>
+        <td>Exchange Rossolimo + h4 deviation — Austin's practiced weapon. Prevents ...b5 counterplay and starts immediate kingside pressure.</td>
+      </tr>
+      <tr>
+        <td>1…e5 → 1...e5</td>
+        <td><strong>3.Bc4 (Italian) — NOT Ruy Lopez</strong></td>
+        <td>Austin's vs-1...e5 weapon. IQP after c3+d4. Jaipreet knows C54 from both sides but Austin has recent practice vs Heye Gao.</td>
+      </tr>
+      <tr>
+        <td>1…e6 (French attempt)</td>
+        <td><strong>3.Nd2 (Tarrasch) — NEVER 3.e5 Advance</strong></td>
+        <td>Extremely rare for Jaipreet as Black (his Black ECOs are overwhelmingly Sicilian). But if it occurs, Austin's Tarrasch is correct. Jaipreet plays French Advance C02 as White — he may not be comfortable facing Tarrasch as Black.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift2" checked>
+<label class="acc-label" for="ift2">Austin as Black — All Scenarios</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Jaipreet plays…</th><th>Austin plays…</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>1.e4 → 2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>1...c5 2...e6 → Taimanov B47/B48</strong></td>
+        <td>Austin's fixed Black weapon. Sidesteps Jaipreet's English Attack B90 which is designed for Najdorf (5...a6). After 5...Qc7, Austin enters Bastrikov where Jaipreet's specific B90 preparation is less applicable.</td>
+      </tr>
+      <tr class="row-good">
+        <td>1.e4 → Najdorf English Attack B90 (6.Be3 7.f3 8.Qd2)</td>
+        <td><strong>Austin never plays Najdorf — plays Taimanov 2...e6 always</strong></td>
+        <td>Jaipreet's most-prepared White weapon (18 games, B90) requires Black to have played 5...a6 (Najdorf). Austin's 5...Qc7 (Taimanov) puts Jaipreet in English Attack vs Taimanov — structurally different. His Najdorf prep (B90 e, h, f-line theory) is wasted.</td>
+      </tr>
+      <tr>
+        <td>1.e4 → 2.Nc3 (Closed Sicilian B23)</td>
+        <td><strong>2...Nc6 → solid Dragon/Closed setup with fianchetto</strong></td>
+        <td>Jaipreet has 5 B23 games as White — knows this structure. Austin plays 2...Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 d6 for a solid Dragon-like position. Not Austin's primary structure but playable. Plan: ...Nge7-d4, queenside counterplay.</td>
+      </tr>
+      <tr class="row-danger">
+        <td>5.Nc3 Qc7 6.Ndb5 (Taimanov trap)</td>
+        <td><strong>6…d6! (MANDATORY — not Bc5??)</strong></td>
+        <td>Critical: 6…Bc5?? → loses by move 10 (PAM 2026 R7 catastrophe). 6…d6! → normal game. This is the single most important move Austin must know cold.</td>
+      </tr>
+      <tr>
+        <td>1.d4 (essentially impossible for Jaipreet)</td>
+        <td><strong>1...Nf6 2...e6 3...Bb4 → Nimzo-Indian Bxc3+</strong></td>
+        <td>Jaipreet plays 1.e4 in 99/100 White games. If 1.d4 occurs, Austin plays Nimzo-Indian — his fixed 1.d4 response.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="ift3" checked>
+<label class="acc-label" for="ift3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:2">
+    <li><strong>Austin as White: aim for the Moscow → IQP structure.</strong> Jaipreet's 8 B52 games as Black are his most common Black system. The d6 pawn in the Moscow is a chronic weakness. Austin's bishop-pair (Bc4 targeting d5) and a4 space advantage give a long-term structural edge. This is Austin's clearest White preparation advantage in the matchup.</li>
+    <li><strong>Austin as Black: Taimanov sidesteps both main Jaipreet White weapons.</strong> Jaipreet's B90 English Attack (18 games) and French Advance C02 (11 games) are both made irrelevant. Austin enters Taimanov B47 where Jaipreet's specific preparation is thinner. At 2068 FIDE, Jaipreet likely has a narrow but deep White repertoire — bypassing his main preparations reduces the rating gap significantly.</li>
+    <li><strong>Beware the g4-g5 English Attack storm.</strong> Even in the Taimanov, Jaipreet will likely play 6.Be3 7.f3 8.Qd2 g4. Austin must respond with queenside counterplay (9...Nxd4!, then ...b4, ...d5) BEFORE the kingside storm becomes decisive. Speed matters: Austin's queenside counterplay must be faster than Jaipreet's g5 advance.</li>
+    <li><strong>Jaipreet's Black record is slightly negative (36W-38L-20D).</strong> If Austin gets a White game, the Moscow IQP structure gives genuine winning chances. Austin should not play for a draw as White — the structural pressure on d6 gives enough compensation to play actively.</li>
+    <li><strong>At −109 this is Austin's hardest Canadian matchup after Zachary Liu.</strong> Realistic target: solid draw as Black (Taimanov counterplay), fight for a win as White (Moscow d6 target). Don't force — let the structure work.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5 CRITICAL ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference (Pending Full Analysis)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Pending:</strong> Critical moment analysis will be populated from <code>scripts/data/jaipreet-analysis-results.json</code> once the Stockfish run completes. Key patterns to watch for:
+</div>
+<ul style="padding-left:18px; line-height:1.8; margin-top:8px;">
+  <li>Accuracy in English Attack B90 as White — does Jaipreet maintain precision in his sharpest attacking lines or does he blunder in complex positions?</li>
+  <li>Moscow B52 accuracy as Black — does the structural unfamiliarity (d6 pawn under pressure) cause errors?</li>
+  <li>Accuracy vs Noritsyn (2009 Elo at TO2025, 2086 at HH RW2026) — both losses; how big were the blunders?</li>
+  <li>Accuracy trend from 2024 → 2026 — is Jaipreet's accuracy improving alongside his 2068 FIDE level?</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6 TABLE ═══ -->
+<h2 class="reference">Part 6 — Full Accuracy Table (Pending)</h2>
+
+<div class="callout callout-gold">
+  <strong>⏳ Full accuracy table pending.</strong> Once <code>scripts/data/jaipreet-analysis-results.json</code> is complete, regenerate this section with per-game data: Tournament | Round | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I.
+</div>
+
+<p style="margin-top:16px; font-size:0.88em; text-align:center; color:#666;">
+  <a href="../austin-prep.html">← Back to Austin Lin Prep Index</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-henry-yao-gm.html">Henry Yao GM Plan</a>
+  &nbsp;|&nbsp;
+  <a href="matchup-daniel-zhang-gm.html">Daniel Zhang GM Plan</a>
+</p>
+
+</body>
+</html>
