@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Wang, Nathan Zian</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Wang, Nathan Zian</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Nathan: 1993 FIDE · Canada · 2009-born</span>
+  <span>Austin: 1959 FIDE · <strong>−34 Austin underdog</strong></span>
+  <span>No direct encounter · 57 games in dataset (Feb 2025–Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Nathan Wang is a 1993 FIDE Canadian player (2009-born, same cohort as Austin) — just 34 points ahead. His White weapon is <strong>Moscow 3.Bb5+</strong> as main Sicilian tool (B51/B52, 4 OTB games) plus Italian C55/C50 (3 OTB games) vs 1...e5. As Black, Nathan is committed to the <strong>Sveshnikov/Pelikan B33</strong> (6 OTB games, 1W-5L-0D — terrible OTB record!) despite consistently losing with it. Austin's prep advantages: <strong>Rossolimo 3.Bb5 is Austin's standard weapon and directly targets Nathan's 2...Nc6 Sicilian</strong> — Rossolimo sidesteps the Sveshnikov entirely. As Black, Austin's Taimanov 2...e6 avoids Nathan's Moscow B51/B52 (which requires 2...d6). The rating gap is minimal — this is Austin vs a peer.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Nathan as White (27 games total, 21 OTB)</h3>
+    <ul>
+      <li><strong>1.e4 dominant</strong> — 23/27 games (85%); 1.d4/1.Nf3 secondary (4g)</li>
+      <li><strong>Moscow Sicilian B51/B52</strong> — 1.e4 c5 2.Nf3 d6 3.Bb5+ Nd7/Bd7 (4 OTB games) — primary Sicilian weapon</li>
+      <li><strong>Rossolimo B30</strong> — 1.e4 c5 2.Nf3 Nc6 3.Bb5 (2 OTB games) — secondary vs 2...Nc6</li>
+      <li>Italian <strong>C55/C50/C53/C54</strong> — Two Knights + Giuoco Piano (5 OTB games) vs 1...e5</li>
+      <li>Caro-Kann Advance <strong>B12</strong> (3 OTB) + Exchange <strong>B13</strong> (1) — vs 1...c6</li>
+      <li>OTB record: <strong>7W-9L-5D</strong> (21g) — negative, struggles as White</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Nathan as Black (30 games total, 25 OTB)</h3>
+    <ul>
+      <li><strong>Sveshnikov/Pelikan B33 primary</strong> — 1...c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5 (6 OTB games, <strong>1W-5L-0D</strong> — terrible record)</li>
+      <li>B31 Anti-Rossolimo fianchetto — Bxc6 dxc6 → 2 draws; played after 3.Bb5 Nc6 Bxc6 g6</li>
+      <li>B22 Alapin as Black (2g) — has faced and can handle 2.c3</li>
+      <li>vs 1.d4: KID <strong>E61/E68</strong> + Grünfeld <strong>D85/D88/D94/D97</strong> (5g total) — fianchetto repertoire</li>
+      <li>OTB record: <strong>5W-13L-7D</strong> (25g) — heavily negative as Black</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Sveshnikov B33: 1W-5L-0D</strong> OTB — Nathan commits to this line despite catastrophic record; Austin playing 1.e4 → Rossolimo sidesteps it, but if the game reaches Open Sicilian, B33 is Nathan's choice and he consistently loses</li>
+      <li><strong>As White: 7W-9L-5D</strong> OTB — negative White record means Nathan is not a strong White player at this level</li>
+      <li>OTB overall (46g): 12W-22L-12D — heavy negative record; 57-game dataset shows a struggling player despite 1993 rating</li>
+      <li><strong>Accuracy patterns: PENDING</strong> — Stockfish analysis running (57 games, movetime-800)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>OTB: 12W-22L-12D (46g) — Austin's peer in age/cohort but weaker OTB record</li>
+      <li>As White: 7W-9L-5D (21g) — sub-.500 White record</li>
+      <li>As Black: 5W-13L-7D (25g) — severely negative Black record</li>
+      <li>Most recent events: Toronto Open 2026 (Sep 2026), CYCC 2026 (Jul 2026), Canada Closed 2026 (Apr 2026)</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation frequency table: Nathan as Black vs 1.e4 -->
+<h3>Nathan as Black vs 1.e4 — Documented Responses (OTB)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>OTB Games</th><th>Record</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Sveshnikov/Pelikan B33</strong> (primary)</td>
+      <td>6 OTB</td>
+      <td><strong>1W-5L-0D</strong> — catastrophic</td>
+      <td><strong>Rossolimo 3.Bb5</strong> — sidesteps Sveshnikov; Pelikan requires 3.d4, Rossolimo prevents it</td>
+    </tr>
+    <tr>
+      <td>Anti-Rossolimo B31 (after 3.Bb5 Nc6 Bxc6 → g6)</td>
+      <td>2 OTB</td>
+      <td>0W-0L-2D</td>
+      <td>Exchange Rossolimo (Bxc6 dxc6) + h4! — Austin's standard weapon; Nathan drew vs ~1900 opp only</td>
+    </tr>
+    <tr>
+      <td>Sicilian 1...c5 vs Alapin B22 (as Black)</td>
+      <td>2 OTB</td>
+      <td>Unknown</td>
+      <td>Austin doesn't play Alapin as White — not applicable</td>
+    </tr>
+    <tr>
+      <td>Pirc B07 (1 documented)</td>
+      <td>1 OTB</td>
+      <td>1 game</td>
+      <td>Austrian Attack or Classical — same system Austin uses vs Modern</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Key insight:</strong> Nathan commits to Sveshnikov B33 despite a 1W-5L OTB record. Austin's Rossolimo 3.Bb5 completely sidesteps this — Nathan must play the Anti-Rossolimo B31 instead, where his only results are 2 draws against ~1900 opponents. This is Austin's clearest opening advantage: Rossolimo transforms Nathan's main Black weapon into an unfamiliar system where he has no wins.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: Rossolimo 3.Bb5 (B30/B31) neutralizes Sveshnikov</h2>
+<div class="callout callout-blue">
+  Nathan plays Sveshnikov B33 as his primary Black defense vs 1.e4 — but only when White plays the Open Sicilian (3.d4). Austin fires Rossolimo 3.Bb5 when Nathan plays 2...Nc6, preventing the Sveshnikov entirely and forcing Nathan into the Anti-Rossolimo B31 (2 draws only). This is the clearest preparation edge in this matchup: Austin's standard weapon directly neutralizes Nathan's main repertoire choice.
+</div>
+
+<h3>Branch A1 — Exchange Rossolimo (main line, Nathan plays 3...g6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: Exchange Rossolimo — 1.e4 c5 2.Nf3 Nc6 3.Bb5 g6 4.Bxc6 dxc6 5.d3</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">6.<span class="key-move">h4!</span></span> <span class="mv-z">h6</span>
+    <span class="mv-a">7.h5</span> <span class="mv-z">g5</span>
+    <span class="mv-a">8.Nc3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">9.Be3</span> <span class="mv-z">Ne7</span>
+    <span class="mv-a">10.Qd2</span>
+  </div>
+  <p class="note">Austin's established Exchange Rossolimo: 4.Bxc6 dxc6 damages Black's pawn structure (doubled c-pawns). 6.h4! immediately attacks the g6 structure — Austin's tested deviation. After 6...h6 7.h5 g5: Black's kingside is overextended and difficult to defend. 10.Qd2 prepares O-O-O and a kingside attack against the weakened h6/g5 structure.</p>
+  <p>Nathan's B31 Anti-Rossolimo record: 2 draws only vs ~1900 opponents. He has never won from this position in the dataset. The Exchange Rossolimo forces Nathan into unknown territory after his Sveshnikov preparation becomes irrelevant.</p>
+
+  <h3>Alternative: 3...Nf6 (instead of 3...g6)</h3>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.e5</span> <span class="mv-z">Nd5</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">a6</span>
+    <span class="mv-a">6.<span class="key-move">Bxc6</span></span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">b5</span>
+    <span class="mv-a">8.c4</span> <span class="mv-z">Nb6</span>
+    <span class="mv-a">9.Nc3</span>
+  </div>
+  <p class="note">After 3...Nf6 4.e5 Nd5: Rossolimo semi-open variation. 6.Bxc6 dxc6 again damages Nathan's structure. 8.c4 gains space immediately. White has a strong center and Black's doubled c-pawns remain a long-term target.</p>
+</div>
+
+<h3>Branch A2 — Rossolimo positional (if Nathan plays 3...e6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Rossolimo positional — 1.e4 c5 2.Nf3 Nc6 3.Bb5 e6 4.O-O</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">e6</span>
+    <span class="mv-a">4.O-O</span> <span class="mv-z">Nge7</span>
+    <span class="mv-a">5.c3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">6.Ba4</span> <span class="mv-z">b5</span>
+    <span class="mv-a">7.Bc2</span> <span class="mv-z">Ng6</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span>
+  </div>
+  <p class="note">Rossolimo positional: 4.O-O Nge7 5.c3 — White keeps the bishop and prepares d4. After 8.d4 cxd4 9.cxd4: central equality with White's slightly better structure. Black's knight maneuver to g6 creates a slight weakness on f4/h4. Positional play where Austin can outmaneuver.</p>
+</div>
+
+<h3>Branch A3 — Italian C55 if Nathan plays 1...e5</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Italian 3.Bc4 — 1.e4 e5 2.Nf3 Nc6 3.Bc4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bc4</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.c3</span> <span class="mv-z">Bc5</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">6.O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">a6</span>
+    <span class="mv-a">8.Bb3</span> <span class="mv-z">Ba7</span>
+    <span class="mv-a">9.h3</span>
+  </div>
+  <p class="note">Austin plays Italian 3.Bc4 — NEVER Ruy Lopez. Nathan plays Italian C55/C50 as White himself (3g), so he understands these positions from both sides. The Giuoco Piano Classical (C54) gives White a solid, slightly better structure. 9.h3 stops ...Bg4 and allows Nbd2-Nf1-Ng3 maneuver. Austin has practice from study games.</p>
+  <div class="callout callout-gold">
+    <strong>Mirror warning:</strong> Nathan also plays Italian as White (C55/C50, 5 OTB games). He understands Italian structures. As Black vs Austin's Italian, Nathan would be in familiar territory. This is a less sharp scenario but still playable for Austin.
+  </div>
+</div>
+
+<h3>Branch A4 — Nathan plays 1...c5 2...d6 → Moscow Bb5+</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Moscow 3.Bb5+ — 1.e4 c5 2.Nf3 d6 3.Bb5+</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5+</span></span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">e6</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span>
+  </div>
+  <p class="note">If Nathan plays 2...d6 (unusual — Nathan's dataset shows 2...Nc6 Sveshnikov as primary): Moscow 3.Bb5+ is Austin's standard response. After 4.Bxd7+ Qxd7: Black loses the dark-squared bishop; d6 pawn is permanently weak. 9.cxd4: solid central control, standard Moscow treatment.</p>
+  <p>Note: Nathan as White himself plays Moscow B51/B52 (4 OTB games). As Black, if he plays 2...d6, Austin fires the same system Nathan uses as White — Nathan faces his own weapon from the other side.</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rossolimo exchange + h4 storm</td>
+      <td>3.Bb5 g6 4.Bxc6 dxc6 5.d3 6.h4!</td>
+      <td>Nathan's doubled c-pawns + overextended g5/h6 structure</td>
+    </tr>
+    <tr>
+      <td>Sveshnikov avoidance</td>
+      <td>3.Bb5 → prevents 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5</td>
+      <td>Nathan's 1W-5L B33 record is irrelevant — he never reaches it</td>
+    </tr>
+    <tr>
+      <td>Weak c-pawns pressure</td>
+      <td>Exchange Rossolimo → c5+c6 doubled pawns on semi-open c-file</td>
+      <td>Long-term pawn structure advantage, White Rooks on c/d files</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sicilian vs Nathan's Moscow/Italian</h2>
+<div class="callout callout-green">
+  Nathan plays 1.e4 as White with Moscow 3.Bb5+ (B51/B52) as his main Sicilian weapon. Austin plays Taimanov Sicilian 1...c5 2.Nf3 e6 — this move order sidesteps the Moscow entirely (Moscow requires 2...d6). After 2...e6, Nathan must play 3.d4 (entering the main Taimanov B47) or 3.c3 (unusual Alapin-like system). Both are well within Austin's preparation.
+</div>
+
+<h3>Branch B1 — Taimanov B47 Main Line (after 2...e6 3.d4 4.Nxd4 Nc6 5.Nc3 Qc7)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Taimanov main — 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Be2</span> <span class="mv-a">a6</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">d6</span>
+    <span class="mv-z">9.f4</span> <span class="mv-a">Bd7</span>
+    <span class="mv-a">10.<span class="key-move">Be7</span></span>
+  </div>
+  <p class="note">Standard Taimanov B47: 5...Qc7 (Bastrikov variation). After 6.Be2 a6 7.O-O Nf6: Austin's standard setup. If Nathan plays 9.f4 (English Attack-like): 9...Bd7 10...Be7 is the solid approach — castle kingside and play ...b5 queenside counterplay. Nathan has 0 documented Taimanov games as White — he will be less prepared than Austin for this theoretical battle.</p>
+  <p>Key idea: Nathan's Moscow preparation (B51/B52) is completely bypassed by 2...e6. He enters the Taimanov as a less-prepared opponent vs Austin's extensively studied system. Austin has PAM 2026 preparation (draw vs 2069, win after theory fix vs 2137) in this exact structure.</p>
+</div>
+
+<h3>Branch B2 — CRITICAL: 6.Ndb5 Anti-Taimanov</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: Anti-Taimanov 6.Ndb5 — MUST PLAY 6...d6!</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ CRITICAL DANGER LINE — PAM 2026 R7 CATASTROPHE:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7, if White plays 6.Ndb5: MUST play 6...d6! — NEVER 6...Bc5?? which loses to 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trap, game effectively over at move 10. PAM 2026 R7 cost: loss vs Fernandez Herrera (2137).
+  </div>
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Ndb5</span> <span class="mv-a"><span class="key-move">d6!</span></span>
+    <span class="mv-z">7.Bf4</span> <span class="mv-a">e5</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">9.Bg5</span> <span class="mv-a">a6</span>
+    <span class="mv-z">10.Na3</span> <span class="mv-a">b5</span>
+  </div>
+  <p class="note">6...d6! only. After 7.Bf4 e5 8.Be3 Nf6: Sveshnikov-like structure for Black with active play. After 10.Na3 b5: Black pushes queenside counterplay; White's knights are passively placed on a3 and b5. Normal game continues.</p>
+  <p class="bad-move">❌ NEVER 6...Bc5?? → 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trapped, game over.</p>
+</div>
+
+<h3>Branch B3 — Nathan plays 3.c3 (unusual Alapin-like system)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3: Delayed Alapin B40 — 1.e4 c5 2.Nf3 e6 3.c3</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ One documented Nathan White game:</strong> Nathan played 3.c3 against 1...c5 2.Nf3 e6 (B40 ECO, 1 game). This is unusual — a delayed Alapin. Austin must be ready.
+  </div>
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.c3</span> <span class="mv-a"><span class="key-move">d5!</span></span>
+    <span class="mv-z">4.e5</span> <span class="mv-a">d4</span>
+    <span class="mv-z">5.cxd4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">6.d3</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">7.Nbd2</span> <span class="mv-a">Nge7</span>
+    <span class="mv-a">8.Nb3</span>
+  </div>
+  <p class="note">After 3.c3: Austin plays 3...d5! immediately — the standard Anti-Alapin response. 4.e5 d4! counterattacks the center. After 5.cxd4 cxd4: Black has broken the c3 structure and equalized. White's e5 pawn is a potential weakness. Austin's Nimzo background (Bb4 structures) is useful here.</p>
+  <p>Alternative to 3...d5: 3...Nf6 4.e5 Nd5 5.d4 cxd4 6.cxd4 d6 — also playable. The key is to strike back immediately against the c3 Alapin setup rather than passive development.</p>
+</div>
+
+<h3>Branch B4 — If Nathan plays 1.d4 (secondary White repertoire)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: Nimzo-Indian if Nathan plays 1.d4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+    <span class="mv-z">9.bxc3</span> <span class="mv-a">b6</span>
+  </div>
+  <p class="note">Austin plays Nimzo-Indian Bxc3+ exclusively vs 1.d4 — NEVER KID/Grünfeld. Nathan as Black plays KID/Grünfeld (E61/D85/D97), so his 1.d4 preparation likely features these structures. Austin's Nimzo ...b6/...Ba6 plan exchanges off White's dark-squared bishop. The resulting positions (pawn majority for White, two bishops for Black) are well within Austin's preparation.</p>
+  <div class="callout callout-gold">
+    <strong>1.d4 risk low:</strong> Nathan plays 1.e4 in 85% of White games (23/27). The Nimzo-Indian is Austin's universal backup. If Nathan plays 1.c4 or 1.Nf3, Austin plays 2...e6 and aims for Nimzo transposition when Nc3 appears.
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="callout callout-gold">
+  <strong>Accuracy summary (57 games, movetime-800):</strong> Nathan averages <strong>90.0%</strong> overall — White 89.2% (27g, 10W-11L-6D), Black 90.7% (30g, 7W-16L-7D). Black accuracy is marginally higher than White, but his Black results are far worse (7W-16L vs 10W-11L). This confirms: Nathan's Sveshnikov B33 losses are not accuracy blowouts but grind-down losses — he plays at 88–92% and still loses because the opening structure disadvantages him. Total: <strong>99 blunders / 110 mistakes / 303 inaccuracies</strong> across 57 games. As White, Nathan struggles to convert against peers (sub-.500 record).
+</div>
+
+<h3>Recent tournament accuracy (OTB, 2025–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Toronto Open 2026</td><td>R5</td><td>Black</td><td>Huang, Justin</td><td>2093</td><td>Loss</td><td>93.3%</td><td>E61 KID</td><td>0/0/9</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R1</td><td>Black</td><td>Vettese, Nicholas</td><td>2393</td><td>Loss</td><td>89.8%</td><td>A21</td><td>3/0/7</td>
+    </tr>
+    <tr>
+      <td>CYCC 2026</td><td>R7</td><td>Black</td><td>Xu, Daniel</td><td>2157</td><td>Draw</td><td>96.3%</td><td>—</td><td>0/0/1</td>
+    </tr>
+    <tr>
+      <td>CYCC 2026</td><td>R3</td><td>Black</td><td>Moses, Neil</td><td>2183</td><td>Loss</td><td>91.1%</td><td>—</td><td>2/0/6</td>
+    </tr>
+    <tr>
+      <td>Pan American 2026</td><td>R9</td><td>Black</td><td>Reyes Zavaleta</td><td>2263</td><td>Draw</td><td><strong>96.7%</strong></td><td>D94</td><td>0/0/4</td>
+    </tr>
+    <tr>
+      <td>Pan American 2026</td><td>R8</td><td>White</td><td>Guevara Ruiz</td><td>2016</td><td>Win</td><td>85.2%</td><td>B30 Ros.</td><td>3/3/13</td>
+    </tr>
+    <tr class="row-good">
+      <td>Canada Closed 2026</td><td>R8</td><td>White</td><td>Lee, Daniel Joshua</td><td>1942</td><td>Loss</td><td>90.9%</td><td>C53 Italian</td><td>0/2/9</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026</td><td>R7</td><td>Black</td><td>Vu, Huy Minh</td><td>1983</td><td>Loss</td><td>91.3%</td><td>D85 Grünfeld</td><td>1/3/11</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026</td><td>R5</td><td>Black</td><td>Tseng, Bradley</td><td>1907</td><td>Draw</td><td>91.1%</td><td>B31 Anti-Ros.</td><td>0/2/1</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Canada Closed 2026</td><td>R3</td><td>Black</td><td>Ramesan, Raunak</td><td>1944</td><td>Win</td><td>90.1%</td><td><strong>B33 Sveshnikov</strong></td><td>1/3/11</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Canada Closed 2026</td><td>R1</td><td>Black</td><td>Yao, Lucas</td><td>1895</td><td>Loss</td><td>87.6%</td><td><strong>B33 Sveshnikov</strong></td><td>2/5/3</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026</td><td>R6</td><td>White</td><td>Moreno, Jorge</td><td>1847</td><td>Loss</td><td>83.9%</td><td>B09 Pirc</td><td>3/4/3</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026</td><td>R4</td><td>White</td><td>Lattafi, Youcef</td><td>1971</td><td>Draw</td><td>86.5%</td><td>B30 Ros.</td><td>2/2/8</td>
+    </tr>
+    <tr class="row-good">
+      <td>Royal City Masters 2025</td><td>R4</td><td>White</td><td>Cummings, D</td><td>2252</td><td>Draw</td><td><strong>97.8%</strong></td><td>B12 Adv. CK</td><td>0/0/0</td>
+    </tr>
+    <tr>
+      <td>Royal City Masters 2025</td><td>R8</td><td>Black</td><td>Polacek, J</td><td>2240</td><td>Draw</td><td><strong>97.4%</strong></td><td>B30 Ros.</td><td>1/1/0</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Royal City Masters 2025</td><td>R7</td><td>Black</td><td>Gao, Heye</td><td>2068</td><td>Loss</td><td>92.8%</td><td><strong>B33 Sveshnikov</strong></td><td>1/1/4</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Royal City Masters 2025</td><td>R5</td><td>Black</td><td>Kot, Emanuel</td><td>2166</td><td>Loss</td><td>90.0%</td><td><strong>B33 Sveshnikov</strong></td><td>3/5/3</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Royal City Masters 2025</td><td>R3</td><td>Black</td><td>Vettese, Nicholas</td><td>2352</td><td>Loss</td><td>90.0%</td><td><strong>B33 Sveshnikov</strong></td><td>2/3/2</td>
+    </tr>
+    <tr>
+      <td>Royal City Masters 2025</td><td>R2</td><td>White</td><td>Perez Rodriguez</td><td>2318</td><td>Loss</td><td>81.0%</td><td>C55 Italian</td><td>4/4/8</td>
+    </tr>
+    <tr>
+      <td>Royal City Masters 2025</td><td>R9</td><td>White</td><td>Xu, Leon</td><td>2046</td><td>Loss</td><td>89.4%</td><td>C17 French</td><td>3/3/14</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Example game</th><th>Move</th><th>CPL</th><th>Eval swing</th><th>How Austin exploits</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Sveshnikov B33 structural deterioration</strong> — Nathan commits to Sveshnikov as Black across 7 OTB games (2W-5L-0D, avg 88.6%) despite losing record. His losses are not acute blunders but structural grinds — 90-93% accuracy and still losing</td>
+      <td>Royal City R5 vs Kot (2166)</td>
+      <td>Multiple</td>
+      <td>avg CPL↑</td>
+      <td>Even play → positional squeeze</td>
+      <td>As White: Rossolimo 3.Bb5 prevents Sveshnikov entirely — Nathan must enter B31 Anti-Rossolimo (0W-0L-2D only)</td>
+    </tr>
+    <tr>
+      <td><strong>White accuracy collapse vs 2200+</strong> — Nathan drops to 81-85% with 3-4 blunders when facing 2200+ players as White. His sub-.500 White record (10W-11L-6D) is confirmed by accuracy: he plays slightly worse as White under pressure</td>
+      <td>Royal City R2 vs Perez Rodriguez (2318)</td>
+      <td>Multiple</td>
+      <td>4 blunders</td>
+      <td>C55 Italian disintegration</td>
+      <td>As Black: Austin's Taimanov puts Nathan in unfamiliar B47 — higher cognitive load increases blunder probability</td>
+    </tr>
+    <tr>
+      <td><strong>Tactical blunder under pressure (endgame)</strong> — Move 42 Rxg6?? (Toronto Open R1 vs Vettese 2393): already -9.12 (completely lost), blundered further into forced mate. Best was Bxg6. CPL:1000. Pattern: once losing, Nathan doesn't defend resourcefully — plays into terminal lines</td>
+      <td>Toronto Open 2026 R1 (Black, 89.8%, Loss)</td>
+      <td>Move 42: Rxg6??</td>
+      <td>1000</td>
+      <td>-9.12 → -# (mate)</td>
+      <td>Play aggressively; once Austin has a winning advantage, Nathan is statistically likely to accelerate the loss rather than swindle</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Persistent losing streak as Black (confirmed by engine):</strong> 7W-16L-7D Black record with avg 90.7% — Nathan plays accurately but still loses. The Sveshnikov structure he chooses leads to inferior positions; his accuracy is irrelevant when the opening gives White systematic pressure. When Austin plays White and fires Rossolimo, Nathan faces B31 Anti-Rossolimo instead — his only results there are 2 draws (91.1% and 84.5% accuracy). No wins.</li>
+  <li><strong>Age/cohort peer (2009-born):</strong> Same generation as Austin — expect competitive spirit, but Nathan's OTB record (12W-22L-12D) suggests chronic underperformance relative to rating. Rating may be inflated from online results.</li>
+  <li><strong>Sub-.500 as White despite first-move advantage:</strong> 10W-11L-6D White record (89.2% avg) — Nathan doesn't convert as White. Austin as Black should play for complexity; Nathan's accuracy drops to 81-85% vs 2200+ opposition.</li>
+  <li><strong>High-accuracy draws vs strong opponents:</strong> Nathan's best performances (97.8% vs 2252, 97.4% vs 2240, 96.7% vs 2263) are all draws — not wins. He can play excellently defensively but struggles to press for wins against stronger players. This confirms: Nathan's ceiling is defensive solidity, not tactical aggression.</li>
+  <li><strong>Moscow mirror:</strong> Nathan plays Moscow B51/B52 as White. Austin's Taimanov 2...e6 sidesteps Moscow entirely — Nathan must adapt mid-game to an unfamiliar B47 structure he has never faced as White in this 57-game dataset.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 — IF/THEN ═════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="iff1" checked>
+<label class="acc-label" for="iff1">If/Then — Austin as White</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Nathan plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1...c5 2...Nc6</strong> (primary — Sveshnikov prep)</td>
+        <td><strong>3.Bb5</strong> Rossolimo — Exchange with 4.Bxc6 dxc6 5.d3 6.h4!</td>
+        <td>Nathan's Sveshnikov requires 3.d4; Rossolimo prevents it; Nathan's B31 Anti-Rossolimo record = 2 draws only</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 3...g6 (Anti-Rossolimo fianchetto)</td>
+        <td><strong>4.Bxc6 dxc6 5.d3 6.h4!</strong></td>
+        <td>Exchange immediately and launch h4 kingside storm; Nathan's doubled c-pawns + g5 pawn exposure</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...d6 (unusual)</td>
+        <td><strong>3.Bb5+</strong> Moscow — same weapon Nathan uses as White</td>
+        <td>Fires Nathan's own Moscow system back at him from Black side</td>
+      </tr>
+      <tr>
+        <td>1...e5</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4</strong> Italian — NEVER Ruy Lopez</td>
+        <td>Austin's standard Italian; Nathan plays Italian as White himself — knows these structures</td>
+      </tr>
+      <tr>
+        <td>1...c6 (Caro-Kann)</td>
+        <td><strong>2.d4 d5 3.exd5 cxd5 4.Bd3</strong> Exchange CK</td>
+        <td>Austin's Exchange Caro-Kann — Nathan plays Caro-Kann Advance as White (B12); Austin doesn't use Advance</td>
+      </tr>
+      <tr>
+        <td>1...e6 (French)</td>
+        <td><strong>2.d4 d5 3.Nd2</strong> Tarrasch — NEVER Advance (3.e5)</td>
+        <td>Standard Tarrasch; no French documented as Nathan's Black vs 1.e4</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff2" checked>
+<label class="acc-label" for="iff2">If/Then — Austin as Black</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Nathan plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1.e4</strong> (most likely, 85%)</td>
+        <td><strong>1...c5 Taimanov Sicilian</strong> — 2.Nf3 e6</td>
+        <td>Austin's fixed Black vs 1.e4; 2...e6 immediately sidesteps Nathan's Moscow (which requires 2...d6)</td>
+      </tr>
+      <tr class="row-danger">
+        <td>2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>2...e6 3...cxd4 4...Nc6 5...Qc7</strong> Taimanov B47</td>
+        <td>Main line — Nathan has 0 documented Taimanov games as White; Austin has PAM 2026 preparation</td>
+      </tr>
+      <tr class="row-danger">
+        <td><strong>5.Nc3 Qc7 6.Ndb5</strong></td>
+        <td><strong>6...d6!</strong> ONLY — NEVER 6...Bc5??</td>
+        <td>Critical PAM 2026 lesson — 6...Bc5?? loses the bishop to 7.Bf4 O-O 8.Bc7! trap</td>
+      </tr>
+      <tr>
+        <td>2.Nf3 → 3.c3 (unusual Alapin-like B40)</td>
+        <td><strong>3...d5!</strong> immediately counterattack</td>
+        <td>Standard Anti-Alapin response; Nathan played this once — 3...d5 breaks the c3 structure</td>
+      </tr>
+      <tr>
+        <td>2.Nf3 → 3.Bb5+ Moscow (requires 2...d6, not 2...e6)</td>
+        <td><strong>Impossible after 2...e6</strong> — Bb5+ check doesn't work vs e6</td>
+        <td>Austin's 2...e6 sidesteps Moscow entirely; Nathan must adapt to Taimanov B47</td>
+      </tr>
+      <tr>
+        <td><strong>1.d4</strong> (secondary, ~15%)</td>
+        <td><strong>Nf6 2...e6 3...Bb4</strong> Nimzo-Indian — Bxc3+ then ...b6/...Ba6</td>
+        <td>Austin's fixed vs 1.d4; Nathan as Black plays KID/Grünfeld so his 1.d4 prep may favor those structures</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff3" checked>
+<label class="acc-label" for="iff3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:1.9;">
+    <li><strong>Rossolimo is Austin's clearest advantage as White</strong> — Nathan's 1W-5L Sveshnikov record is catastrophic; Rossolimo prevents the Sveshnikov and forces Nathan into B31 Anti-Rossolimo where his only results are 2 draws. Austin has tested Exchange Rossolimo + h4! in multiple prep plans.</li>
+    <li><strong>Taimanov 2...e6 completely sidesteps Nathan's Moscow</strong> — Nathan's main Sicilian weapon as White (B51/B52 Moscow) requires Black to play 2...d6; Austin's 2...e6 makes it impossible. Nathan must improvise in an unfamiliar B47 structure.</li>
+    <li><strong>NEVER 6...Bc5?? after 6.Ndb5</strong> — PAM 2026 R7 catastrophe. If Nathan plays 6.Ndb5, respond only with 6...d6! and continue normally.</li>
+    <li><strong>Nathan's OTB record suggests execution problems</strong> — 12W-22L-12D (46g) is far below expected for a 1993 player. Expect tactical errors rather than strategic dominance. Austin should play for complex, tactical positions.</li>
+    <li><strong>Close rating match (−34 gap)</strong> — the smallest rating disadvantage in Austin's dataset. This should be a competitive match; don't underestimate Nathan, but don't be overawed either.</li>
+    <li><strong>Nathan's Toronto Open R5 vs Justin Huang (2093)</strong> — the highest-rated opponent in Nathan's recent dataset. Austin should check the accuracy data for this game — it shows Nathan's ceiling.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Critical Moment 1 — Defensive collapse (Toronto Open 2026, R1, Black, 89.8%, Loss vs Vettese 2393)</h3>
+<p>Nathan as Black vs Vettese (2393). Already in a completely lost position (eval −9.12 at move 42), Nathan played <span class="bad-move">42...Rxg6??</span> (CPL 1000) instead of the defensive 42...Bxg6, blundering directly into forced mate. The position was already objectively hopeless, but this accelerated the loss to immediate termination. <strong>Pattern:</strong> once behind, Nathan doesn't resist — he plays into terminal lines rather than setting defensive obstacles. ECO A21.</p>
+<div class="callout callout-danger">
+  <strong>Exploitation:</strong> Once Austin establishes a winning advantage, don't allow Nathan time to consolidate. Nathan's pattern is to accelerate the loss once behind rather than swindle. Play energetically; don't simplify prematurely.
+</div>
+
+<h3>Critical Moment 2 — White collapse vs 2318 (Royal City Masters 2025, R2, White, 81.0%, Loss vs Perez Rodriguez 2318)</h3>
+<p>Nathan as White vs Perez Rodriguez (2318). Italian C55 — a system Nathan plays as White. Despite knowing the opening, Nathan accumulated 4 blunders and 4 mistakes — far below his overall 89.2% White average. His accuracy dropped to 81% when facing a significantly stronger opponent. Clear pattern: Nathan's White accuracy collapses (not just drops) under pressure from 2300+ players — the cognitive load exceeds his normal operating level.</p>
+<div class="callout callout-gold">
+  <strong>Austin's context:</strong> Austin is only 34 points below Nathan — not 300+ points. Nathan's ceiling collapse happens vs 2300+ opposition, not vs 1959 peers. But this game confirms Nathan is emotionally vulnerable when outrated. Austin's sharpest Taimanov preparation creates maximum middlegame complexity — the kind of positions where Nathan's move quality historically degrades.
+</div>
+
+<h3>Best game — Nathan's defensive ceiling (Royal City Masters 2025, R4, White, 97.8%, Draw vs Cummings 2252)</h3>
+<p>Nathan as White vs Cummings (2252). B12 Advance Caro-Kann — 97.8% accuracy, 0 blunders, 0 mistakes, 0 inaccuracies. The cleanest game in the 57-game dataset. Against a 2252 opponent, Nathan drew with near-perfect play. This reveals his ceiling: Nathan's best chess is defensive solidity in quiet positions — all three top-5 accuracy games are draws vs 2200+ opposition, never wins. He can achieve near-perfect accuracy but cannot press for wins against strong opponents even at that level.</p>
+<div class="callout callout-green">
+  <strong>What this means for Austin:</strong> Nathan at his best plays solid, draw-seeking chess. Austin should play for complications and imbalances. Nathan's high-accuracy games are all draws in positional structures — force tactical complexity where his pattern of defensive collapse and post-blunder acceleration is more likely to emerge.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<p>57 games · movetime-800 · 8 threads · <strong>avg 90.0%</strong> · White 89.2% (27g) · Black 90.7% (30g) · Total B/M/I: 99/110/303</p>
+
+<h3>Toronto Open 2026 (Sep 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R5</td><td>Black</td><td>Huang, Justin</td><td>2093</td><td>Loss</td><td>93.3%</td><td>E61</td><td>0/0/9</td></tr>
+    <tr><td>R1</td><td>Black</td><td>Vettese, Nicholas</td><td>2393</td><td>Loss</td><td>89.8%</td><td>A21</td><td>3/0/7</td></tr>
+  </tbody>
+</table>
+
+<h3>CYCC 2026 (Jul 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R7</td><td>Black</td><td>Xu, Daniel</td><td>2157</td><td>Draw</td><td>96.3%</td><td>—</td><td>0/0/1</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Moses, Neil</td><td>2183</td><td>Loss</td><td>91.1%</td><td>—</td><td>2/0/6</td></tr>
+  </tbody>
+</table>
+
+<h3>Scarborough CC Championship (Jun 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R5</td><td>Black</td><td>Chen, Ray</td><td>2044</td><td>Win</td><td><strong>97.6%</strong></td><td>A21</td><td>0/0/1</td></tr>
+    <tr><td>R8</td><td>White</td><td>Ma, Quentin</td><td>1713</td><td>Win</td><td>94.5%</td><td>C50</td><td>1/0/4</td></tr>
+    <tr><td>R4</td><td>White</td><td>Katz, Lyam</td><td>1850</td><td>Win</td><td>96.8%</td><td>C50</td><td>1/0/3</td></tr>
+    <tr><td>R3</td><td>White</td><td>Bi, William</td><td>1958</td><td>Win</td><td>90.8%</td><td>C54</td><td>1/1/2</td></tr>
+    <tr><td>R6</td><td>Black</td><td>Lawless, David</td><td>1826</td><td>Win</td><td>89.7%</td><td>C44</td><td>1/3/6</td></tr>
+    <tr><td>R1</td><td>Black</td><td>Chamberland, Luc</td><td>1832</td><td>Win</td><td>92.8%</td><td>B22</td><td>0/3/7</td></tr>
+  </tbody>
+</table>
+
+<h3>Pan American 2026 (Apr 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R9</td><td>Black</td><td>Reyes Zavaleta</td><td>2263</td><td>Draw</td><td><strong>96.7%</strong></td><td>D94</td><td>0/0/4</td></tr>
+    <tr><td>R8</td><td>White</td><td>Guevara Ruiz</td><td>2016</td><td>Win</td><td>85.2%</td><td>B30</td><td>3/3/13</td></tr>
+  </tbody>
+</table>
+
+<h3>Canada Closed 2026 (Apr 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R8</td><td>White</td><td>Lee, Daniel Joshua</td><td>1942</td><td>Loss</td><td>90.9%</td><td>C53</td><td>0/2/9</td></tr>
+    <tr><td>R7</td><td>Black</td><td>Vu, Huy Minh</td><td>1983</td><td>Loss</td><td>91.3%</td><td>D85</td><td>1/3/11</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Tseng, Bradley</td><td>1907</td><td>Draw</td><td>91.1%</td><td>B31</td><td>0/2/1</td></tr>
+    <tr><td>R6</td><td>White</td><td>Moreno, Jorge</td><td>1847</td><td>Loss</td><td>83.9%</td><td>B09</td><td>3/4/3</td></tr>
+    <tr><td>R4</td><td>White</td><td>Lattafi, Youcef</td><td>1971</td><td>Draw</td><td>86.5%</td><td>B30</td><td>2/2/8</td></tr>
+    <tr class="row-danger"><td>R3</td><td>Black</td><td>Ramesan, Raunak</td><td>1944</td><td>Win</td><td>90.1%</td><td><strong>B33</strong></td><td>1/3/11</td></tr>
+    <tr class="row-danger"><td>R1</td><td>Black</td><td>Yao, Lucas</td><td>1895</td><td>Loss</td><td>87.6%</td><td><strong>B33</strong></td><td>2/5/3</td></tr>
+    <tr><td>R2</td><td>White</td><td>Arya, Aadit</td><td>1943</td><td>Draw</td><td>84.7%</td><td>B12</td><td>4/4/7</td></tr>
+  </tbody>
+</table>
+
+<h3>Royal City Masters 2025 (Aug 2025)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R4</td><td>White</td><td>Cummings, D</td><td>2252</td><td>Draw</td><td><strong>97.8%</strong></td><td>B12</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>R8</td><td>Black</td><td>Polacek, J</td><td>2240</td><td>Draw</td><td><strong>97.4%</strong></td><td>B30</td><td>1/1/0</td></tr>
+    <tr><td>R1</td><td>Black</td><td>Plotkin, V</td><td>2282</td><td>Draw</td><td>96.6%</td><td>A48</td><td>0/0/2</td></tr>
+    <tr class="row-danger"><td>R7</td><td>Black</td><td>Gao, Heye</td><td>2068</td><td>Loss</td><td>92.8%</td><td><strong>B33</strong></td><td>1/1/4</td></tr>
+    <tr><td>R9</td><td>White</td><td>Xu, Leon</td><td>2046</td><td>Loss</td><td>89.4%</td><td>C17</td><td>3/3/14</td></tr>
+    <tr class="row-danger"><td>R5</td><td>Black</td><td>Kot, Emanuel</td><td>2166</td><td>Loss</td><td>90.0%</td><td><strong>B33</strong></td><td>3/5/3</td></tr>
+    <tr class="row-danger"><td>R3</td><td>Black</td><td>Vettese, Nicholas</td><td>2352</td><td>Loss</td><td>90.0%</td><td><strong>B33</strong></td><td>2/3/2</td></tr>
+    <tr><td>R2</td><td>White</td><td>Perez Rodriguez</td><td>2318</td><td>Loss</td><td>81.0%</td><td>C55</td><td>4/4/8</td></tr>
+    <tr><td>R6</td><td>White</td><td>Wang, Bingfei</td><td>1942</td><td>Loss</td><td>79.4%</td><td>C10</td><td>2/0/1</td></tr>
+  </tbody>
+</table>
+
+<h3>Ontario Open 2025 (Jun 2025)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R4</td><td>White</td><td>Zhuoyuan Xu, Ryan</td><td>2042</td><td>Win</td><td>95.4%</td><td>B52</td><td>0/1/6</td></tr>
+    <tr><td>R1</td><td>Black</td><td>Huang, Justin</td><td>1916</td><td>Win</td><td>93.5%</td><td>D70</td><td>0/1/6</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Huang, Eric</td><td>1905</td><td>Loss</td><td>90.3%</td><td>D88</td><td>0/4/2</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Pan, Julian</td><td>1950</td><td>Loss</td><td>89.7%</td><td><strong>B33</strong></td><td>1/0/6</td></tr>
+    <tr><td>R6</td><td>White</td><td>Thong Nguyen, Minh</td><td>1971</td><td>Draw</td><td>86.1%</td><td>B51</td><td>5/1/8</td></tr>
+    <tr><td>R2</td><td>White</td><td>Khaledi, Omid</td><td>2295</td><td>Loss</td><td>89.2%</td><td>B52</td><td>0/1/10</td></tr>
+  </tbody>
+</table>
+
+<h3>Canada Closed 2025 (Feb 2025)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R7</td><td>White</td><td>Li, Adam</td><td>1960</td><td>Win</td><td>94.7%</td><td>C55</td><td>0/0/1</td></tr>
+    <tr><td>R4</td><td>White</td><td>Kola, Venkat</td><td>1940</td><td>Draw</td><td>92.7%</td><td>B51</td><td>0/2/3</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Malakar, Saarthak</td><td>1930</td><td>Draw</td><td>95.4%</td><td>D78</td><td>0/0/3</td></tr>
+    <tr><td>R1</td><td>Black</td><td>Keleberda, Tymur</td><td>2325</td><td>Loss</td><td>90.7%</td><td>D97</td><td>2/0/5</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Cheng, Adrien</td><td>1801</td><td>Loss</td><td>86.7%</td><td>A02</td><td>1/2/1</td></tr>
+    <tr><td>R2</td><td>White</td><td>Kalinin, Dzmitry</td><td>2119</td><td>Loss</td><td>81.0%</td><td>C18</td><td>4/0/1</td></tr>
+    <tr><td>R8</td><td>Black</td><td>Zhong, Ryan</td><td>2078</td><td>Loss</td><td>81.0%</td><td>B20</td><td>3/0/5</td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top:20px; font-size:0.85em; color:#888;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  Generated Dec 2026 · movetime-800 Stockfish analysis (57 games)
+</p>
+
+</body>
+</html>
