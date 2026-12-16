@@ -134,7 +134,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>B08 Pirc</strong> (1 game) — 1.e4 d6 2.d4 Nf6 (Pirc/Modern) — rare variation</li>
       <li>vs 1.d4: <strong>Slav D10/D12</strong> (3 games, 1...d5 2...c6) — solid but passive</li>
       <li>vs 1.c4/1.Nf3: A37 (1.Nf3 c5 g3 Nc6) flexible; A11 (1.c4 c6)</li>
-      <li>Accuracy patterns: <strong>PENDING</strong> — Stockfish analysis running (35 games, movetime-800)</li>
+      <li><strong>As Black avg: 92.3%</strong> (4g) — B08 Pirc collapse the outlier; B90 Sicilian game vs Gao Raymond was 97.6% (flawless)</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -143,7 +143,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>CATASTROPHIC White record: 5W–8L–4D (41%)</strong> — Ryan loses significantly more than he wins as White. Worst White record in the Canadian cohort. Austin's most favorable color split of any Canadian opponent.</li>
       <li><strong>Moscow B52 direct hit</strong>: Ryan plays 1...c5 2...d6 as Black — Austin's Moscow 3.Bb5+ fires immediately into Ryan's documented B52 structures. Ryan has experience in this structure (2 documented games) but it is Austin's specialty weapon.</li>
       <li><strong>Catalan avoids Nimzo</strong>: Ryan's 1.d4 Nf3 Catalan (without Nc3) means Austin cannot enter Nimzo-Indian (requires 3.Nc3 Bb4). Austin enters Queen's Indian / flexible QP territory instead — different than usual preparation.</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li><strong>Avg accuracy: 91.5%</strong> (7 games, movetime-800)</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -154,7 +154,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li>As Black: 7W-9L-2D (18g) — also negative; slightly less bad</li>
       <li>Tournaments: Toronto Open Sep 2026, Canadian Open Jul 2026, Cherry Blossom May 2026, Ontario Open May 2025, Aurora Spring Open Mar 2024</li>
       <li>Most recent: Toronto Open 2026 (Sep 2026), Canadian Open 2026 (Jul 2026)</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li><strong>Avg accuracy: 91.5%</strong> (White 90.5% / Black 92.3%) — best game: Toronto R3 vs Gao 97.6%; worst: Canadian Open R9 vs Malakhovets 88.8%</li>
     </ul>
   </div>
 </div>
@@ -390,51 +390,72 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
 <h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
-  35 games · movetime-800 · 8 threads (2023+, all games)<br>
-  Results file: <code>scripts/data/ryanxu-analysis-results.json</code><br>
-  Fill this section when analysis completes.
+<h3>Engine accuracy — 7 games (movetime-800, 8 threads)</h3>
+<div class="callout callout-gold">
+  <strong>Overall avg: 91.5% · White: 90.5% (3g) · Black: 92.3% (4g)</strong> — competitive accuracy typical of a 2000–2100 player. Ryan is marginally more accurate as Black than White, consistent with his weaker White record. The B08 Pirc collapse (CAN-op R8, 4 blunders in one game) is the clearest exploitable data point.
 </div>
 
-<h3>Preliminary observations from game record (pre-Stockfish)</h3>
 <table>
   <thead>
-    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
   </thead>
   <tbody>
+    <tr>
+      <td>Toronto Open 2026</td><td>R3</td><td>Black</td><td>Gao, Raymond</td><td>2086</td><td>W</td><td><strong>97.6%</strong></td><td>B90</td><td>0/0/0</td>
+    </tr>
+    <tr>
+      <td>CAN-op 2026</td><td>R7</td><td>White</td><td>Russell, Wesley</td><td>2014</td><td>D</td><td>91.8%</td><td>E00</td><td>0/1/3</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R1</td><td>Black</td><td>Razin, Vadim</td><td>2352</td><td>L</td><td>91.4%</td><td>D12</td><td>1/1/1</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R4</td><td>White</td><td>Zhang, Daniel</td><td>2111</td><td>D</td><td>90.8%</td><td>E62</td><td>0/2/3</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R6</td><td>Black</td><td>Plotkin, Mark</td><td>2364</td><td>L</td><td>90.0%</td><td>D03</td><td>0/3/9</td>
+    </tr>
+    <tr>
+      <td>CAN-op 2026</td><td>R8</td><td>Black</td><td>Shayan, Charrier</td><td>2166</td><td>L</td><td>90.3%</td><td>B08</td><td>4/4/4</td>
+    </tr>
     <tr class="row-danger">
-      <td>Canadian Open 2026 (Jul 2026)</td>
-      <td>TBD (5 games)</td>
-      <td>Most important classical event; vs 2100–2495 field; B52/B90 structures as Black</td>
-    </tr>
-    <tr>
-      <td>Toronto Open 2026 (Sep 2026)</td>
-      <td>TBD (3 games)</td>
-      <td>Most recent event; vs Plotkin (2364), Gao (2026), Razin (1980)</td>
-    </tr>
-    <tr>
-      <td>Cherry Blossom 2026 (May 2026)</td>
-      <td>TBD (5 games)</td>
-      <td>Large dataset for one event; mix of colors</td>
-    </tr>
-    <tr>
-      <td>Ontario Open 2025</td>
-      <td>TBD (3 games)</td>
-      <td>Notable: vs Ivanchuk (2119), Pitre (2076), Deepak (unrated)</td>
-    </tr>
-    <tr>
-      <td>Aurora Spring Open 2024</td>
-      <td>TBD (4 games)</td>
-      <td>Earliest dataset; baseline accuracy comparison</td>
+      <td>CAN-op 2026</td><td>R9</td><td>White</td><td>Malakhovets, Sergey</td><td>2198</td><td>L</td><td><strong>88.8%</strong></td><td>D11</td><td>2/3/5</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Known error patterns (PENDING)</h3>
-<div class="pending">
-  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
-</div>
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Game</th><th>Move</th><th>CPL</th><th>Eval swing</th><th>Austin exploits</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Tactical oversight from equal positions</strong></td>
+      <td>Toronto R1 vs Razin (2352)</td>
+      <td>M21 Na7??</td>
+      <td>422</td>
+      <td>−0.22 → −4.44</td>
+      <td>Ryan walked from a near-equal position into a 4+ pawn deficit in one move. Suggests hidden knight-fork patterns are missed when the position "looks quiet." Austin should create knight outpost threats in the middlegame.</td>
+    </tr>
+    <tr>
+      <td><strong>Endgame resistance fade (White)</strong></td>
+      <td>CAN-op R9 vs Malakhovets (2198)</td>
+      <td>M32 Qh2?? → M33 Ne4?? → M40 Kxd4??</td>
+      <td>338 / 285 / 389</td>
+      <td>−2.81 → −12.81 chain</td>
+      <td>Ryan doesn't defend tenaciously in slightly inferior endgame positions — a cascade of 3 consecutive errors turned a defensible position into a hopeless one. Austin should convert any slight middlegame edge without trading into a "comfortable draw."</td>
+    </tr>
+    <tr>
+      <td><strong>Opening preparation gap (B08 Pirc)</strong></td>
+      <td>CAN-op R8 vs Shayan Charrier (2166)</td>
+      <td>Multiple — 4B/4M/4I in one game</td>
+      <td>1000 (×2), 451</td>
+      <td>−9.92 → −∞</td>
+      <td>Ryan played a B08 Pirc (1...d6 2.d4 Nf6) against a well-prepared opponent and collapsed. This ECO is outside his primary repertoire. Austin's Moscow/Exchange CK weapons don't reach B08, but it confirms Ryan can be destabilized by unfamiliar structures early.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological notes</h3>
 <ul>
@@ -547,24 +568,53 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
 <h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: top 2–3 critical moments from <code>ryanxu-analysis-results.json</code> criticalMoments array<br>
-  Priority events: Canadian Open 2026, Toronto Open 2026, Cherry Blossom 2026<br>
-  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
-</div>
+<h3>Pattern 1 — Tactical blindness from "quiet" position (Toronto Open 2026, R1)</h3>
+<p><em>Black, D12 Slav/QGD, 91.4% acc overall, lost vs Razin Vadim (2352)</em></p>
+<p>Ryan reached a near-equal middlegame (eval −0.22, essentially level) and then played <span class="bad-move">21...Na7??</span> (CPL: 422), dropping the eval to −4.44 immediately. The position looked quiet but contained hidden tactical patterns Ryan missed. This is a recurring theme: Ryan's calculation can fail catastrophically even when the game appears stabilized. <strong>Austin's takeaway:</strong> in any middlegame where Ryan might have a knight maneuver available, create concrete threats first — Ryan may overlook your tactics when focused on his own plan.</p>
+
+<h3>Pattern 2 — Cascading endgame collapse (Canadian Open 2026, R9)</h3>
+<p><em>White, D11 Slav Exchange, 88.8% acc, lost vs Malakhovets Sergey (2198)</em></p>
+<p>Trailing slightly at −2.81 (a defensible but difficult position), Ryan played <span class="bad-move">32.Qh2??</span> (CPL: 338, eval −2.81 → −6.19), immediately followed by <span class="bad-move">33.Ne4??</span> (CPL: 285, → −4.89) and later <span class="bad-move">40.Kxd4??</span> (CPL: 389, → −12.81). Three consecutive errors totaling over 1000 CPL in an endgame position — the classic "resistance fade." Ryan doesn't grind difficult endgames. <strong>Austin's takeaway:</strong> get a small-but-real middlegame edge as White and play for endgame complications; don't simplify to "dead draws" — Ryan may crack under pressure.</p>
+
+<h3>Best game reference: Toronto Open 2026, R3 — 97.6% accuracy (flawless win)</h3>
+<p><em>Black, B90 Sicilian, 97.6% acc, 0 blunders/mistakes/inaccuracies, beat Gao Raymond (2086)</em></p>
+<p>Ryan's ceiling: a flawless 97.6% game as Black in a Sicilian structure (B90). Zero errors. This shows what Ryan can produce when prepared. Austin should not assume Ryan will collapse — when Ryan is in known territory with White-on-the-attack reversed (Ryan Black, comfortable Sicilian), he can play at near-perfect level. <strong>Austin's takeaway:</strong> don't over-rely on Ryan making mistakes. Have a concrete winning plan for when Ryan plays at his best.</p>
 
 <hr class="section-divider">
 
 <!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
 <h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: full per-game accuracy table (35 games, 2023+, movetime-800, 8 threads)<br>
-  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
-  Focus: Canadian Open 2026, Toronto Open 2026, Cherry Blossom 2026, Ontario Open 2025
-</div>
+<p>7 games analyzed (movetime-800, 8 threads) — 2 most recent classical events, pgnlib 2023+ dataset</p>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>Opp%</th><th>ECO</th><th>B/M/I</th><th>Date</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Toronto Open 2026</td><td>R3</td><td>Black</td><td>Gao, Raymond</td><td>2086</td><td><strong>W</strong></td><td><strong>97.6%</strong></td><td>91.2%</td><td>B90</td><td>0/0/0</td><td>2026.09.06</td>
+    </tr>
+    <tr>
+      <td>CAN-op 2026</td><td>R7</td><td>White</td><td>Russell, Wesley</td><td>2014</td><td>D</td><td>91.8%</td><td>91.9%</td><td>E00</td><td>0/1/3</td><td>2026.07.15</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R1</td><td>Black</td><td>Razin, Vadim</td><td>2352</td><td>L</td><td>91.4%</td><td>98.0%</td><td>D12</td><td>1/1/1</td><td>2026.09.05</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R4</td><td>White</td><td>Zhang, Daniel</td><td>2111</td><td>D</td><td>90.8%</td><td>90.4%</td><td>E62</td><td>0/2/3</td><td>2026.09.06</td>
+    </tr>
+    <tr>
+      <td>CAN-op 2026</td><td>R8</td><td>Black</td><td>Shayan, Charrier</td><td>2166</td><td>L</td><td>90.3%</td><td>95.7%</td><td>B08</td><td>4/4/4</td><td>2026.07.16</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026</td><td>R6</td><td>Black</td><td>Plotkin, Mark</td><td>2364</td><td>L</td><td>90.0%</td><td>95.5%</td><td>D03</td><td>0/3/9</td><td>2026.09.07</td>
+    </tr>
+    <tr class="row-danger">
+      <td>CAN-op 2026</td><td>R9</td><td>White</td><td>Malakhovets, Sergey</td><td>2198</td><td>L</td><td><strong>88.8%</strong></td><td>92.9%</td><td>D11</td><td>2/3/5</td><td>2026.07.17</td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-top:8px; font-size:0.85em; color:#57606a;">Analysis: movetime-800, 8 threads, Lichess accuracy formula. White avg: 90.5% (3g) · Black avg: 92.3% (4g) · Overall: 91.5% (7g)</p>
 
 <p style="margin-top:20px; font-size:0.85em; color:#888;">
   <a href="../austin-prep.html">← Prep Index</a> ·
