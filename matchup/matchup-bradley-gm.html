@@ -143,7 +143,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>B46 TAIMANOV EXCHANGE</strong>: Bradley has played 5.Nxc6 bxc6 against Austin's exact 2...e6 move order — Austin must know the B46 structure (doubled c-pawns + bishop pair + open b-file for Black)</li>
       <li><strong>Rating gap: −141</strong> — Bradley is Austin's highest-rated regular Canadian opponent. Expect strong theoretical preparation and tactical sharpness</li>
       <li><strong>Anti-Rossolimo expertise</strong>: Bradley plays both sides of Rossolimo (White B30/B31 and Black B30/B31). He will NOT be surprised by Austin's Rossolimo weapon; prepare for knowledgeable Anti-Rossolimo response</li>
-      <li>Accuracy patterns: <strong>PENDING</strong> — Stockfish analysis running (53 games, 2024+, movetime-800)</li>
+      <li><strong>Accuracy:</strong> avg <strong>90.6%</strong> overall; White 90.2% (27g), Black 91.0% (26g); 72 blunders/53g; best game 98.8% win (Stephan Tossou event R3) · worst 71.8% draw vs Stelmach 1729 (NAYCC R9)</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -154,7 +154,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li>As Black: 17W-12L-12D (41g) — positive Black record too; balanced strong player</li>
       <li>Direct encounter: NAYCC 2023 R7 — Bradley White, B10 Two Knights CK, 1-0 vs Austin (pre-Taimanov era, Austin played Caro-Kann)</li>
       <li>Most recent events: Toronto Open 2026 (Sep 2026), World Youth U16 (Sep 2026), Canadian Open 2026 (Jul 2026)</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Avg accuracy: <strong>90.6%</strong> (53g) · best 98.8% win vs Tossou (Candidates event R3) · worst 71.8% draw vs Stelmach 1729 (NAYCC R9) · Canada Closed 2026: 89.8% (10g) · World Youth 2026: 91.6% (7g)</li>
     </ul>
   </div>
 </div>
@@ -425,54 +425,109 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
 <h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
-  53 games · movetime-800 · 8 threads (2024+, latest 64)<br>
-  Results file: <code>scripts/data/bradley-analysis-results.json</code><br>
-  Fill this section when analysis completes.
+<div class="callout callout-gold">
+  <strong>Accuracy summary (53 games, movetime-800, 2024+):</strong>
+  Overall avg <strong>90.6%</strong> · White 90.2% (27g) · Black 91.0% (26g) · B/M/I: 72/89/240 ·
+  Best single game: 98.8% (win vs Tossou) · Worst: 71.8% (draw vs Stelmach 1729, NAYCC R9) ·
+  Strong vs 2200+ opposition but inconsistent vs lower-rated players.
 </div>
 
-<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<h3>Per-tournament accuracy breakdown (2024+)</h3>
 <table>
   <thead>
-    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Avg Acc%</th><th>B/M/I</th><th>Notes</th></tr>
   </thead>
   <tbody>
+    <tr>
+      <td>Toronto Open 2026</td>
+      <td>0W-0L-1D</td>
+      <td>93.3%</td>
+      <td>1/0/2</td>
+      <td>1 game vs Malakhovets (1921); solid draw</td>
+    </tr>
     <tr class="row-good">
-      <td>NAYCC 2025</td>
-      <td>TBD</td>
-      <td>45 games — large dataset, highest-priority tournament for analysis</td>
-    </tr>
-    <tr>
-      <td>Canada Closed 2026</td>
-      <td>TBD</td>
-      <td>28 games — recent classical tournament; best benchmark for current form</td>
-    </tr>
-    <tr>
-      <td>World Youth U16 2026 (Sep 2026)</td>
-      <td>TBD</td>
-      <td>18 games — most recent tournament; international competition level</td>
-    </tr>
-    <tr>
       <td>Canadian Open 2026</td>
-      <td>TBD</td>
-      <td>15 games</td>
+      <td>1W-1L-3D</td>
+      <td>92.5%</td>
+      <td>6/6/24</td>
+      <td>Best classical tournament; drew Malakar (2302) and Pham Bich Ngoc (2203); critical king-walk blunder vs Lu (R3)</td>
+    </tr>
+    <tr class="row-good">
+      <td>World Youth U16 2026</td>
+      <td>1W-4L-2D</td>
+      <td>91.6%</td>
+      <td>9/7/24</td>
+      <td>High accuracy vs 2200–2365 opposition; 98.1% draw vs Wong (2175); Re1?? collapse vs Smirnov (R10)</td>
+    </tr>
+    <tr>
+      <td>Ontario Open (2025/2026)</td>
+      <td>1W-1L-3D</td>
+      <td>93.1%</td>
+      <td>3/9/12</td>
+      <td>Consistent; drew Zhou Chen (2066), Pitre (2076), Jung (2061)</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Canada Closed 2026</td>
+      <td>2W-4L-4D</td>
+      <td>89.8%</td>
+      <td>13/25/58</td>
+      <td>Worst classical tournament of 2026; R9 vs Terry (2068) loss at 84%; B46 (R1 vs Liu) win at 85.4%; most mistakes per game</td>
+    </tr>
+    <tr>
+      <td>NAYCC (2025)</td>
+      <td>4W-2L-3D</td>
+      <td>88.6%</td>
+      <td>18/12/32</td>
+      <td>Positive W-L record but lowest avg accuracy; R6 vs Muthukumaran: 78% catastrophe (7 blunders); R9 vs Stelmach: 71.8% worst game</td>
+    </tr>
+    <tr>
+      <td>CYCC (2025)</td>
+      <td>5W-2L-0D</td>
+      <td>89.4%</td>
+      <td>7/17/44</td>
+      <td>7 games vs 1283–1857 rated; wins but high mistake count; R2 vs Ivkin only 80%</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Known error patterns (PENDING)</h3>
-<div class="pending">
-  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
-</div>
+<h3>Known error patterns (from Stockfish JSON)</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Example game</th><th>Move / CPL</th><th>Eval swing</th><th>How Austin exploits</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Consecutive endgame king-walk blunders</strong></td>
+      <td>Canadian Open 2026 R3 vs Lu (1959), White, win, 89.9%</td>
+      <td>Mv40 Kd5 CPL:1000, Mv42 Kb6 CPL:1000, Mv44 Ka6 CPL:1000</td>
+      <td>+91.52 → +10.68 → +19.52 → +58.09 (massive swings but still won)</td>
+      <td>Bradley is capable of multiple consecutive king navigation blunders in winning endgames — if Austin reaches a rook or pawn endgame that is objectively drawn, keep fighting: Bradley may mis-route his king. Also watch for endgame over-activation (king walking too far into enemy territory)</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Single-move collapse in drawn endgame</strong></td>
+      <td>World Youth 2026 R10 vs Smirnov (2042), Black, loss, 87.4%</td>
+      <td>Mv61 Re1?? CPL:1000</td>
+      <td>+0.00 → −# (equal → lost in one move)</td>
+      <td>Bradley dropped a completely drawn position into an instant-loss with one rook move at move 61. Psychological note: late-game time pressure or fatigue. If Austin reaches an equal endgame vs Bradley, calculate the late-game carefully; Bradley's endgame technique can spectacularly fail under time/fatigue pressure</td>
+    </tr>
+    <tr>
+      <td><strong>Catastrophic accuracy collapse vs lower-rated</strong></td>
+      <td>NAYCC R6 vs Muthukumaran (1939), Black, loss, 78%; NAYCC R9 vs Stelmach (1729), White, draw, 71.8%</td>
+      <td>7 blunders in R6; 3 blunders in R9</td>
+      <td>Multiple large swings; both games went badly despite favorable rating</td>
+      <td>Bradley has two documented cases of near-crisis against lower-rated players — 78% loss vs 1939, 71.8% draw vs 1729 (Austin's rating range). His play can deteriorate when he may expect an easy win. Austin (1959) may benefit from time pressure and fighting chess — don't capitulate early</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological notes</h3>
 <ul>
-  <li><strong>Strong positive overall record:</strong> 34W-21L-26D (82g) — Bradley is a genuinely strong player who wins more than he loses. Austin must prepare rigorously; this is not a gimme.</li>
-  <li><strong>Both-color strength:</strong> 17W-9L-14D as White AND 17W-12L-12D as Black — balanced, competent in both colors. No exploitable color weakness.</li>
-  <li><strong>Rossolimo expertise (both sides):</strong> Bradley plays Rossolimo as White and defends it as Black. He will recognize Austin's Rossolimo weapon immediately and have prepared responses. Austin must play the Exchange + h4! concrete lines, not rely on "surprise" value.</li>
-  <li><strong>Direct encounter: NAYCC 2023 1-0:</strong> Bradley beat Austin when Austin played Caro-Kann (pre-Taimanov era). That game is irrelevant to current preparation — Austin now plays Taimanov as Black, completely different opening territory.</li>
-  <li><strong>Age gap:</strong> Bradley born 2007 (Austin 2010) — 3 years older, potentially more experienced OTB. Expect mature, controlled play from Bradley under pressure.</li>
+  <li><strong>High accuracy vs strong opposition:</strong> Bradley plays his best chess against rated-higher opponents — 92.5% avg (Canadian Open 2026) vs 2100–2495 field, 98.1% draw vs Wong (2175), 95.7% win vs Pulvirenti (2218). Austin at 1959 is NOT in the "easy win" bracket — Bradley will likely be focused and accurate.</li>
+  <li><strong>Reliability issues vs lower-rated:</strong> 78% loss vs Muthukumaran (1939) and 71.8% draw vs Stelmach (1729) show Bradley can implode when he may expect an easy game. Austin's rating (1959) is in that danger zone — fight hard and Bradley's accuracy may drop to the 78–80% range.</li>
+  <li><strong>Endgame king-safety hazard:</strong> Canadian Open R3 — 3 consecutive king-walk blunders (Kd5-Kb6-Ka6, all CPL:1000) in a won position. Even in winning endgames, Bradley can mis-navigate his king dramatically. Austin should not give up in drawish/lost endgames — wait for the king blunder.</li>
+  <li><strong>One-move collapse in drawn endgames:</strong> World Youth R10 Re1?? went from drawn to losing in one move at move 61. Bradley may be susceptible to extreme fatigue-induced time trouble collapses. Keep pieces on the board and play for complexity in the late endgame.</li>
+  <li><strong>Canada Closed 2026 underperformance:</strong> 2W-4L-4D at 89.8% — his worst tournament of the year despite being a named seed in that field. The opening B46 (Taimanov Exchange, R1 vs Liu, 85.4%) was a win but played inaccurately. This suggests Bradley hasn't fully solved the B46 structure even as White.</li>
+  <li><strong>Direct encounter irrelevant:</strong> NAYCC 2023 Bradley beat Austin in the Caro-Kann (pre-Taimanov era). Bradley has ZERO documented B47/Taimanov White games. His mental model of Austin's repertoire is obsolete — Austin now plays Taimanov 2...e6 which sidesteps everything Bradley prepared for the Caro-Kann encounter.</li>
 </ul>
 
 <hr class="section-divider">
@@ -577,24 +632,152 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
 <h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: top 2–3 critical moments from <code>bradley-analysis-results.json</code> criticalMoments array<br>
-  Priority events: Canada Closed 2026, NAYCC 2025, World Youth 2026<br>
-  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+<h3>Pattern 1: Triple king-walk collapse (Canadian Open 2026 R3 vs Lu, White, 89.9%, Win)</h3>
+<div class="callout callout-danger">
+  Bradley played <strong>Kd5?? (mv40) CPL:1000, Kb6?? (mv42) CPL:1000, Ka6?? (mv44) CPL:1000</strong> — three consecutive king blunders in a won endgame. Eval before first blunder: +91.52 (completely won). After three moves: still winning (+58.09) but with the king catastrophically misplaced. Bradley still won this game — but against a sharper defender the blunders would have cost the point.
+  <br><strong>What this reveals:</strong> Bradley's endgame king activation can go dangerously wrong under time pressure. He over-extends the king in winning positions. Austin should aim for pawn-and-king endgames — Bradley may not calculate the king routes accurately when ahead.
 </div>
+
+<h3>Pattern 2: Drawn-to-lost in one move (World Youth 2026 R10 vs Smirnov 2042, Black, 87.4%, Loss)</h3>
+<div class="callout callout-danger">
+  Bradley played <strong>Re1?? (mv61) CPL:1000</strong> — eval swung from <strong>+0.00 (dead drawn)</strong> to <strong>−# (forced mate)</strong>. Single rook move in an objectively equal endgame handed a full point to Smirnov (2042).
+  <br><strong>What this reveals:</strong> This is arguably the most exploitable single data point. At move 61 — extremely late in a long game — Bradley made a rook move that dropped a draw into an immediate losing position. If Austin can reach a long, complex endgame (60+ moves), Bradley's precision can completely fail under fatigue. Play for 60+ move games; don't simplify into draws early.
+</div>
+
+<h3>Pattern 3: Notable games reference</h3>
+<table>
+  <thead>
+    <tr><th>Type</th><th>Tournament</th><th>Color</th><th>Opponent (Elo)</th><th>Result</th><th>Acc%</th><th>ECO</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>Best game</td>
+      <td>Candidates event R3</td>
+      <td>White</td>
+      <td>Stephan Tossou (0)</td>
+      <td>Win</td>
+      <td>98.8%</td>
+      <td>B11</td>
+      <td>Bradley's ceiling — near-flawless game; Austin must bring maximum accuracy in return</td>
+    </tr>
+    <tr class="row-good">
+      <td>2nd best</td>
+      <td>World Youth 2026 R8</td>
+      <td>Black</td>
+      <td>Wong (2175)</td>
+      <td>Draw</td>
+      <td>98.1%</td>
+      <td>D20</td>
+      <td>High-accuracy draw vs 2175; demonstrates his Black defensive ceiling vs strong opposition</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Worst game</td>
+      <td>NAYCC R9</td>
+      <td>White</td>
+      <td>Stelmach (1729)</td>
+      <td>Draw</td>
+      <td>71.8%</td>
+      <td>B10</td>
+      <td>Drew a 1729 rated player with 3 blunders — worst game in dataset; most likely "easy win" mental trap vs lower-rated</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Collapse vs peer</td>
+      <td>NAYCC R6</td>
+      <td>Black</td>
+      <td>Muthukumaran (1939)</td>
+      <td>Loss</td>
+      <td>78.0%</td>
+      <td>B30</td>
+      <td>7 blunders/5 mistakes — catastrophic collapse vs ~Austin's rating range; B30 Anti-Rossolimo as Black</td>
+    </tr>
+  </tbody>
+</table>
 
 <hr class="section-divider">
 
 <!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
 <h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: full per-game accuracy table (53 games, 2024+, movetime-800, 8 threads)<br>
-  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
-  Focus: Canada Closed 2026, NAYCC 2025, World Youth 2026 (Sep 2026), Canadian Open 2026
-</div>
+<p><em>53 games · movetime-800 · 8 threads · 2024+ from 82-game pgnlib · sorted by date desc</em></p>
+
+<h3>Toronto Open 2026 (Sep 2026) — 1 game · avg 93.3%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>White</td><td>Malakhovets</td><td>1921</td><td>D</td><td>93.3%</td><td>B10</td><td>1/0/2</td></tr>
+  </tbody>
+</table>
+
+<h3>Canadian Open 2026 (Jul 2026) — 5 games · avg 92.5%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R6</td><td>Black</td><td>Malakar</td><td>2302</td><td>D</td><td>92.3%</td><td>D02</td><td>0/1/5</td></tr>
+    <tr class="row-good"><td>R5</td><td>Black</td><td>Pham Bich Ngoc</td><td>2203</td><td>D</td><td>96.0%</td><td>D27</td><td>1/0/2</td></tr>
+    <tr class="row-good"><td>R4</td><td>White</td><td>Xu</td><td>2157</td><td>D</td><td>93.3%</td><td>B53</td><td>0/0/5</td></tr>
+    <tr class="row-danger"><td>R3</td><td>White</td><td>Lu</td><td>1959</td><td>W</td><td>89.9%</td><td>C77</td><td>5/2/4</td></tr>
+    <tr><td>R2</td><td>Black</td><td>Nasuta</td><td>2495</td><td>L</td><td>91.2%</td><td>B31</td><td>0/3/8</td></tr>
+  </tbody>
+</table>
+
+<h3>World Youth U16 2026 (Sep 2026) — 7 games · avg 91.6%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-danger"><td>R10</td><td>Black</td><td>Smirnov</td><td>2042</td><td>L</td><td>87.4%</td><td>D02</td><td>2/2/5</td></tr>
+    <tr><td>R9</td><td>White</td><td>Ganci</td><td>2129</td><td>L</td><td>88.8%</td><td>B30</td><td>1/0/2</td></tr>
+    <tr class="row-good"><td>R8</td><td>Black</td><td>Wong</td><td>2175</td><td>D</td><td>98.1%</td><td>D20</td><td>0/0/0</td></tr>
+    <tr><td>R7</td><td>White</td><td>Talgatov</td><td>2365</td><td>L</td><td>85.7%</td><td>C44</td><td>1/1/6</td></tr>
+    <tr><td>R6</td><td>Black</td><td>Federer</td><td>2355</td><td>L</td><td>88.8%</td><td>B31</td><td>0/2/7</td></tr>
+    <tr class="row-good"><td>R5</td><td>White</td><td>BREUIL</td><td>2282</td><td>D</td><td>97.0%</td><td>—</td><td>0/1/0</td></tr>
+    <tr class="row-good"><td>R4</td><td>Black</td><td>PULVIRENTI</td><td>2218</td><td>W</td><td>95.7%</td><td>—</td><td>5/1/4</td></tr>
+  </tbody>
+</table>
+
+<h3>Canada Closed 2026 — 10 games · avg 89.8%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-danger"><td>R9</td><td>Black</td><td>Terry</td><td>2068</td><td>L</td><td>84.0%</td><td>A30</td><td>1/8/17</td></tr>
+    <tr><td>R8</td><td>White</td><td>Kola</td><td>2064</td><td>D</td><td>93.8%</td><td>B53</td><td>0/0/2</td></tr>
+    <tr><td>R7</td><td>White</td><td>Dhaliwal</td><td>2162</td><td>D</td><td>93.5%</td><td>B53</td><td>0/3/4</td></tr>
+    <tr class="row-danger"><td>R6</td><td>Black</td><td>Genzling</td><td>2045</td><td>D</td><td>92.6%</td><td>B30</td><td>8/3/8</td></tr>
+    <tr><td>R5</td><td>White</td><td>Wang</td><td>2080</td><td>D</td><td>93.7%</td><td>B31</td><td>0/1/1</td></tr>
+    <tr><td>R4</td><td>Black</td><td>Wu</td><td>2149</td><td>L</td><td>89.5%</td><td>B31</td><td>1/0/4</td></tr>
+    <tr><td>R4.15</td><td>Black</td><td>Wu</td><td>1570</td><td>L</td><td>89.0%</td><td>B31</td><td>1/0/6</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Yin</td><td>2098</td><td>W</td><td>86.7%</td><td>B23</td><td>0/4/9</td></tr>
+    <tr class="row-danger"><td>R2</td><td>White</td><td>Doknjas</td><td>2230</td><td>L</td><td>90.1%</td><td>B30</td><td>1/2/1</td></tr>
+    <tr><td>R1</td><td>White</td><td>Liu</td><td>2100</td><td>W</td><td>85.4%</td><td>B46</td><td>1/4/6</td></tr>
+  </tbody>
+</table>
+
+<h3>NAYCC 2025 — 9 games · avg 88.6%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-danger"><td>R9</td><td>White</td><td>Stelmach</td><td>1729</td><td>D</td><td>71.8%</td><td>B10</td><td>3/0/0</td></tr>
+    <tr class="row-good"><td>R8</td><td>Black</td><td>Wu</td><td>1926</td><td>W</td><td>96.6%</td><td>B30</td><td>2/1/8</td></tr>
+    <tr><td>R7</td><td>White</td><td>Vyas</td><td>?</td><td>W</td><td>93.1%</td><td>C43</td><td>0/1/4</td></tr>
+    <tr class="row-danger"><td>R6</td><td>Black</td><td>Muthukumaran</td><td>1939</td><td>L</td><td>78.0%</td><td>B30</td><td>7/5/9</td></tr>
+    <tr><td>R5</td><td>White</td><td>Liu</td><td>2136</td><td>L</td><td>89.8%</td><td>B30</td><td>1/1/2</td></tr>
+    <tr><td>R4</td><td>Black</td><td>Qian</td><td>1967</td><td>W</td><td>83.7%</td><td>D27</td><td>4/2/3</td></tr>
+    <tr><td>R3</td><td>White</td><td>Kurup</td><td>2022</td><td>D</td><td>93.5%</td><td>B43</td><td>1/2/1</td></tr>
+    <tr class="row-good"><td>R2</td><td>Black</td><td>Zhang</td><td>1985</td><td>D</td><td>95.7%</td><td>B33</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>R1</td><td>White</td><td>Yu</td><td>?</td><td>W</td><td>95.6%</td><td>C55</td><td>0/0/4</td></tr>
+  </tbody>
+</table>
+
+<h3>Ontario Open — 5 games · avg 93.1%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R5</td><td>White</td><td>Zhou Chen</td><td>2066</td><td>D</td><td>95.4%</td><td>B11</td><td>0/0/0</td></tr>
+    <tr><td>R6</td><td>Black</td><td>Pitre</td><td>2076</td><td>W</td><td>93.5%</td><td>D02</td><td>2/3/4</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Jung</td><td>2061</td><td>D</td><td>90.6%</td><td>A00</td><td>0/2/3</td></tr>
+    <tr><td>R2</td><td>White</td><td>Dukic</td><td>2360</td><td>L</td><td>88.1%</td><td>C41</td><td>1/4/5</td></tr>
+    <tr class="row-good"><td>R1</td><td>Black</td><td>Ivanchuk</td><td>2119</td><td>D</td><td>98.0%</td><td>B22</td><td>0/0/0</td></tr>
+  </tbody>
+</table>
 
 <p style="margin-top:20px; font-size:0.85em; color:#888;">
   <a href="../austin-prep.html">← Prep Index</a> ·
