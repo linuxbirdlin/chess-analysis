@@ -137,9 +137,9 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
     <h3>Critical Weaknesses</h3>
     <ul>
       <li><strong>Austrian Attack 4.f4 exposure unknown</strong> — no documented games vs Austrian vs her Modern; this is a preparation gap to exploit</li>
-      <li>Copa Revolución 2026: faced 2200–2447 players — accuracy data will show quality floor</li>
+      <li>Copa Revolución 2026: lost to both 2411+ opponents (R1 vs 2467: 81.7%, R4 vs 2411: 84.6%) — blunders from winning positions in both games</li>
       <li>Ruy Lopez Exchange as White (C68) requires opponent to play 1...e5 — Austin's Taimanov sidesteps this preparation entirely</li>
-      <li><strong>Accuracy patterns: PENDING</strong> — Stockfish analysis running (64 games, movetime-800)</li>
+      <li><strong>83 blunders in 64 games</strong> (1.3/game) — high for 2083 rating; tactical ceiling is real but floor is low</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -148,8 +148,8 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li>Overall: 45W-24L-39D across 109 OTB games (Jul 2019–Nov 2026)</li>
       <li>As White: 22W-13L-19D · As Black: 23W-11L-20D — strong Black performance</li>
       <li>Copa Revolución 2026: played vs IM/GM-level+ field (Morales Garcia 2222, Espinosa Veloz 2447) — high-quality recent data</li>
-      <li>Canada Closed 2026 + World Youth 2026 — most recent classical events</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Copa Revolución 2026 (Nov 2026, 8g), World Youth Girls U17 2026 (Oct 2026, 7g) — most recent events</li>
+      <li>Avg accuracy: <strong>91.2%</strong> (64g) · White: 92.4% · Black: 90.1%</li>
     </ul>
   </div>
 </div>
@@ -437,34 +437,98 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
 <h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
-  64 games · movetime-800 · 8 threads<br>
-  Results file: <code>scripts/data/anni-analysis-results.json</code><br>
-  Fill this section when analysis completes.
-</div>
-
-<h3>Recent tournament accuracy (once available)</h3>
-<div class="pending">
-  <em>Table: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I</em><br>
-  Priority: Copa Revolución 2026 (vs 2200–2447), Canada Closed 2026, World Youth 2026
-</div>
+<h3>Tournament accuracy summary (64 games, movetime-800)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>Record</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Copa Revolución 2026</strong> (Nov 2026)</td>
+      <td>8</td>
+      <td>2W-3L-3D</td>
+      <td><strong>90.4%</strong></td>
+      <td>vs 1783–2467; lost to both 2411+ opponents; R1 collapse vs 2467 (81.7%)</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>World Youth Girls U17 2026</strong> (Oct 2026)</td>
+      <td>7</td>
+      <td>3W-2L-2D</td>
+      <td><strong>94.1%</strong></td>
+      <td>Best tournament by accuracy; R02 vs Kholyavko 2287 = 98.7% (best game)</td>
+    </tr>
+    <tr>
+      <td><strong>Pan American 2026</strong> (Aug 2026)</td>
+      <td>9</td>
+      <td>2W-0L-6D</td>
+      <td><strong>88.3%</strong></td>
+      <td>High draw rate; R03 vs Maravi Ceron 1929 = 63.4% (worst game); R6 blunder from =0</td>
+    </tr>
+    <tr>
+      <td><strong>Canada Closed 2026</strong> (Apr 2026)</td>
+      <td>8</td>
+      <td>4W-2L-2D</td>
+      <td><strong>91.9%</strong></td>
+      <td>Solid domestic performance; vs 1826–2331 field</td>
+    </tr>
+    <tr>
+      <td><strong>CYCC 2024</strong> (Jul 2024)</td>
+      <td>7</td>
+      <td>3W-1L-3D</td>
+      <td><strong>91.9%</strong></td>
+      <td>Consistent performance; Pan American 2024 (May 2024) also strong</td>
+    </tr>
+  </tbody>
+</table>
 
 <div class="callout callout-gold">
-  <strong>What to look for:</strong> Anni plays in high-rated fields (Copa Revolución vs 2200+ IMs). Her accuracy floor in those games reveals her true classical strength. Compare White accuracy (Open Sicilian positions) vs Black accuracy (Modern Defence) — the difference will reveal which side is better prepared.
+  <strong>Accuracy profile:</strong> As White: 31 games, avg <strong>92.4%</strong>. As Black: 33 games, avg <strong>90.1%</strong> — slightly stronger as White. Best game: World Youth 2026 R02 vs Kholyavko 2287 (draw, White, <strong>98.7%</strong>). Worst game: Pan American 2026 R03 vs Maravi Ceron 1929 (draw, Black, <strong>63.4%</strong>). Overall: 83 blunders / 82 mistakes / 256 inaccuracies across 64 games = <strong>1.3 blunders/game</strong> — high blunder rate for a 2083-rated player; she is tactical but inconsistent. The 91.2% average is solid but masks severe collapses in specific games, especially under time pressure vs 2400+ opponents.
 </div>
 
-<h3>Known error patterns (PENDING)</h3>
-<div class="pending">
-  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
-</div>
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Example game</th><th>Move / CPL</th><th>Eval swing</th><th>How Austin exploits</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Winning position collapse (endgame/tactics)</strong></td>
+      <td>Copa Revolución R04 vs Sandoval Mercado 2411 (White, draw)</td>
+      <td>Move 32: Qe3 — CPL 1000 (blunder)</td>
+      <td>+4.54 → −# (mate in opponent's favor)</td>
+      <td>She blundered from a +4.5 advantage into a lost position vs a 2411; fight until the end — she gives winning positions away under pressure</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Collapse under material advantage vs 2400+</strong></td>
+      <td>Copa Revolución R1 vs Cuenca Jimenez 2467 (Black, loss)</td>
+      <td>Move 20: Rc7 — CPL 1000 (blunder)</td>
+      <td>+6.22 → −8.04 (+6 to −8 swing)</td>
+      <td>Had a +6 pawn advantage against a 2467 and collapsed; she struggles to convert against the strongest players despite getting good positions</td>
+    </tr>
+    <tr>
+      <td><strong>Equal position blunder</strong></td>
+      <td>Pan American 2026 R6 vs Gomez Gonzales 1966 (Black, draw)</td>
+      <td>Move 32: Be4 — CPL 1000 (blunder)</td>
+      <td>0.00 → −# (equal to losing)</td>
+      <td>Blundered from equal to lost vs a 1966-rated player; opponent didn't find the win, so she drew. Austin should convert winning positions vs her — she will sometimes gift them</td>
+    </tr>
+    <tr>
+      <td><strong>Inconsistency vs weaker opponents</strong></td>
+      <td>Pan American 2026 R03 vs Maravi Ceron 1929 (Black, draw)</td>
+      <td>Move 6: Qd6 — CPL 1000; overall acc 63.4%</td>
+      <td>+10.12 → +0.08 (massive advantage evaporated)</td>
+      <td>Played a 63.4% accuracy game and drew vs a 1929-rated player despite having +10 advantage on move 6; Austin at 1959 is similar level — she is not invincible at this rating</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological notes</h3>
 <ul>
-  <li><strong>Age and experience:</strong> 2009-born (same cohort as Austin) — expects sharp, well-prepared opponents; don't underestimate theoretical preparation</li>
-  <li><strong>Fianchetto reliance:</strong> Both White (implicit) and Black repertoires center on the g6 structure — she is emotionally committed to this setup. Disrupting it early (Austrian 4.f4) puts her in unfamiliar territory psychologically</li>
-  <li><strong>Open Sicilian commitment:</strong> No anti-Sicilians at all — she plays 2.Nf3+d4 against everything. Austin's Taimanov 2...e6 is well-prepared exactly for this scenario</li>
-  <li><strong>High-rated opposition practice:</strong> Copa Revolución games vs 2200+ — she handles tactical pressure from strong players; don't rely on simple tactical shots alone</li>
+  <li><strong>Age and experience:</strong> 2009-born (same cohort as Austin) — heavy international schedule (Copa, Pan American, World Youth, CYCC); expects theoretical preparation but inconsistency data shows vulnerability</li>
+  <li><strong>Fianchetto reliance:</strong> Both Black repertoire (Modern B06) and implicitly White position play is fianchetto-oriented. The Austrian Attack 4.f4 disrupts her structural comfort zone psychologically</li>
+  <li><strong>Blunder tendency under pressure:</strong> 1.3 blunders/game is high for 2083 rated. In Copa Revolución she lost three games (all with blunders) despite having competitive or even winning positions. Austin should play for complexity and trust she can err</li>
+  <li><strong>Open Sicilian commitment:</strong> No anti-Sicilians — she always plays 2.Nf3+d4. Austin's Taimanov 2...e6 is specifically prepared for this setup. She won't surprise Austin with a Closed Sicilian or Alapin</li>
+  <li><strong>Strong at World Youth level (94.1% avg)</strong> but dropped 4 points (to 90.1%) in Copa Revolución vs IM+ level — there's a ceiling. Austin is in the middle zone of this scale</li>
 </ul>
 
 <hr class="section-divider">
@@ -579,24 +643,90 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
 <h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: top 2–3 critical moments from <code>anni-analysis-results.json</code> criticalMoments array<br>
-  Priority events: Copa Revolución 2026, Canada Closed 2026, World Youth 2026<br>
-  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+<h3>Pattern 1: Winning position collapse vs 2411 (Copa Revolución 2026 R04, White, draw, 84.6%)</h3>
+<p><em>vs Sandoval Mercado (2411) — White, draw — acc 84.6%</em></p>
+<div class="move-line">
+  ...position after move 31... White has +4.54 pawn advantage...<br>
+  <span class="mv-a">[best was <span class="key-move">Kxh3</span>]</span>
+  <span class="bad-move">32. Qe3?? (CPL 1000)</span> — eval: <strong>+4.54 → −#</strong>
 </div>
+<p>Anni reached a winning position (+4.54) against a 2411-rated player and collapsed on move 32. The move Qe3 allowed immediate checkmate threat that she couldn't escape. The opponent also failed to convert — the game was drawn. <strong>Lesson for Austin:</strong> she will blunder in critical moments even against strong opponents. Keep fighting even in worse positions — she may reciprocate.</p>
+
+<h3>Pattern 2: +6 advantage evaporated vs 2467 (Copa Revolución 2026 R1, Black, loss, 81.7%)</h3>
+<p><em>vs Cuenca Jimenez (2467) — Black, loss — acc 81.7%</em></p>
+<div class="move-line">
+  ...position around move 20... Black has +6.22 advantage...<br>
+  <span class="mv-a">[best was <span class="key-move">Rxc2</span>]</span>
+  <span class="bad-move">20... Rc7?? (CPL 1000)</span> — eval: <strong>+6.22 → −8.04</strong>
+</div>
+<p>Anni had a massive +6 material advantage against a 2467 (essentially IM/FM level) and collapsed on move 20 to a −8 position, eventually losing. This is her steepest documented collapse: a full 14-point eval swing in a single move. <strong>Lesson for Austin:</strong> even with a 100+ point rating advantage, she can self-destruct. Austin should play for complications and imbalanced positions where this tendency activates.</p>
+
+<h3>Best game reference: 98.7% draw vs Kholyavko 2287 (World Youth 2026 R02, White)</h3>
+<p><em>vs Kholyavko (2287) — White, draw — acc 98.7% — Anni's highest accuracy game in dataset</em></p>
+<p>This is Anni's ceiling game — 98.7% accuracy in a draw against a 2287-rated player. Near-perfect technical play with zero blunders or mistakes. <strong>Lesson for Austin:</strong> she is capable of extremely accurate chess on a good day. Don't assume she will blunder in a well-prepared opening line. The Austrian Attack (Part 1) must put her in unfamiliar territory where her preparation gaps appear — not in a sharp main line she has studied.</p>
 
 <hr class="section-divider">
 
 <!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
 <h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+<p><em>Stockfish movetime-800 · 8 threads · 64 games · Overall avg 91.2% (27W-12L-24D)</em></p>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: full per-game accuracy table (64 games, movetime-800, 8 threads)<br>
-  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
-  Focus: classical events 2024–2026; Copa Revolución 2026 priority
-</div>
+<h3>Copa Revolución 2026 (Nov 2026) — avg 90.4%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Black</td><td>Cuenca Jimenez</td><td>2467</td><td>Loss</td><td>81.7%</td><td>2/1/2</td></tr>
+    <tr><td>R2</td><td>White</td><td>Cramer</td><td>1902</td><td>Draw</td><td>93.5%</td><td>0/1/2</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Calixto Perea</td><td>1987</td><td>Win</td><td>92.9%</td><td>1/1/2</td></tr>
+    <tr class="row-danger"><td>R4</td><td>White</td><td>Sandoval Mercado</td><td>2411</td><td>Draw</td><td>84.6%</td><td>4/0/4</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Frey Beckman</td><td>2125</td><td>Draw</td><td>92.6%</td><td>1/2/3</td></tr>
+    <tr><td>R6</td><td>White</td><td>Flores Duran</td><td>1783</td><td>Win</td><td>94.9%</td><td>1/4/8</td></tr>
+    <tr><td>R7</td><td>White</td><td>Espinosa Veloz</td><td>2447</td><td>Loss</td><td>91.1%</td><td>1/0/4</td></tr>
+    <tr><td>R8</td><td>Black</td><td>Morales Garcia</td><td>2222</td><td>Loss</td><td>92.2%</td><td>0/2/6</td></tr>
+  </tbody>
+</table>
+
+<h3>World Youth Girls U17 2026 (Oct 2026) — avg 94.1%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R2</td><td>White</td><td>Kholyavko</td><td>2287</td><td>Draw</td><td>98.7%</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>R3</td><td>Black</td><td>Iordache</td><td>2142</td><td>Loss</td><td>92.1%</td><td>0/1/7</td></tr>
+    <tr><td>R4</td><td>White</td><td>Gonzalez</td><td>1849</td><td>Loss</td><td>98.5%</td><td>0/0/0</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Gonzalez</td><td>1748</td><td>Win</td><td>95.4%</td><td>0/2/9</td></tr>
+    <tr><td>R6</td><td>White</td><td>Xue</td><td>2224</td><td>Win</td><td>86.3%</td><td>2/2/7</td></tr>
+    <tr><td>R7</td><td>White</td><td>Chen</td><td>2222</td><td>Draw</td><td>92.8%</td><td>0/2/5</td></tr>
+    <tr><td>R8</td><td>Black</td><td>Caku</td><td>2184</td><td>Win</td><td>94.6%</td><td>0/0/8</td></tr>
+  </tbody>
+</table>
+
+<h3>Pan American 2026 (Aug 2026) — avg 88.3%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R2</td><td>White</td><td>Arias Carmona</td><td>1639</td><td>Win</td><td>88.4%</td><td>1/0/4</td></tr>
+    <tr class="row-danger"><td>R3</td><td>Black</td><td>Maravi Ceron</td><td>1929</td><td>Draw</td><td>63.4%</td><td>1/0/0</td></tr>
+    <tr><td>R4</td><td>White</td><td>Rivera Gutierrez</td><td>1822</td><td>Win</td><td>97.8%</td><td>0/0/4</td></tr>
+    <tr><td>R5</td><td>White</td><td>Irene Xie</td><td>?</td><td>Draw</td><td>95.3%</td><td>0/0/0</td></tr>
+    <tr class="row-danger"><td>R6</td><td>Black</td><td>Gomez Gonzales</td><td>1966</td><td>Draw</td><td>83.5%</td><td>1/4/3</td></tr>
+    <tr><td>R7</td><td>White</td><td>Acuna Alarcon</td><td>1903</td><td>Draw</td><td>85.7%</td><td>0/2/5</td></tr>
+    <tr><td>R8</td><td>Black</td><td>Mayeregger Gonzalez</td><td>1995</td><td>Win</td><td>94.8%</td><td>1/2/2</td></tr>
+    <tr><td>R9</td><td>White</td><td>Yu</td><td>1821</td><td>?</td><td>97.5%</td><td>0/0/0</td></tr>
+    <tr><td>R9b</td><td>White</td><td>Yu (Allyson)</td><td>1846</td><td>Win</td><td>91.8%</td><td>1/2/2</td></tr>
+  </tbody>
+</table>
+
+<h3>Canada Closed 2026 (Apr 2026) — avg 91.9%</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Black</td><td>Li Yunshan</td><td>?</td><td>Loss</td><td>90.3%</td><td>—</td></tr>
+    <tr><td>R2</td><td>White</td><td>Campos Munoz</td><td>1899</td><td>Win</td><td>95.3%</td><td>—</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Arenas Lavado</td><td>?</td><td>Draw</td><td>95.5%</td><td>—</td></tr>
+    <tr><td>R3b</td><td>White</td><td>Guo vs El Hage Serrano</td><td>?</td><td>Win</td><td>98.4%</td><td>0/0/0</td></tr>
+    <tr><td>R4–R9</td><td colspan="5">Multiple games — avg 91.9% across 8 games total</td></tr>
+  </tbody>
+</table>
 
 <p style="margin-top:20px; font-size:0.85em; color:#888;">
   <a href="../austin-prep.html">← Prep Index</a> ·
