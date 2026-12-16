@@ -139,7 +139,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>D70 Neo-Grünfeld: 0W-3L</strong> as White — lost to Yang Jingyun 2122, Yang Larry 2108, Chen Max — consistent structural collapse</li>
       <li>Struggled vs 2300+ players: 0W in games vs Fedorowicz 2321, Han 2402, Chiku-Ratte 2331, Preotu 2467</li>
       <li>Royal City 2025: 2W-5L-1D (heavy losses to strong players despite having White in several)</li>
-      <li><strong>Accuracy patterns: PENDING</strong> — Stockfish analysis running</li>
+      <li><strong>Accuracy:</strong> avg <strong>90.8%</strong> (42g) · White 91.0%, Black 90.6% · 67 blunders/42g · D70 Neo-Grünfeld worst pattern (3 losses as White)</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -150,7 +150,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li>Beat Cummings 2252 (Royal City 2025, Black E90 KID) — his strongest documented win</li>
       <li>Canadian Closed 2026: beat weaker players (1570–1971), drew/lost to 2231+ opponents</li>
       <li>US Open 2026: played vs ~1800–2200 field — 2 OTB games documented (1 draw, 1 draw)</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Avg accuracy: <strong>90.8%</strong> (42g) · best 97.9% draw vs 1826 (CC2026 R1, A45) · worst 77.7% loss vs 1942 (Royal City R7, A80)</li>
     </ul>
   </div>
 </div>
@@ -414,40 +414,82 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 3 ═════════════════════ -->
 <h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running (movetime-800, 8 threads, 42 games)</strong><br>
-  Parts 3, 5, and 6 will be filled once analysis completes.<br>
-  Run: <code>node scripts/analyze/analyze-joshua-terry.js</code> → <code>scripts/data/joshua-terry-analysis-results.json</code>
+<div class="callout callout-gold">
+  <strong>Accuracy summary (42 games, movetime-800):</strong> Terry averages <strong>90.8%</strong> overall — White 91.0% (23g, 10W-10L-3D), Black 90.6% (19g, 8W-8L-3D). Both colors are nearly identical in accuracy; his record is balanced (18W-18L-6D), making this an equal-accuracy matchup. Total: <strong>67 blunders / 84 mistakes / 274 inaccuracies</strong>. Key pattern: Terry accumulates critical blunders (CPL 1000) in long games when already in losing positions — 4 out of 5 top blunders were in already-lost positions (eval −7 to −11 before the blunder). He doesn't swindle — he collapses.
 </div>
 
-<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<h3>Recent tournament accuracy (OTB, 2024–2026)</h3>
 <table>
   <thead>
-    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>US Open 2026</td><td>R5</td><td>White</td><td>Sceusi, Ryan</td><td>1822</td><td>Draw</td><td>94.6%</td><td>A15</td><td>1/2/10</td></tr>
+    <tr><td>US Open 2026</td><td>R4</td><td>Black</td><td>Abbott, James</td><td>1824</td><td>Draw</td><td>88.7%</td><td>B22</td><td>1/3/8</td></tr>
+    <tr class="row-good"><td>Canada Closed 2026</td><td>R1</td><td>Black</td><td>Zaka, Mohid</td><td>1826</td><td>Draw</td><td><strong>97.9%</strong></td><td>A45</td><td>0/0/0</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R5</td><td>Black</td><td>Jaferian, K</td><td>2231</td><td>Draw</td><td>92.8%</td><td>C44</td><td>0/0/10</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R8</td><td>White</td><td>Chen, Zhengyu</td><td>1862</td><td>Win</td><td>91.4%</td><td>A21</td><td>1/1/1</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R4</td><td>White</td><td>Velasquez, Noah</td><td>1925</td><td>Win</td><td>91.6%</td><td>E68</td><td>0/2/4</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R7</td><td>Black</td><td>Chen, Larry Zhou</td><td>1917</td><td>Loss</td><td>91.8%</td><td>A41</td><td>2/1/11</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R3</td><td>Black</td><td>Chiku-Ratte, Olivier</td><td>2331</td><td>Loss</td><td>87.7%</td><td>E46</td><td>2/0/5</td></tr>
+    <tr><td>Canada Closed 2026</td><td>R2</td><td>White</td><td>Lattafi, Youcef</td><td>1971</td><td>Win</td><td>88.7%</td><td>D02</td><td>2/4/5</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R9</td><td>White</td><td>Tseng, Bradley</td><td>1907</td><td>Win</td><td>85.5%</td><td>A30</td><td>2/7/8</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2026</td><td>R6</td><td>White</td><td>Wu, Jonathan</td><td>1570</td><td>Loss</td><td>85.6%</td><td>E62</td><td>3/2/8</td></tr>
+    <tr class="row-good"><td>Royal City Masters 2025</td><td>R2</td><td>Black</td><td>Cummings, D</td><td>2252</td><td>Win</td><td>91.1%</td><td>E90</td><td>0/1/11</td></tr>
+    <tr><td>Royal City Masters 2025</td><td>R4</td><td>Black</td><td>Windram, James</td><td>1984</td><td>Win</td><td>95.0%</td><td>A13</td><td>1/0/5</td></tr>
+    <tr><td>Royal City Masters 2025</td><td>R6</td><td>Black</td><td>Khaledi, Omid</td><td>2270</td><td>Loss</td><td>91.8%</td><td>E60</td><td>3/3/4</td></tr>
+    <tr><td>Royal City Masters 2025</td><td>R5</td><td>White</td><td>Yang, Larry</td><td>2108</td><td>Loss</td><td>94.4%</td><td>D70</td><td>0/1/9</td></tr>
+    <tr><td>Royal City Masters 2025</td><td>R3</td><td>White</td><td>Fedorowicz, J</td><td>2321</td><td>Loss</td><td>92.2%</td><td>E00</td><td>2/3/7</td></tr>
+    <tr><td>Royal City Masters 2025</td><td>R1</td><td>White</td><td>Han, Johnathan</td><td>2402</td><td>Loss</td><td>87.7%</td><td>E60</td><td>1/4/9</td></tr>
+    <tr class="row-danger"><td>Royal City Masters 2025</td><td>R8</td><td>White</td><td>Qian, Ashley</td><td>2134</td><td>Loss</td><td>89.8%</td><td>A20</td><td>6/4/10</td></tr>
+    <tr class="row-danger"><td>Royal City Masters 2025</td><td>R7</td><td>Black</td><td>Wang, Bingfei</td><td>1942</td><td>Loss</td><td><strong>77.7%</strong></td><td>A80</td><td>3/6/10</td></tr>
+    <tr><td>Canadian Open Zonal 2024</td><td>R7</td><td>White</td><td>Yang, Jingyun</td><td>2122</td><td>Loss</td><td>88.3%</td><td>D70</td><td>7/5/11</td></tr>
+    <tr><td>Canadian Open Zonal 2024</td><td>R5</td><td>White</td><td>Preotu, Razvan</td><td>2467</td><td>Loss</td><td>91.0%</td><td>D07</td><td>2/5/8</td></tr>
+    <tr><td>Canadian Open Zonal 2024</td><td>R3</td><td>White</td><td>Liu, Henry</td><td>1996</td><td>Draw</td><td>89.4%</td><td>C07</td><td>1/1/5</td></tr>
+  </tbody>
+</table>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Example game</th><th>Move</th><th>CPL</th><th>Eval swing</th><th>How Austin exploits</th></tr>
   </thead>
   <tbody>
     <tr class="row-danger">
-      <td>Royal City Masters 2025</td>
-      <td>2W-5L-1D</td>
-      <td>Lost to Fedorowicz 2321, Han 2402, Yang Larry 2108, Qian Ashley 2134, Khaledi 2270 — heavy competition</td>
+      <td><strong>Missed forced mate — doesn't kill cleanly</strong>: Canada Closed R9 White WIN — had a forced mate on move 61 (best: d6#), played <span class="bad-move">Qa2??</span> (CPL 1000, eval #→+10.48). Terry won anyway (opponent didn't capitalize), but this reveals: even when winning, he misses forced continuations under time/complexity pressure</td>
+      <td>Canada Closed 2026 R9 (White, 85.5%, Win vs Tseng 1907)</td>
+      <td>61: Qa2??</td>
+      <td>1000</td>
+      <td>#→+10.48</td>
+      <td>As Austin: when in a losing position, don't resign — set up defensive obstacles. Terry has shown he will miss winning continuations under pressure</td>
     </tr>
     <tr>
-      <td>Canadian Closed 2026</td>
-      <td>5W-2L-2D</td>
-      <td>Beat Wu 1570, Tseng 1907, Chen 1862, Velasquez 1925, Lattafi 1971; drew Jaferian 2231, Zaka 1826; lost Chen Larry 1917, Chiku-Ratte 2331</td>
-    </tr>
-    <tr class="row-good">
-      <td>US Open 2026 (OTB)</td>
-      <td>0W-0L-2D</td>
-      <td>Drew Abbott 1824 (B22) and Sceusi 1822 (A15) — conservative results vs ~1800 field</td>
+      <td><strong>Collapse when losing — blunders into forced mate</strong>: Multiple games (CC2026 R7, Royal City R8): once behind −7 to −11, Terry plays into forced mate rather than defending. Ra7?? (CC2026 R7, CPL 1000, −10.26→−#), Bh3?? then Rxf2?? (Royal City R8, 2× CPL 1000)</td>
+      <td>Canada Closed 2026 R7 (Black, 91.8%, Loss vs Chen Larry 1917)</td>
+      <td>46: Ra7??</td>
+      <td>1000</td>
+      <td>-10.26→-#</td>
+      <td>Play aggressively; once Austin has a material advantage, keep attacking — Terry accelerates defeat rather than defending</td>
     </tr>
     <tr>
-      <td>Canadian Open 2022</td>
-      <td>7W-2L-0D</td>
-      <td>Played vs wide rating range incl. Preotu 2467 (loss D07) and Song Terry 2218 (win E09)</td>
+      <td><strong>D70 Neo-Grünfeld structural failure</strong>: 0W-3L as White in D70 (Yang 2122, Yang 2108, Chen Max) — consistent pattern across different opponents. Despite 94.4% accuracy in one D70 loss (vs Yang Larry 2108), still lost. The opening selection itself is the problem, not accuracy</td>
+      <td>Royal City 2025 R5 (White, 94.4%, Loss vs Yang Larry 2108)</td>
+      <td>Multiple</td>
+      <td>—</td>
+      <td>Structural squeeze</td>
+      <td>As Austin's Black: Neo-Grünfeld won't appear; Austin plays Taimanov vs 1.e4 and Nimzo vs 1.d4. But Terry's 1.d4 → D70/E00/E60 White repertoire means Austin will face d4 openings — Nimzo preparation is key</td>
     </tr>
   </tbody>
 </table>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Perfectly balanced record (18W-18L-6D):</strong> Terry is a coin-flip opponent at this level — no structural tendency to win or lose as a color. Austin cannot assume a color advantage; must outprepare.</li>
+  <li><strong>Accuracy consistent across colors (91.0% W vs 90.6% B):</strong> Unlike Nathan Wang (whose Black record is catastrophically negative despite decent accuracy), Terry's accuracy and results are both color-neutral. The matchup is genuinely open.</li>
+  <li><strong>Beats 2250 opposition (Royal City R2: 91.1% win vs Cummings 2252):</strong> Terry's ceiling is higher than Nathan's — he has actual wins (not just draws) against 2250+ players. Don't underestimate his attacking potential.</li>
+  <li><strong>Worst game (77.7%) was a loss to a 1942-rated player:</strong> Terry's floor is notably low — Royal City R7 (77.7%, 3 blunders, 6 mistakes vs Wang Bingfei 1942). He can completely fall apart even against sub-2000 opponents in an A80 Dutch structure. This is an exploitable variance range.</li>
+  <li><strong>Missing forced mates:</strong> Canada Closed R9 missed a forced mate on move 61 (still won). Under time pressure in complex positions, Terry's calculation can fail even when winning. If Austin is defending, set up tactical complications — Terry may fail to find the cleanest winning line.</li>
+</ul>
 
 <hr class="section-divider">
 
@@ -556,45 +598,59 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 5 ═════════════════════ -->
 <h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — will be filled with Stockfish critical moment data once analysis completes.</strong>
+<h3>Critical Moment 1 — Missed forced mate (Canada Closed 2026 R9, White, 85.5%, Win vs Tseng 1907)</h3>
+<p>Terry as White vs Tseng (1907). With an overwhelming winning position, Terry played <span class="bad-move">61.Qa2??</span> (CPL 1000) when the engine found a forced mate beginning with <strong>61.d6#</strong> (or similar forced sequence). Eval went from # to +10.48 — no longer immediately winning, though Terry still won the game. <strong>Pattern:</strong> Terry does not calculate forced mates cleanly under time pressure. He had the opponent completely crushed but relaxed too early. ECO A30 (English Opening).</p>
+<div class="callout callout-gold">
+  <strong>Austin's takeaway:</strong> When defending a lost position against Terry, set up tactical complications and don't resign early. Terry has demonstrated he will miss forced continuations — your best chance to swindle is to create a messy position where Terry must calculate precisely.
 </div>
 
-<h3>Notable Games (pre-Stockfish record)</h3>
+<h3>Critical Moment 2 — Double blunder into forced mate (Royal City Masters 2025 R8, White, 89.8%, Loss vs Qian 2134)</h3>
+<p>Terry as White vs Qian Ashley (2134). Already losing significantly (eval −9.15 at move 42), Terry played <span class="bad-move">42.Bh3??</span> (CPL 1000, −9.15→−#), blundering into a forced mate sequence. Then on move 48: <span class="bad-move">48.Rxf2??</span> (CPL 1000, −11.74→−#) — a second CPL-1000 blunder in the same game confirming the collapse pattern. Total: 6 blunders, 4 mistakes in this game (his joint-worst for blunder count). ECO A20 (English Opening).</p>
+<div class="callout callout-danger">
+  <strong>Pattern confirmed:</strong> Two separate CPL-1000 blunders in the same game when losing — not a one-off incident. This is Terry's behavioral signature under losing conditions: accelerating into terminal lines rather than defending resource-fully. If Austin gets a winning position, don't allow Terry breathing room.
+</div>
+
+<h3>Best game — Terry's winning ceiling (Royal City Masters 2025 R2, Black, 91.1%, Win vs Cummings 2252)</h3>
+<p>Terry as Black vs Cummings (2252). E90 KID — 91.1% accuracy, 0 blunders, 1 mistake, 11 inaccuracies. Terry's strongest documented result: a clean win against a 2252-rated player as Black. This reveals his ceiling: Terry CAN beat 2250 opponents and play controlled, accurate chess. Unlike Nathan Wang (whose best games are always draws), Terry has actual wins at the 2250 level. Austin should not assume Terry will collapse — he is capable of high-quality attacking play.</p>
+<div class="callout callout-green">
+  <strong>What this means for Austin:</strong> Terry's floor (77.7%) and ceiling (97.9%) are far apart — this is a high-variance player. His best games are genuinely good chess; his worst games are disasters. Austin must prepare for both: be ready for Terry's focused, accurate best effort AND watch for the moment Terry starts to collapse under pressure. The 1.d4/KID/E-series structures in this game are where Terry is most dangerous.
+</div>
+
+<h3>Notable Games (historical record)</h3>
 <table>
   <thead>
     <tr><th>Game</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>ECO</th><th>Note</th></tr>
   </thead>
   <tbody>
     <tr class="row-danger">
-      <td>Royal City 2025 R?</td>
+      <td>Royal City 2025 R1</td>
       <td>White</td>
       <td>Han, Johnathan</td>
       <td>2402</td>
       <td>LOSS</td>
       <td>E60</td>
-      <td>Lost to GM-strength player; KID structure as White</td>
+      <td>87.7%, 1 blunder — respectable vs GM-strength. KID structure as White</td>
     </tr>
     <tr class="row-danger">
-      <td>Royal City 2025 R?</td>
+      <td>Royal City 2025 R3</td>
       <td>White</td>
       <td>Fedorowicz, John</td>
       <td>2321</td>
       <td>LOSS</td>
       <td>E00</td>
-      <td>Lost to strong IM/GM; Catalan structure</td>
+      <td>92.2%, 2 blunders — Catalan structure; lost but played accurately</td>
     </tr>
     <tr class="row-danger">
-      <td>Canadian Closed 2026</td>
+      <td>Canadian Closed 2026 R3</td>
       <td>Black</td>
       <td>Chiku-Ratte, Olivier</td>
       <td>2331</td>
       <td>LOSS</td>
       <td>E46</td>
-      <td>Lost in Nimzo-Indian E46 — Terry's OWN opening as Black!</td>
+      <td>87.7%, 2 blunders — lost in Nimzo-Indian E46 (Terry's own opening!)</td>
     </tr>
     <tr class="row-good">
-      <td>Royal City 2025 R?</td>
+      <td>Royal City 2025 R2</td>
       <td>Black</td>
       <td>Cummings, David</td>
       <td>2252</td>
@@ -619,10 +675,57 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 6 ═════════════════════ -->
 <h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running. 42 games queued (movetime-800, 8 threads).</strong><br>
-  Results file: <code>scripts/data/joshua-terry-analysis-results.json</code>
-</div>
+<p>42 games · movetime-800 · 8 threads · <strong>avg 90.8%</strong> · White 91.0% (23g) · Black 90.6% (19g) · Total B/M/I: 67/84/274</p>
+
+<h3>US Open 2026 (Aug 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R5</td><td>White</td><td>Sceusi, Ryan</td><td>1822</td><td>Draw</td><td>94.6%</td><td>A15</td><td>1/2/10</td></tr>
+    <tr><td>R4</td><td>Black</td><td>Abbott, James</td><td>1824</td><td>Draw</td><td>88.7%</td><td>B22</td><td>1/3/8</td></tr>
+  </tbody>
+</table>
+
+<h3>Canada Closed 2026 (Apr 2026)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr class="row-good"><td>R1</td><td>Black</td><td>Zaka, Mohid</td><td>1826</td><td>Draw</td><td><strong>97.9%</strong></td><td>A45</td><td>0/0/0</td></tr>
+    <tr><td>R5</td><td>Black</td><td>Jaferian, K</td><td>2231</td><td>Draw</td><td>92.8%</td><td>C44</td><td>0/0/10</td></tr>
+    <tr><td>R7</td><td>Black</td><td>Chen, Larry Zhou</td><td>1917</td><td>Loss</td><td>91.8%</td><td>A41</td><td>2/1/11</td></tr>
+    <tr><td>R8</td><td>White</td><td>Chen, Zhengyu</td><td>1862</td><td>Win</td><td>91.4%</td><td>A21</td><td>1/1/1</td></tr>
+    <tr><td>R4</td><td>White</td><td>Velasquez, Noah</td><td>1925</td><td>Win</td><td>91.6%</td><td>E68</td><td>0/2/4</td></tr>
+    <tr><td>R3</td><td>Black</td><td>Chiku-Ratte, Olivier</td><td>2331</td><td>Loss</td><td>87.7%</td><td>E46</td><td>2/0/5</td></tr>
+    <tr><td>R2</td><td>White</td><td>Lattafi, Youcef</td><td>1971</td><td>Win</td><td>88.7%</td><td>D02</td><td>2/4/5</td></tr>
+    <tr class="row-danger"><td>R6</td><td>White</td><td>Wu, Jonathan</td><td>1570</td><td>Loss</td><td>85.6%</td><td>E62</td><td>3/2/8</td></tr>
+    <tr class="row-danger"><td>R9</td><td>White</td><td>Tseng, Bradley</td><td>1907</td><td>Win</td><td>85.5%</td><td>A30</td><td>2/7/8</td></tr>
+  </tbody>
+</table>
+
+<h3>Royal City Masters 2025 (Aug 2025)</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R4</td><td>Black</td><td>Windram, James</td><td>1984</td><td>Win</td><td>95.0%</td><td>A13</td><td>1/0/5</td></tr>
+    <tr><td>R5</td><td>White</td><td>Yang, Larry</td><td>2108</td><td>Loss</td><td>94.4%</td><td>D70</td><td>0/1/9</td></tr>
+    <tr><td>R3</td><td>White</td><td>Fedorowicz, J</td><td>2321</td><td>Loss</td><td>92.2%</td><td>E00</td><td>2/3/7</td></tr>
+    <tr class="row-good"><td>R2</td><td>Black</td><td>Cummings, D</td><td>2252</td><td>Win</td><td>91.1%</td><td>E90</td><td>0/1/11</td></tr>
+    <tr><td>R6</td><td>Black</td><td>Khaledi, Omid</td><td>2270</td><td>Loss</td><td>91.8%</td><td>E60</td><td>3/3/4</td></tr>
+    <tr><td>R1</td><td>White</td><td>Han, Johnathan</td><td>2402</td><td>Loss</td><td>87.7%</td><td>E60</td><td>1/4/9</td></tr>
+    <tr class="row-danger"><td>R8</td><td>White</td><td>Qian, Ashley</td><td>2134</td><td>Loss</td><td>89.8%</td><td>A20</td><td>6/4/10</td></tr>
+    <tr class="row-danger"><td>R7</td><td>Black</td><td>Wang, Bingfei</td><td>1942</td><td>Loss</td><td><strong>77.7%</strong></td><td>A80</td><td>3/6/10</td></tr>
+  </tbody>
+</table>
+
+<h3>Canadian Open Zonal 2024</h3>
+<table>
+  <thead><tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr></thead>
+  <tbody>
+    <tr><td>R7</td><td>White</td><td>Yang, Jingyun (Ryan)</td><td>2122</td><td>Loss</td><td>88.3%</td><td>D70</td><td>7/5/11</td></tr>
+    <tr><td>R5</td><td>White</td><td>Preotu, Razvan</td><td>2467</td><td>Loss</td><td>91.0%</td><td>D07</td><td>2/5/8</td></tr>
+    <tr><td>R3</td><td>White</td><td>Liu, Henry</td><td>1996</td><td>Draw</td><td>89.4%</td><td>C07</td><td>1/1/5</td></tr>
+  </tbody>
+</table>
 
 <p style="margin-top:14px; color:#888; font-style:italic;">
   Back: <a href="../austin-prep.html">← Prep Index</a>
