@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Tseng, Bradley</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Tseng, Bradley</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Bradley: 2100 FIDE · Canada · 2007-born</span>
+  <span>Austin: 1959 FIDE · <strong>−141 Austin underdog</strong></span>
+  <span>Direct: NAYCC 2023 R7 — Bradley White B10, 1-0 (Austin pre-Taimanov era)</span>
+  <span>82 games in dataset (Jul 2022–Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Bradley Tseng is a 2100 FIDE Canadian player — 141 points ahead of Austin, the largest rating gap among the Canadian cohort. He plays <strong>1.e4</strong> as White with <strong>Chekhover Sicilian B53</strong> (6g) and <strong>Rossolimo B30/B31</strong> (6g) as primary Sicilian weapons, and <strong>Taimanov Exchange B46</strong> against Austin's exact 2...e6 move order (documented 1 game). As Black, Bradley plays <strong>1...c5 primary</strong> with Anti-Rossolimo B30/B31 responses (10g) when facing Rossolimo himself, and <strong>QGA D27/D20</strong> vs 1.d4. Austin's key advantages: Rossolimo 3.Bb5 is Austin's standard weapon and directly targets Bradley's 2...Nc6 Sicilian; Taimanov 2...e6 avoids Bradley's Moscow/Chekhover setups — but watch for <strong>B46 Taimanov Exchange</strong> (5.Nxc6 bxc6) which Bradley has played as White.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Bradley as White (40 games, 17W-9L-14D)</h3>
+    <ul>
+      <li><strong>1.e4 dominant</strong> — primary first move across all tournaments</li>
+      <li><strong>B53 Chekhover Sicilian</strong> — 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Qxd4 (6 OTB games) — primary vs 2...d6 Sicilians</li>
+      <li><strong>B30/B31 Rossolimo</strong> — 1.e4 c5 2.Nf3 Nc6 3.Bb5 (5+1g) — Austin's own White weapon; Bradley plays both sides</li>
+      <li><strong>B10/B11 Caro-Kann Two Knights</strong> (3+3=6g) — 1.e4 c6 2.Nc3 — Austin doesn't play Caro-Kann, not applicable</li>
+      <li><strong>B46 Taimanov Exchange</strong> (1g) — vs 2...e6 3.Nc3 a6 4.d4 Nxd4 5.Nxc6 bxc6 — CRITICAL vs Austin's exact system</li>
+      <li>C44 (5g) vs 1...e5; C77 Ruy Lopez (1g)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Bradley as Black (41 games, 17W-12L-12D)</h3>
+    <ul>
+      <li><strong>1...c5 primary</strong> — Sicilian as Black across all opponent first moves</li>
+      <li><strong>B30/B31 Anti-Rossolimo</strong> (6+4=10g) — Bradley's main Black vs Rossolimo; plays ...e5 and ...g6 structures; well-practiced from BOTH sides of Rossolimo</li>
+      <li><strong>B23 vs Closed Sicilian</strong> (5g) — 1...c5 vs 2.Nc3 (Closed Sicilian)</li>
+      <li><strong>B51 Moscow as Black</strong> (3g) — faces 3.Bb5+ d6 structures from White; has experience</li>
+      <li>D02/D00 (8g) vs 1.d4 — solid queen's pawn setups</li>
+      <li><strong>D27/D20 QGA</strong> (2+1=3g) — Queen's Gambit Accepted when facing 1.d4</li>
+      <li>B33 Sveshnikov (2g documented) — plays occasionally</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses and Dangers</h3>
+    <ul>
+      <li><strong>B46 TAIMANOV EXCHANGE</strong>: Bradley has played 5.Nxc6 bxc6 against Austin's exact 2...e6 move order — Austin must know the B46 structure (doubled c-pawns + bishop pair + open b-file for Black)</li>
+      <li><strong>Rating gap: −141</strong> — Bradley is Austin's highest-rated regular Canadian opponent. Expect strong theoretical preparation and tactical sharpness</li>
+      <li><strong>Anti-Rossolimo expertise</strong>: Bradley plays both sides of Rossolimo (White B30/B31 and Black B30/B31). He will NOT be surprised by Austin's Rossolimo weapon; prepare for knowledgeable Anti-Rossolimo response</li>
+      <li>Accuracy patterns: <strong>PENDING</strong> — Stockfish analysis running (53 games, 2024+, movetime-800)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>OTB: 34W-21L-26D (82g) — positive overall record; Bradley is a genuinely strong opponent</li>
+      <li>As White: 17W-9L-14D (40g) — positive White record; converts well</li>
+      <li>As Black: 17W-12L-12D (41g) — positive Black record too; balanced strong player</li>
+      <li>Direct encounter: NAYCC 2023 R7 — Bradley White, B10 Two Knights CK, 1-0 vs Austin (pre-Taimanov era, Austin played Caro-Kann)</li>
+      <li>Most recent events: Toronto Open 2026 (Sep 2026), World Youth U16 (Sep 2026), Canadian Open 2026 (Jul 2026)</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation table: Bradley as Black vs 1.e4 -->
+<h3>Bradley as Black vs 1.e4 — Documented Responses</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>OTB Games</th><th>Notes</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Anti-Rossolimo B30/B31</strong> (primary vs Rossolimo)</td>
+      <td>10g</td>
+      <td>Bradley plays both ...e5 (B30) and ...g6 fianchetto (B31) after 3.Bb5 Nc6</td>
+      <td>Exchange Rossolimo (Bxc6 dxc6) + h4! — Austin's standard weapon; Bradley knows B30/B31 from White side too</td>
+    </tr>
+    <tr>
+      <td>B23 vs Closed Sicilian (2.Nc3)</td>
+      <td>5g</td>
+      <td>Bradley plays 1...c5 and faces 2.Nc3 Closed Sicilian</td>
+      <td>Austin doesn't play Closed Sicilian (1.e4 → Open line) — not applicable</td>
+    </tr>
+    <tr>
+      <td>B51 Moscow as Black (3g)</td>
+      <td>3g</td>
+      <td>Faces 3.Bb5+ when playing 2...d6</td>
+      <td>Bradley won't play 2...d6 vs Austin since Austin fires 3.Bb5 after 2...Nc6 (not 2...d6)</td>
+    </tr>
+    <tr>
+      <td>B33 Sveshnikov (2g documented)</td>
+      <td>2g</td>
+      <td>Plays Sveshnikov occasionally vs Open Sicilian</td>
+      <td>Rossolimo 3.Bb5 prevents Sveshnikov entirely (requires 3.d4)</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Key insight:</strong> Bradley is a Rossolimo expert from BOTH sides — he plays it as White (5g) and defends it as Black (10g). Unlike Nathan Wang (unfamiliar with Anti-Rossolimo), Bradley will be well-prepared for Austin's Rossolimo. Austin must play sharp, concrete lines (Exchange Rossolimo + h4!) rather than relying on novelty factor. Bradley's B30/B31 Anti-Rossolimo record as Black is the key data to watch from the Stockfish analysis.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: Rossolimo 3.Bb5 (B30/B31) — Exchange + h4! vs informed defender</h2>
+<div class="callout callout-blue">
+  Bradley plays 1...c5 as his primary Black defense. After 2.Nf3 Nc6, Austin fires Rossolimo 3.Bb5 — Bradley's most-practiced structure as Black (10 Anti-Rossolimo games). Unlike less-prepared opponents, Bradley knows this territory. Austin must play concrete, forcing lines rather than relying on positional subtlety. The Exchange Rossolimo + immediate h4! is Austin's most direct weapon: it creates structural damage (doubled c-pawns) AND generates an immediate kingside initiative.
+</div>
+
+<h3>Branch A1 — Exchange Rossolimo + h4! (main line, Bradley plays 3...g6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: Exchange Rossolimo — 1.e4 c5 2.Nf3 Nc6 3.Bb5 g6 4.Bxc6 dxc6 5.d3 Bg7 6.h4!</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">6.<span class="key-move">h4!</span></span> <span class="mv-z">h6</span>
+    <span class="mv-a">7.h5</span> <span class="mv-z">g5</span>
+    <span class="mv-a">8.Nc3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">9.Be3</span> <span class="mv-z">Ne7</span>
+    <span class="mv-a">10.Qd2</span>
+  </div>
+  <p class="note">Austin's established Exchange Rossolimo weapon. 4.Bxc6 dxc6 immediately damages Bradley's structure (doubled c-pawns on c5+c6, semi-open d-file for White). 6.h4! launches kingside attack before Black consolidates. After 6...h6 7.h5 g5: Black's kingside is overextended; h6 and g5 are chronic weaknesses. 10.Qd2 prepares O-O-O and f4 strike against the g5-h6 structure.</p>
+  <p>Bradley has 10 Anti-Rossolimo games as Black — he won't be surprised. But the Exchange + h4! creates concrete structural problems that require precise defensive play. Austin has practiced this system against multiple opponents (Reyansh, Nathan, etc.).</p>
+
+  <h3>Alternative: 3...e5 (Bradley's other main Anti-Rossolimo)</h3>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">e5</span>
+    <span class="mv-a">4.O-O</span> <span class="mv-z">Nge7</span>
+    <span class="mv-a">5.c3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">6.<span class="key-move">Bxc6</span></span> <span class="mv-z">Nxc6</span>
+    <span class="mv-a">7.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">8.cxd4</span> <span class="mv-z">exd4</span>
+    <span class="mv-a">9.Nxd4</span>
+  </div>
+  <p class="note">Bradley's B30 (1...c5 2.Nf3 Nc6 3.Bb5 e5) — the most common Anti-Rossolimo. After 6.Bxc6!: exchange bishop for knight, recapture with knight (not Nxc6) to avoid doubled pawns for Black. 9.Nxd4: White has strong center with d4 knight, Black has the ...d6 pawn backward. White's knight on d4 dominates the game. Austin should aim for Nf5 or Nc6 knight outpost later.</p>
+</div>
+
+<h3>Branch A2 — Rossolimo positional (3...Nf6 or 3...e6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Rossolimo semi-open — 3...Nf6 or 3...e6 variations</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.Bb5</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.e5</span> <span class="mv-z">Nd5</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">a6</span>
+    <span class="mv-a">6.<span class="key-move">Bxc6</span></span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">b5</span>
+    <span class="mv-a">8.c4</span> <span class="mv-z">Nb6</span>
+    <span class="mv-a">9.Nc3</span>
+  </div>
+  <p class="note">After 3...Nf6 4.e5 Nd5: Rossolimo semi-open. 6.Bxc6 dxc6 again damages structure. 8.c4 gains space immediately — Black's b5 is vulnerable if White later plays a4. 9.Nc3 adds pressure on d5. White's well-coordinated center vs Black's doubled c-pawns.</p>
+</div>
+
+<h3>Branch A3 — Moscow 3.Bb5+ if Bradley plays 2...d6</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Moscow 3.Bb5+ — 1.e4 c5 2.Nf3 d6 3.Bb5+</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5+</span></span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">e6</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span>
+  </div>
+  <p class="note">Bradley plays B51 Moscow as Black (3g) — he has experience in this structure. If he plays 2...d6: Austin fires Moscow 3.Bb5+ (interestingly Bradley's OWN weapon as White). After 4.Bxd7+ Qxd7: Black loses dark-squared bishop; d6 pawn is permanently weak. Bradley's B53 Chekhover experience as White means he understands the d6 structures — but Austin should be comfortable here too.</p>
+  <div class="callout callout-gold">
+    <strong>Bradley plays B53 Chekhover as White</strong> (6g): his main Sicilian weapon involves 5.Qxd4 or similar queen-centralized systems. If he plays 2...d6, Austin's Moscow 3.Bb5+ fires his own structure back at him from the other side of the board.
+  </div>
+</div>
+
+<h3>Branch A4 — Italian 3.Bc4 if Bradley plays 1...e5</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Italian 3.Bc4 — 1.e4 e5 2.Nf3 Nc6 3.Bc4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bc4</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.c3</span> <span class="mv-z">Bc5</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">6.O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">a6</span>
+    <span class="mv-a">8.Bb3</span> <span class="mv-z">Ba7</span>
+    <span class="mv-a">9.h3</span>
+  </div>
+  <p class="note">Bradley has C44 (5g) and C77 Ruy Lopez (1g) documented vs 1...e5. Austin plays Italian 3.Bc4 — NEVER Ruy Lopez. Bradley's C44 (Four Knights-type) games suggest he plays standard 1...e5 Nc6 Nf6 development. Italian Classical vs his structure: 9.h3 stops ...Bg4, prepares Nbd2-Nf1-Ng3. Solid, slightly better for White.</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exchange Rossolimo + h4! storm</td>
+      <td>3.Bb5 g6 4.Bxc6 dxc6 5.d3 6.h4!</td>
+      <td>Doubled c-pawns + overextended g5/h6 structure; h4-h5 pawn advance creates permanent weakness</td>
+    </tr>
+    <tr>
+      <td>Bxc6 exchange in ...e5 Anti-Rossolimo</td>
+      <td>3.Bb5 e5 4.O-O Nge7 5.c3 a6 6.Bxc6! Nxc6 7.d4</td>
+      <td>Exchange bishop for knight, open center with d4; Black's bishop pair minus the dark-squared one = permanent White piece advantage in the ending</td>
+    </tr>
+    <tr>
+      <td>Rossolimo knowledge advantage</td>
+      <td>Bradley plays both sides of Rossolimo — he won't be surprised</td>
+      <td>Play concrete, computer-tested lines (not "strategic" plans); Bradley is experienced enough to handle vague positional pressure</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sicilian vs Bradley's 1.e4 (watch for B46 Exchange!)</h2>
+<div class="callout callout-green">
+  Bradley plays 1.e4 as White with B53 Chekhover (vs 2...d6) and Rossolimo B30/B31 (vs 2...Nc6) as primary Sicilian weapons. Austin's Taimanov 2...e6 avoids both: Chekhover requires 2...d6, and Rossolimo B30/B31 requires 2...Nc6. After 2...e6, Bradley must play 3.d4 (Taimanov B47) or enter unusual territory. CRITICAL DANGER: Bradley has played <strong>B46 Taimanov Exchange (5.Nxc6 bxc6)</strong> — Austin must know the resulting doubled c-pawn structure for Black.
+</div>
+
+<h3>Branch B1 — Taimanov B47 Main Line (after 2...e6 3.d4 4.Nxd4 Nc6 5.Nc3 Qc7)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Taimanov main — 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Be2</span> <span class="mv-a">a6</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">d6</span>
+    <span class="mv-z">9.f4</span> <span class="mv-a">Bd7</span>
+    <span class="mv-a">10.<span class="key-move">Be7</span></span>
+  </div>
+  <p class="note">Standard Taimanov B47: 5...Qc7 (Bastrikov). After 6.Be2 a6 7.O-O Nf6: Austin's standard setup. If Bradley plays 9.f4 (English Attack-like): 9...Bd7 10...Be7 is the solid approach — castle kingside and push ...b5 queenside counterplay. Austin's PAM 2026 preparation in this structure (draw vs 2069, win after theory fix vs 2137) is the reference base. Bradley has 0 documented Taimanov games as White — he will be less theoretically prepared than Austin in B47.</p>
+</div>
+
+<h3>Branch B2 — CRITICAL: B46 Taimanov Exchange (Bradley's documented weapon)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: B46 Taimanov Exchange — Bradley's key weapon vs Austin's 2...e6</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ DOCUMENTED DANGER: Bradley has played B46 Taimanov Exchange as White.</strong> After 1.e4 c5 2.Nf3 e6 3.Nc3 a6 4.d4 cxd4 5.Nxd4 Nc6 — Bradley played <strong>5.Nxc6 bxc6</strong>. Austin gets doubled c-pawns (c5 and c6) but compensation: bishop pair + open b-file + queenside space. Black's plan is ...d5 central break.
+  </div>
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a">a6</span>
+    <span class="mv-z">4.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">5.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">6.<span class="key-move">Nxc6</span></span> <span class="mv-a">bxc6</span>
+    <span class="mv-z">7.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-a">8.exd5</span> <span class="mv-z">cxd5</span>
+    <span class="mv-a">9.O-O</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">10.Bg5</span> <span class="mv-z">Be7</span>
+  </div>
+  <p class="note">After 6.Nxc6 bxc6: Black has doubled c-pawns but gains bishop pair and open b-file. The key response is <strong>7...d5!</strong> — central counter-break immediately. After 8.exd5 cxd5: Black has an IQP structure (isolated d5 pawn) but dynamic compensation: active pieces, bishop pair, open c/b files. 10...Be7: Black prepares O-O and ...Rb8 (exploiting open b-file). Play actively with ...Ne4, ...Bb7, ...Rb1-penetration themes.</p>
+  <div class="callout callout-gold">
+    <strong>B46 structure plan for Austin as Black:</strong> Doubled c-pawns are NOT fatal. Play ...d5! immediately (the central break), then ...Bb7 (activate bishop on a8-h1 diagonal), ...Rb8 (open b-file), ...Ne4 (central knight outpost). The compensation is real: Black's bishop pair and open files typically give full equality in this Taimanov Exchange structure. Austin's IQP experience from Nimzo games is directly applicable.
+  </div>
+</div>
+
+<h3>Branch B3 — CRITICAL: 6.Ndb5 Anti-Taimanov</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3" checked>
+<label class="acc-label" for="b3">Branch B3: Anti-Taimanov 6.Ndb5 — MUST PLAY 6...d6!</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ PAM 2026 R7 CATASTROPHE — NEVER 6...Bc5??:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5, MUST play 6...d6! NEVER 6...Bc5?? which loses to 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trap, game effectively over at move 10.
+  </div>
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Ndb5</span> <span class="mv-a"><span class="key-move">d6!</span></span>
+    <span class="mv-z">7.Bf4</span> <span class="mv-a">e5</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">9.Bg5</span> <span class="mv-a">a6</span>
+    <span class="mv-z">10.Na3</span> <span class="mv-a">b5</span>
+  </div>
+  <p class="note">6...d6! only — normal Sveshnikov-like structure. After 10.Na3 b5: Black pushes queenside counterplay; White's knight passively placed on a3. Normal game continues.</p>
+  <p class="bad-move">❌ NEVER 6...Bc5?? → 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trapped, game over.</p>
+</div>
+
+<h3>Branch B4 — If Bradley plays 1.d4 (secondary White repertoire)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: Nimzo-Indian if Bradley plays 1.d4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+    <span class="mv-z">9.bxc3</span> <span class="mv-a">b6</span>
+  </div>
+  <p class="note">Austin plays Nimzo-Indian Bxc3+ exclusively vs 1.d4 — NEVER KID/Grünfeld. Bradley's Black vs 1.d4 is D02/D00 (queen's pawn setups), suggesting his 1.d4 preparation may feature those structures. Austin's ...b6/...Ba6 plan exchanges the dark-squared bishop. Bradley's 1.e4 dominance means 1.d4 is a secondary concern — but Nimzo is Austin's universal backup.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
+  53 games · movetime-800 · 8 threads (2024+, latest 64)<br>
+  Results file: <code>scripts/data/bradley-analysis-results.json</code><br>
+  Fill this section when analysis completes.
+</div>
+
+<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>NAYCC 2025</td>
+      <td>TBD</td>
+      <td>45 games — large dataset, highest-priority tournament for analysis</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026</td>
+      <td>TBD</td>
+      <td>28 games — recent classical tournament; best benchmark for current form</td>
+    </tr>
+    <tr>
+      <td>World Youth U16 2026 (Sep 2026)</td>
+      <td>TBD</td>
+      <td>18 games — most recent tournament; international competition level</td>
+    </tr>
+    <tr>
+      <td>Canadian Open 2026</td>
+      <td>TBD</td>
+      <td>15 games</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Known error patterns (PENDING)</h3>
+<div class="pending">
+  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
+</div>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Strong positive overall record:</strong> 34W-21L-26D (82g) — Bradley is a genuinely strong player who wins more than he loses. Austin must prepare rigorously; this is not a gimme.</li>
+  <li><strong>Both-color strength:</strong> 17W-9L-14D as White AND 17W-12L-12D as Black — balanced, competent in both colors. No exploitable color weakness.</li>
+  <li><strong>Rossolimo expertise (both sides):</strong> Bradley plays Rossolimo as White and defends it as Black. He will recognize Austin's Rossolimo weapon immediately and have prepared responses. Austin must play the Exchange + h4! concrete lines, not rely on "surprise" value.</li>
+  <li><strong>Direct encounter: NAYCC 2023 1-0:</strong> Bradley beat Austin when Austin played Caro-Kann (pre-Taimanov era). That game is irrelevant to current preparation — Austin now plays Taimanov as Black, completely different opening territory.</li>
+  <li><strong>Age gap:</strong> Bradley born 2007 (Austin 2010) — 3 years older, potentially more experienced OTB. Expect mature, controlled play from Bradley under pressure.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 — IF/THEN ═════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="iff1" checked>
+<label class="acc-label" for="iff1">If/Then — Austin as White</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Bradley plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1...c5 2...Nc6</strong> (primary)</td>
+        <td><strong>3.Bb5</strong> Rossolimo — Exchange with 4.Bxc6 dxc6 5.d3 6.h4!</td>
+        <td>Bradley knows B30/B31 from both sides; must play sharp Exchange + h4! rather than vague positional Rossolimo</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 3...g6 (fianchetto)</td>
+        <td><strong>4.Bxc6 dxc6 5.d3 6.h4!</strong></td>
+        <td>Bradley's B31 Anti-Rossolimo — Exchange immediately; h4! creates structural problems in g6 setup</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 3...e5 (B30 Anti-Ros)</td>
+        <td><strong>4.O-O Nge7 5.c3 a6 6.Bxc6! Nxc6 7.d4</strong></td>
+        <td>Exchange on c6, recapture with Nxc6 (not bxc6), then d4 opens center; White dominates with central pawn majority</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...d6 (unusual)</td>
+        <td><strong>3.Bb5+</strong> Moscow</td>
+        <td>Bradley plays B53 as White — fires his own weapon back at him from Black side</td>
+      </tr>
+      <tr>
+        <td>1...e5</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4</strong> Italian — NEVER Ruy Lopez</td>
+        <td>Austin's standard Italian; Bradley has C44/C77 games showing 1...e5 preparation</td>
+      </tr>
+      <tr>
+        <td>1...e6 (French)</td>
+        <td><strong>2.d4 d5 3.Nd2</strong> Tarrasch — NEVER Advance (3.e5)</td>
+        <td>No French documented for Bradley; standard Tarrasch</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff2" checked>
+<label class="acc-label" for="iff2">If/Then — Austin as Black</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Bradley plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1.e4</strong> (primary)</td>
+        <td><strong>1...c5 Taimanov Sicilian</strong> — 2.Nf3 e6</td>
+        <td>Austin's fixed Black vs 1.e4; 2...e6 immediately sidesteps Bradley's Chekhover B53 (requires 2...d6) and his B30/B31 Rossolimo (requires 2...Nc6)</td>
+      </tr>
+      <tr class="row-danger">
+        <td>2.Nf3 → 3.Nc3 a6 4.d4 Nxd4 Nc6 → <strong>5.Nxc6</strong> (B46 Exchange)</td>
+        <td><strong>5...bxc6 6...d5!</strong> immediately — central break</td>
+        <td>Bradley's documented weapon; after 6...d5 7.exd5 cxd5: IQP structure with bishop pair compensation. Play ...Bb7, ...Rb8, ...Ne4 actively</td>
+      </tr>
+      <tr class="row-danger">
+        <td>5.Nc3 Qc7 → <strong>6.Ndb5</strong> Anti-Taimanov</td>
+        <td><strong>6...d6!</strong> ONLY — NEVER 6...Bc5??</td>
+        <td>Critical PAM 2026 lesson — 6...Bc5?? loses the bishop to 7.Bf4 O-O 8.Bc7! trap</td>
+      </tr>
+      <tr>
+        <td>2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>2...e6 3...cxd4 4...Nc6 5...Qc7</strong> Taimanov B47</td>
+        <td>Main line — Bradley has 0 documented Taimanov games as White in B47; Austin has PAM 2026 preparation</td>
+      </tr>
+      <tr>
+        <td><strong>1.d4</strong></td>
+        <td><strong>Nf6 2...e6 3...Bb4</strong> Nimzo-Indian — Bxc3+ then ...b6/...Ba6</td>
+        <td>Austin's fixed vs 1.d4; Bradley's Black D02/D00 suggests his 1.d4 prep may favor queen's pawn structures</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff3" checked>
+<label class="acc-label" for="iff3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:1.9;">
+    <li><strong>Bradley knows Rossolimo from both sides</strong> — don't rely on surprise value. Play concrete Exchange + h4! lines (Austin's most forcing weapon). Bradley's B30/B31 Anti-Rossolimo as Black (10g) means he has well-practiced responses; Austin must play the most forcing option.</li>
+    <li><strong>B46 Taimanov Exchange is Bradley's documented weapon vs Austin's Black system</strong> — after 5.Nxc6 bxc6, play ...d5! central break immediately. The IQP structure with bishop pair is fully playable; don't panic at doubled c-pawns. Austin's Nimzo IQP experience applies directly.</li>
+    <li><strong>NEVER 6...Bc5?? after 6.Ndb5</strong> — PAM 2026 R7 catastrophe. If Bradley plays 6.Ndb5, respond only with 6...d6! and continue normally.</li>
+    <li><strong>Austin's Taimanov 2...e6 sidesteps Bradley's main White weapons</strong> — Chekhover B53 requires 2...d6, Rossolimo B30/B31 requires 2...Nc6. After 2...e6, Bradley must improvise in an unfamiliar B47 structure.</li>
+    <li><strong>The direct encounter (NAYCC 2023) is irrelevant</strong> — Austin played Caro-Kann (which Bradley is specifically prepared for with B10/B11 Two Knights CK). Austin now plays Taimanov — Bradley has ZERO B47/Taimanov White preparation documented. The opening advantage has completely reversed.</li>
+    <li><strong>−141 rating gap requires maximum preparation</strong> — Bradley's positive OTB record (34W-21L-26D) means he's genuinely strong. Austin must bring his best opening preparation to level the playing field. This is the matchup where prep advantage matters most.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: top 2–3 critical moments from <code>bradley-analysis-results.json</code> criticalMoments array<br>
+  Priority events: Canada Closed 2026, NAYCC 2025, World Youth 2026<br>
+  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: full per-game accuracy table (53 games, 2024+, movetime-800, 8 threads)<br>
+  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
+  Focus: Canada Closed 2026, NAYCC 2025, World Youth 2026 (Sep 2026), Canadian Open 2026
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#888;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  Generated Dec 2026 · movetime-800 Stockfish analysis (53 games, 2024+)
+</p>
+
+</body>
+</html>
