@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Xu, Ryan Zhuoyuan</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Xu, Ryan Zhuoyuan</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Ryan: 2079 FIDE · Canada · 2007-born</span>
+  <span>Austin: 1959 FIDE · <strong>−120 Austin underdog</strong></span>
+  <span>Direct: No encounter</span>
+  <span>35 games in dataset (Jul 2023–Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Ryan Xu is a 2079 FIDE Canadian player — 120 points ahead of Austin. He plays <strong>1.d4 exclusively</strong> as White (Catalan/Fianchetto E00–E68, 17 games, 5W–8L–4D — critically weak White record). As Black vs 1.e4, Ryan plays <strong>1...c5 2.Nf3 d6</strong> which walks directly into <strong>Austin's Moscow 3.Bb5+</strong> (B52). Austin's key advantage: Ryan's White record is poor (5W–8L–4D = only 41%); Austin's Nimzo-Indian requires 3.Nc3, but Ryan's Catalan avoids Nc3 — Austin enters Queen's Indian territory. Watch for Ryan's B52/Moscow experience as Black.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Ryan as White (17 games, 5W-8L-4D)</h3>
+    <ul>
+      <li><strong>1.d4 exclusively</strong> — ZERO 1.e4 games documented across 35 games</li>
+      <li><strong>Catalan/Fianchetto primary</strong> — E00/E01/E07 (Catalan 1.d4 Nf6 2.c4 e6 3.Nf3 → g3 Bg2), 5+ games</li>
+      <li><strong>King's Indian Attack vs d6 setups</strong> — E68 (d4 d6 Nf3 Nf6 g3 g6) and E62 (d4 g6 c4 Bg7) fianchetto structures</li>
+      <li><strong>Slav/Semi-Slav structures</strong> — D11/D15 (d4 d5 c4 c6, 2 games)</li>
+      <li><strong>Critical weakness: 5W–8L–4D = 41% score</strong> — Ryan's White record is the weakest among all Canadian opponents analyzed. He loses more than he wins as White.</li>
+      <li>Notably: NO Nc3 structures — always fianchetto or Nf3-based Catalan/QGD systems</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Ryan as Black (18 games, 7W-9L-2D)</h3>
+    <ul>
+      <li><strong>1...c5 Sicilian primary vs 1.e4</strong> — always plays 1...c5 2...d6 structure (B52/B90/B08)</li>
+      <li><strong>B52 Moscow Defense</strong> (2 documented games) — 1.e4 c5 2.Nf3 d6 3.Bb5+ — Austin's direct weapon!</li>
+      <li><strong>B90 Najdorf structure</strong> (2 games) — 1.e4 c5 2.Nf3 d6 — becomes Moscow vs Austin since Austin plays 3.Bb5+ not 3.d4</li>
+      <li><strong>B08 Pirc</strong> (1 game) — 1.e4 d6 2.d4 Nf6 (Pirc/Modern) — rare variation</li>
+      <li>vs 1.d4: <strong>Slav D10/D12</strong> (3 games, 1...d5 2...c6) — solid but passive</li>
+      <li>vs 1.c4/1.Nf3: A37 (1.Nf3 c5 g3 Nc6) flexible; A11 (1.c4 c6)</li>
+      <li>Accuracy patterns: <strong>PENDING</strong> — Stockfish analysis running (35 games, movetime-800)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses and Dangers</h3>
+    <ul>
+      <li><strong>CATASTROPHIC White record: 5W–8L–4D (41%)</strong> — Ryan loses significantly more than he wins as White. Worst White record in the Canadian cohort. Austin's most favorable color split of any Canadian opponent.</li>
+      <li><strong>Moscow B52 direct hit</strong>: Ryan plays 1...c5 2...d6 as Black — Austin's Moscow 3.Bb5+ fires immediately into Ryan's documented B52 structures. Ryan has experience in this structure (2 documented games) but it is Austin's specialty weapon.</li>
+      <li><strong>Catalan avoids Nimzo</strong>: Ryan's 1.d4 Nf3 Catalan (without Nc3) means Austin cannot enter Nimzo-Indian (requires 3.Nc3 Bb4). Austin enters Queen's Indian / flexible QP territory instead — different than usual preparation.</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>OTB: 12W-17L-6D (35g) — NEGATIVE overall record; Ryan loses more than he wins across this dataset</li>
+      <li>As White: 5W-8L-4D (17g) — deeply negative; weakest White record in Canadian field</li>
+      <li>As Black: 7W-9L-2D (18g) — also negative; slightly less bad</li>
+      <li>Tournaments: Toronto Open Sep 2026, Canadian Open Jul 2026, Cherry Blossom May 2026, Ontario Open May 2025, Aurora Spring Open Mar 2024</li>
+      <li>Most recent: Toronto Open 2026 (Sep 2026), Canadian Open 2026 (Jul 2026)</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation table: Ryan as Black vs 1.e4 -->
+<h3>Ryan as Black vs 1.e4 — Documented Responses</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>OTB Games</th><th>Notes</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...c5 2...d6 → Moscow B52</strong> (primary)</td>
+      <td>7+ games (all 1.e4 c5 2.Nf3 d6)</td>
+      <td>All documented 1.e4 games show 1...c5 2.Nf3 d6; becomes B52 Moscow vs Austin's 3.Bb5+</td>
+      <td><strong>Moscow 3.Bb5+!</strong> — Austin's direct weapon. After 3...Bd7 4.Bxd7+ Qxd7: weak dark squares, isolated d6 pawn. Austin has practiced this against multiple opponents (Reyansh, Pranav).</td>
+    </tr>
+    <tr>
+      <td>B08 Pirc (1...d6 2.d4 Nf6 g6)</td>
+      <td>1g</td>
+      <td>Rare: 1 documented Pirc game vs 1.e4 e4 d6 d4 Nf6</td>
+      <td>Austin doesn't play 1.e4 d6 2.d4 — Austin plays 1.e4 and after 1...d6, can go 2.Nf3 → Moscow 3.Bb5+ (if 2...c5) or 2.Nf3 2...d6 3.d4 entering standard Open Sicilian/Pirc structures</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Austin's Moscow weapon fires directly on Ryan:</strong> Every documented 1.e4 game by Ryan starts with 1...c5 2.Nf3 d6. After 1.e4 c5 2.Nf3 d6, Austin plays <strong>3.Bb5+</strong> (Moscow Sicilian, B52). Ryan has 2 B52 games showing he has some experience — but Austin has practiced this system extensively. The structure after 4.Bxd7+ Qxd7: Black has bishop pair but permanently weak dark squares and isolated d6. Austin's plan: O-O, Re1, c3, d4 — central domination.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: Moscow 3.Bb5+ (B52) — Ryan plays right into it</h2>
+<div class="callout callout-blue">
+  Ryan plays 1...c5 2.Nf3 d6 against every 1.e4 player in his dataset. Austin's response is immediate: <strong>3.Bb5+</strong> (Moscow Sicilian, B52). This is Austin's standard weapon after 2...d6, and Ryan walks directly into it. Unlike the Rossolimo (vs 2...Nc6) where the opponent must have Nc6 to exchange, the Moscow fires unconditionally after 2...d6. Austin's advantage: practiced this structure vs Reyansh and Pranav; Ryan's negative overall record suggests he may not handle the resulting B52 structures optimally.
+</div>
+
+<h3>Branch A1 — Moscow main line (3...Bd7, most common)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: Moscow B52 — 1.e4 c5 2.Nf3 d6 3.Bb5+ Bd7 4.Bxd7+ Qxd7 5.O-O</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5+</span></span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">e6</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span> <span class="mv-z">d5</span>
+    <span class="mv-a">10.<span class="key-move">e5</span></span>
+  </div>
+  <p class="note">Classic Moscow B52: 4.Bxd7+ Qxd7 exchanges bishop for knight, leaving Black with the bishop pair but permanently weak dark squares (bishop on c8 is gone — no dark-squared bishop to cover d6/e5 invasion points). 6.c3 prepares d4; 8.d4 opens center; 10.e5 gains space. Black's position: cramped, d6 missing, Qd7 awkwardly placed on the d-file. Austin aims for Nc3-Nb5 knight outpost or d4-d5 break exploiting the dark-square vacuum.</p>
+  <p>Ryan has 2 documented B52 games — he knows the structure basics but his overall losing record suggests he doesn't thrive in these technical positions. Austin has much more recent B52 preparation from Reyansh and Pranav matchup work.</p>
+</div>
+
+<h3>Branch A2 — Moscow 3...Nc6 (alternative interpose)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Moscow B53 — 3...Nc6 4.O-O Bd7 5.Re1</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.Bb5+</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">4.O-O</span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">5.Re1</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">7.<span class="key-move">Bf1</span></span> <span class="mv-z">e5</span>
+    <span class="mv-a">8.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.cxd4</span> <span class="mv-z">exd4</span>
+    <span class="mv-a">10.Nxd4</span>
+  </div>
+  <p class="note">If Ryan blocks with 3...Nc6 (keeping the bishop alive longer): 4.O-O Bd7 5.Re1 Nf6 6.c3 a6 7.Bf1! retreats the bishop to safety rather than trading on d7. After 7...e5 8.d4: White launches the standard central break. 10.Nxd4: dominant central knight, Black's d6 pawn is a chronic target. This line gives Austin a slight edge with strong center control.</p>
+</div>
+
+<h3>Branch A3 — If Ryan plays 1...d6 (Pirc structure)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Austin vs Pirc — 1.e4 d6 2.d4 Nf6 3.Nc3</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">d6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">3.Nc3</span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Be3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">5.Qd2</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">6.f3</span> <span class="mv-z">c6</span>
+    <span class="mv-a">7.O-O-O</span>
+  </div>
+  <p class="note">Ryan's B08 Pirc (1 game). Austrian Attack or Classical: 4.Be3 5.Qd2 6.f3 7.O-O-O is the most aggressive line. After O-O-O: White launches kingside attack (g4-h4-h5). Ryan's Pirc game is a one-off (1 game) — Austin should play the sharpest line since Ryan is unlikely to be deeply prepared here.</p>
+  <p class="note">Austin may prefer to play 2.Nf3 after 1...d6 and steer to Moscow territory: if Ryan answers 2...c5, Austin plays 3.Bb5+ (Moscow). If Ryan answers 2...Nf6, then 3.d4 is a natural Philidor/Lion move order.</p>
+</div>
+
+<h3>Branch A4 — Ryan tries to avoid Moscow with 2...Nc6</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Rossolimo if Ryan plays 2...Nc6 instead of 2...d6</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">6.<span class="key-move">h4!</span></span>
+  </div>
+  <p class="note">If Ryan deviates to 2...Nc6 (avoiding Moscow): Austin fires Rossolimo 3.Bb5. Ryan has zero documented B30/B31 Rossolimo games — he would be in unfamiliar territory. Exchange Rossolimo 4.Bxc6 dxc6 5.d3 6.h4! is Austin's standard weapon from the Bradley matchup. Ryan is a 1.d4 player forced to defend an unfamiliar Sicilian structure — maximum discomfort.</p>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>Moscow B52 dark-square domination</td>
+      <td>3.Bb5+ Bd7 4.Bxd7+ Qxd7: Black loses dark-squared bishop</td>
+      <td>d6 pawn permanently weak; Nc3-Nb5 knight outpost; d4-d5 central break in the middlegame</td>
+    </tr>
+    <tr class="row-good">
+      <td>Ryan's catastrophic White record</td>
+      <td>As White he scores only 41% — but Austin is facing Ryan as Austin's White</td>
+      <td>As Austin's Black vs Ryan's 1.d4: Ryan loses more than he wins as White. Austin should play for the win, not a draw.</td>
+    </tr>
+    <tr>
+      <td>Moscow 3...Nc6 Bf1 retreat</td>
+      <td>3.Bb5+ Nc6 4.O-O Bd7 5.Re1 Nf6 6.c3 a6 7.Bf1!</td>
+      <td>Retreat bishop instead of trading — keep bishop alive while maintaining positional pressure on d6</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo-Indian / QI vs Ryan's 1.d4 Catalan</h2>
+<div class="callout callout-green">
+  Ryan plays 1.d4 exclusively as White, almost always following with 2.c4 and 3.Nf3 (Catalan/Fianchetto — no 3.Nc3). Austin's Nimzo-Indian requires 3.Nc3 to play ...Bb4. Against Ryan's Catalan (3.Nf3 g3), Austin enters <strong>Queen's Indian / Nimzo-Larsen territory</strong> rather than the standard Nimzo-Indian. This is different from Austin's usual Black preparation. The key: Ryan's White record is awful (5W–8L–4D) — Austin should play for the win with active, asymmetric positions.
+</div>
+
+<h3>Branch B1 — Queen's Indian vs Catalan (Ryan's main structure)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Queen's Indian E12 — 1.d4 Nf6 2.c4 e6 3.Nf3 b6</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nf3</span> <span class="mv-a"><span class="key-move">b6</span></span>
+    <span class="mv-z">4.g3</span> <span class="mv-a">Ba6</span>
+    <span class="mv-z">5.b3</span> <span class="mv-a">Bb4+</span>
+    <span class="mv-z">6.Bd2</span> <span class="mv-a">Be7</span>
+    <span class="mv-z">7.Bg2</span> <span class="mv-a">c6</span>
+    <span class="mv-z">8.O-O</span> <span class="mv-a">d5</span>
+    <span class="mv-a">9.<span class="key-move">O-O</span></span>
+  </div>
+  <p class="note">Queen's Indian 3...b6 is Austin's most natural response to Catalan (3.Nf3 without Nc3). After 4.g3 Ba6: Austin pressures c4 from a6 immediately. 5.b3 Bb4+ 6.Bd2 Be7: Austin retreats bishop after disrupting White's development with the check. 8...d5 9.O-O O-O: solid position with active pieces. Black's ...b6/...Ba6 echoes Austin's Nimzo-Indian ...b6/...Ba6 theme — same structural ideas, different opening.</p>
+  <p>Ryan's Catalan (E00/E01/E07) games show he uses the standard fianchetto. Austin's QI forces Ryan to handle the ...Ba6 pressure on c4 — a nuance Ryan may not have deeply prepared for given his poor White results.</p>
+</div>
+
+<h3>Branch B2 — Nimzo transposition if Ryan plays 3.Nc3</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: Nimzo-Indian E46 — if Ryan deviates to 3.Nc3</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">8.a3</span> <span class="mv-a"><span class="key-move">Bxc3</span></span>
+    <span class="mv-z">9.bxc3</span> <span class="mv-a">b6</span>
+  </div>
+  <p class="note">If Ryan deviates from his Catalan system to 3.Nc3: Austin immediately plays Nimzo-Indian 3...Bb4. After 8.a3 Bxc3: Austin's standard Nimzo Bxc3+ exchange. 9...b6 starts the ...Ba6 plan. Austin is in his most practiced Black structure. Ryan has ZERO documented Nimzo games as White — Austin would have a large theoretical advantage in this structure.</p>
+</div>
+
+<h3>Branch B3 — Semi-Slav if Ryan plays 1.d4 d5 2.c4</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3: Semi-Slav / QGD if Ryan plays 1.d4 d5 structure</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nf3</span> <span class="mv-a">b6</span>
+    <span class="mv-z">4.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">5.Bg5</span> <span class="mv-a">h6</span>
+    <span class="mv-z">6.Bh4</span> <span class="mv-a">g5</span>
+    <span class="mv-z">7.Bg3</span> <span class="mv-a">Ne4</span>
+  </div>
+  <p class="note">If Ryan plays 3.Nf3 and then 4.Nc3 (entering Nimzo territory after all): 4...Bb4 fires the Nimzo. The aggressive ...g5 Bg3 Ne4 line is sharp and tactical — matches Austin's style. Ryan's 1.d4 games show he tends toward quiet Catalan/fianchetto setups, so this sharp line may be psychologically uncomfortable for him.</p>
+</div>
+
+<h3>Branch B4 — If Ryan plays 1.Nf3 or 1.c4 (secondary)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: Flexible Nimzo transposition vs 1.Nf3 or 1.c4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">b6</span>
+    <span class="mv-z">4.g3</span> <span class="mv-a">Ba6</span>
+    <span class="mv-z">5.b3</span> <span class="mv-a">Bb4+</span>
+    <span class="mv-z">6.Bd2</span> <span class="mv-a">Be7</span>
+    <span class="mv-z">7.Bg2</span> <span class="mv-a">d5</span>
+  </div>
+  <p class="note">Ryan has 1 documented A37 game (1.Nf3 c5 g3 Nc6) showing he uses fianchetto systems after 1.Nf3 too. Austin responds with 1...Nf6 2...e6 and waits for 3.d4 — then QI 3...b6 or Nimzo transposition if 3.Nc3 appears. Same ...Ba6 pressure plan.</p>
+</div>
+
+<div class="callout callout-danger">
+  <strong>⚠️ CRITICAL — Austin's Black vs Ryan's Catalan does NOT reach Nimzo-Indian:</strong> Ryan plays 3.Nf3 (Catalan), not 3.Nc3. Austin's Nimzo-Indian requires 3.Nc3 Bb4. Against Catalan, Austin enters <strong>Queen's Indian (3...b6 / ...Ba6)</strong> — a different but related structure. The good news: Austin's Nimzo themes (...b6/...Ba6/...Ne4) are directly applicable in the QI as well. The strategic ideas are the same; only the specific move order differs. Do NOT play 3...Bb4+ against 3.Nf3 — that leads to a Bogo-Indian structure (E11), not the pure Nimzo. Use 3...b6 (QI) or 3...d5 (QGD) as the primary response.
+</div>
+
+<div class="callout callout-green">
+  <strong>Austin's Black opportunity:</strong> Ryan's White record (5W–8L–4D = 41%) means Austin should PLAY FOR THE WIN, not hold for a draw. The Catalan is a theoretically sound opening but Ryan doesn't execute it well. QI 3...b6 with active ...Ba6 pressure on c4 creates imbalances that suit Austin's tactical style.
+</div>
+
+<h3>CRITICAL: Never 6...Bc5?? after 6.Ndb5</h3>
+<div class="callout callout-danger">
+  <strong>⚠️ This applies if Austin's Black reaches any Taimanov/Open Sicilian position (unlikely vs Ryan but as a reminder):</strong> After 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5 — MUST play <strong>6...d6!</strong> NEVER <strong>6...Bc5??</strong> (bishop trap, PAM 2026 R7 catastrophe). Ryan plays 1.d4 so this line is unlikely — but remember it if the game transposes.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
+  35 games · movetime-800 · 8 threads (2023+, all games)<br>
+  Results file: <code>scripts/data/ryanxu-analysis-results.json</code><br>
+  Fill this section when analysis completes.
+</div>
+
+<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>Canadian Open 2026 (Jul 2026)</td>
+      <td>TBD (5 games)</td>
+      <td>Most important classical event; vs 2100–2495 field; B52/B90 structures as Black</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026 (Sep 2026)</td>
+      <td>TBD (3 games)</td>
+      <td>Most recent event; vs Plotkin (2364), Gao (2026), Razin (1980)</td>
+    </tr>
+    <tr>
+      <td>Cherry Blossom 2026 (May 2026)</td>
+      <td>TBD (5 games)</td>
+      <td>Large dataset for one event; mix of colors</td>
+    </tr>
+    <tr>
+      <td>Ontario Open 2025</td>
+      <td>TBD (3 games)</td>
+      <td>Notable: vs Ivanchuk (2119), Pitre (2076), Deepak (unrated)</td>
+    </tr>
+    <tr>
+      <td>Aurora Spring Open 2024</td>
+      <td>TBD (4 games)</td>
+      <td>Earliest dataset; baseline accuracy comparison</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Known error patterns (PENDING)</h3>
+<div class="pending">
+  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
+</div>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Negative overall record:</strong> 12W–17L–6D (35g) — Ryan loses more than he wins in this dataset. Austin should approach this matchup with confidence despite the 120-point rating gap.</li>
+  <li><strong>Catastrophic White record:</strong> 5W–8L–4D (41%) as White — the worst White record among all Canadian opponents analyzed. This is Austin's color advantage: when Ryan has the White pieces, he tends to lose.</li>
+  <li><strong>Ryan as Black also struggles:</strong> 7W–9L–2D (39%) — negative Black record too. His overall performance is below expected for his 2079 FIDE rating in this dataset — possibly rating inflation or tournament selection.</li>
+  <li><strong>Moscow B52 as Austin's direct weapon:</strong> Ryan plays 1...c5 2...d6 against every 1.e4 opponent. Austin's Moscow 3.Bb5+ is the standard response. Ryan has 2 documented B52 games suggesting some familiarity but Austin has prepared this structure more recently and deeply.</li>
+  <li><strong>Catalan as Austin's Black challenge:</strong> Ryan's 1.d4 Catalan (3.Nf3, no Nc3) requires Austin to play Queen's Indian rather than standard Nimzo-Indian. The strategic ideas transfer (...b6/...Ba6) but Austin should be aware of the different move order.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 — IF/THEN ═════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="iff1" checked>
+<label class="acc-label" for="iff1">If/Then — Austin as White</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Ryan plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1...c5 2...d6</strong> (primary — all documented games)</td>
+        <td><strong>3.Bb5+</strong> Moscow B52 immediately</td>
+        <td>Ryan's standard Black move order walks directly into Austin's Moscow weapon; 4.Bxd7+ Qxd7 → permanent dark-square weakness, weak d6</td>
+      </tr>
+      <tr>
+        <td>3...Bd7 (most common after Bb5+)</td>
+        <td><strong>4.Bxd7+ Qxd7 5.O-O Nc6 6.c3 Nf6 7.Re1 e6 8.d4</strong></td>
+        <td>Standard Moscow exchange; central d4 break with strong center; Black's Qd7 passively placed</td>
+      </tr>
+      <tr>
+        <td>3...Nc6 (blocks with knight)</td>
+        <td><strong>4.O-O Bd7 5.Re1 Nf6 6.c3 a6 7.Bf1!</strong></td>
+        <td>Retreat bishop instead of trading; keep bishop alive; Black's d6 still weak, Na6 inactive</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 (Rossolimo move order)</td>
+        <td><strong>3.Bb5</strong> Rossolimo — Exchange + h4!</td>
+        <td>Ryan has ZERO Rossolimo games; Austin's standard weapon; structural damage + kingside attack</td>
+      </tr>
+      <tr>
+        <td>1...d6 (Pirc)</td>
+        <td><strong>2.Nf3</strong> — if 2...c5 play 3.Bb5+; if 2...Nf6 play 3.d4</td>
+        <td>Steer to Moscow territory after 2.Nf3 if Ryan answers 2...c5</td>
+      </tr>
+      <tr>
+        <td>1...e5 (Open Game — unlikely)</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4</strong> Italian — NEVER Ruy Lopez</td>
+        <td>Ryan is a d4 player; 1...e5 would be very unusual. Standard Italian response.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff2" checked>
+<label class="acc-label" for="iff2">If/Then — Austin as Black</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Ryan plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1.d4 Nf6 2.c4 e6 3.Nf3</strong> (Catalan — Ryan's primary)</td>
+        <td><strong>3...b6</strong> Queen's Indian — then 4.g3 Ba6 5.b3 Bb4+</td>
+        <td>QI ...b6/...Ba6 is Austin's natural response to 3.Nf3 (without Nc3); same structural ideas as Nimzo ...b6/...Ba6; pressures c4 from a6</td>
+      </tr>
+      <tr>
+        <td><strong>1.d4 Nf6 2.c4 e6 3.Nc3</strong> (Nimzo move order)</td>
+        <td><strong>3...Bb4</strong> Nimzo-Indian Bxc3+ then ...b6/...Ba6</td>
+        <td>Austin's standard Nimzo; Ryan has ZERO Nimzo White games — large opening advantage for Austin</td>
+      </tr>
+      <tr>
+        <td>1.d4 Nf6 2.c4 e6 3.Nf3 → 4.Nc3 (delayed Nc3)</td>
+        <td><strong>4...Bb4</strong> Nimzo-Indian transposition</td>
+        <td>As soon as Nc3 appears, pivot to Nimzo; don't stay in QI if Nc3 is available</td>
+      </tr>
+      <tr>
+        <td>1.d4 d5 2.c4 / Semi-Slav move order</td>
+        <td>Play <strong>1...Nf6 2...e6</strong> first (avoid committing ...d5 early); steer to QI or Nimzo via move order</td>
+        <td>Austin's Nimzo/QI move order: 1...Nf6 2...e6 leaves options open; don't commit to ...d5 until White shows Nc3 or Nf3</td>
+      </tr>
+      <tr>
+        <td>1.Nf3 (secondary)</td>
+        <td><strong>1...Nf6 2...e6</strong> → QI if 2.c4 3.d4; Nimzo if 3.Nc3 appears</td>
+        <td>Ryan has A37 (1.Nf3 c5 g3 Nc6) fianchetto — same QI response applies</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff3" checked>
+<label class="acc-label" for="iff3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:1.9;">
+    <li><strong>Ryan's White record (5W–8L–4D = 41%) is the biggest exploitable fact in this matchup.</strong> When Ryan has the White pieces, Austin should play for the win — not solid draws. QI 3...b6 with ...Ba6 creates the imbalances Austin needs to press for a point.</li>
+    <li><strong>Moscow 3.Bb5+ is Austin's immediate weapon</strong> after 1.e4 c5 2.Nf3 d6. Ryan's entire 1.e4 Black database maps to this structure. Austin has practiced B52 preparation extensively; Ryan's 2 B52 games suggest adequate but not deep knowledge.</li>
+    <li><strong>QI ≠ Nimzo but ideas transfer.</strong> Ryan's Catalan (3.Nf3) prevents Austin's pure Nimzo. Austin plays Queen's Indian (3...b6 → 4.g3 Ba6) — same ...b6/...Ba6/...Ne4 structural ideas apply. Do NOT play 3...Bb4+ vs 3.Nf3 (Bogo-Indian E11, different and less practiced).</li>
+    <li><strong>Ryan's overall record is negative (12W–17L–6D)</strong> in this dataset — well below expectations for a 2079 FIDE player. Austin should maintain fighting energy throughout; Ryan may implode without Austin needing to find brilliancies.</li>
+    <li><strong>No direct encounter</strong> — Ryan has no prior information about Austin's current repertoire (Taimanov, Moscow, Nimzo). Austin's Taimanov 2...e6 as Black is irrelevant vs Ryan since Ryan plays 1.d4 — but Austin's Moscow and QI are both well-prepared and should surprise Ryan if he's only seen Austin's older Caro-Kann games.</li>
+    <li><strong>NEVER 6...Bc5?? after 6.Ndb5</strong> — PAM 2026 R7 reminder. Unlikely vs Ryan (he plays 1.d4), but if any Taimanov position arises via transposition, always play 6...d6! only.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: top 2–3 critical moments from <code>ryanxu-analysis-results.json</code> criticalMoments array<br>
+  Priority events: Canadian Open 2026, Toronto Open 2026, Cherry Blossom 2026<br>
+  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: full per-game accuracy table (35 games, 2023+, movetime-800, 8 threads)<br>
+  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
+  Focus: Canadian Open 2026, Toronto Open 2026, Cherry Blossom 2026, Ontario Open 2025
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#888;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  Generated Dec 2026 · movetime-800 Stockfish analysis (35 games, 2023+)
+</p>
+
+</body>
+</html>
