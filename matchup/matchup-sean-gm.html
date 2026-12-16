@@ -122,7 +122,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>CRITICAL: 2.Nc3, NOT 2.Nf3</strong> — Austin's Taimanov move order (2.Nf3 e6 3.d4) is bypassed entirely; Austin must prepare Closed Sicilian defence</li>
       <li>B67 Richter-Rauzer (2 games) — 1.e4 c5 2.Nf3 → Open Sicilian occasionally; not primary</li>
       <li>B01 Scandinavian (2 games) — Sean faced Scandinavian as White; not Austin's line</li>
-      <li>Avg accuracy: <strong>PENDING</strong> — Stockfish analysis running (52 games, movetime-800)</li>
+      <li>Avg accuracy: <strong>90.6%</strong> (27g) — best: 97.8% vs Barron 2099 (C26 Vienna win); best B23: 95.2% draw vs Moses 2234 (NAYCC); <strong>WARNING: 81.7% vs Huang 2048 in his own B23</strong> — blew +6.96 advantage with two back-to-back blunders</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -133,7 +133,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>A05 (3 games)</strong> — 1.Nf3 Nf6 setups; vs 1.d4 or English-type systems</li>
       <li>B23 as Black (2 games) — Sean played Black in Closed Sicilian games; comfortable in these structures from both sides</li>
       <li>D35 QGD Exchange (1 game) — solid but rare; Sean prefers Sicilian</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Avg accuracy: <strong>91.0%</strong> (25g) — best B42 Kan: 97.7% Canada Closed R8 vs Barron 2062 (draw); Toronto Open 2026 worst recent Black form (R4 88.5% loss vs Plotkin 2364); overall Black record negative 10W–13L–6D</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -142,7 +142,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li><strong>CLOSED SICILIAN BYPASS:</strong> Sean's 2.Nc3 avoids Austin's Taimanov entirely. Austin must have a concrete Closed Sicilian defence. If unprepared, can land in Grand Prix Attack (3.f4) or Carlsen (3.g3) with no plan.</li>
       <li><strong>Black record is negative:</strong> 10W–13L–6D (29g) — Sean loses more than he wins as Black. English Attack vs Kan creates genuine winning chances for Austin as White.</li>
       <li><strong>Study game precedent (B41):</strong> Austin and Sean have already played in a B41 Maróczy study game. Sean has seen Austin's Maróczy ideas — English Attack may offer fresher territory.</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Overall avg: <strong>90.8%</strong> (52 games, movetime-800). <strong>B23 accuracy collapse</strong>: Sean's worst White game (81.7%) was in his own Closed Sicilian. <strong>CYCC vs Wu 82.9%</strong>: 3B+5M vs 1824-rated player — catastrophic tactical collapse when facing unfamiliar structures. Toronto Open 2026 (most recent): 89.5% avg — below career baseline.</li>
     </ul>
   </div>
   <div class="intel-card">
@@ -153,7 +153,7 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
       <li>As Black: 10W–13L–6D (29g) — negative record; Kan is Sean's primary but doesn't thrive</li>
       <li>Tournaments: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024, Excelsior 2023, CYCC 2022/2024</li>
       <li>Most recent: Toronto Open 2026 (Sep 2026) — Sean's ELO showed 1945 at tournament start, 1985 by Nov 2026</li>
-      <li>Avg accuracy: <strong>PENDING</strong></li>
+      <li>Avg accuracy: <strong>90.8%</strong> (27g White / 25g Black). Best game: 97.8% vs Barron 2099 White WIN (C26 Vienna). Worst game: 81.7% vs Huang 2048 White DRAW (B23 — threw away +6.96). Most recent: Toronto Open 2026, 89.5% avg — weakest recent performance.</li>
     </ul>
   </div>
 </div>
@@ -373,51 +373,93 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
 <h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
-  52 games (2024+) · movetime-800 · 8 threads<br>
-  Results file: <code>scripts/data/sean-analysis-results.json</code><br>
-  Fill this section when analysis completes.
-</div>
-
-<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<h3>Accuracy by tournament (52 games, 2024+, movetime-800)</h3>
 <table>
   <thead>
-    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Games</th><th>Avg Acc%</th><th>Notes</th></tr>
   </thead>
   <tbody>
+    <tr class="row-good">
+      <td>Canada Closed 2025</td>
+      <td>1W-1L-6D</td>
+      <td>8</td>
+      <td><strong>92.2%</strong></td>
+      <td>Best tournament; <strong>75% draw rate</strong> — Sean holds strong players to draws but rarely wins; best: 97.7% B42 vs Barron 2062</td>
+    </tr>
+    <tr>
+      <td>Ontario Open</td>
+      <td>1W-1L-2D</td>
+      <td>4</td>
+      <td><strong>91.8%</strong></td>
+      <td>Comfortable mid-tier performance; 94.5% vs Wang 1589 (B23)</td>
+    </tr>
+    <tr>
+      <td>NAYCC (year unknown)</td>
+      <td>3W-4L-2D</td>
+      <td>9</td>
+      <td><strong>91.4%</strong></td>
+      <td>Wins only vs ≤1938; losses vs 2240, 2193, 2029; 85.9% B40 loss vs Mulay 2029 (2 blunders)</td>
+    </tr>
+    <tr>
+      <td>Canadian Open 2024</td>
+      <td>3W-2L-4D</td>
+      <td>9</td>
+      <td><strong>90.8%</strong></td>
+      <td>Walked into forced mate vs Dukic 2247 (M43 Nb1 CPL:1000, −7.71→−#)</td>
+    </tr>
     <tr class="row-danger">
-      <td>Toronto Open 2026 (Sep 2026)</td>
-      <td>TBD (4 games)</td>
-      <td>Most recent event; highest ELO competition; R4 vs Plotkin (2364), R2 vs Noritsyn (2265)</td>
+      <td><strong>Toronto Open 2026</strong> (most recent)</td>
+      <td>1W-1L-2D</td>
+      <td>4</td>
+      <td><strong>89.5%</strong></td>
+      <td>Weakest recent form; highest-rated opposition (Plotkin 2364, Qian 2103); 86.9% worst in event (B23 W win)</td>
     </tr>
-    <tr>
-      <td>Canada Closed 2025 (Oct 2025)</td>
-      <td>TBD (many games)</td>
-      <td>Large dataset; strongest Canadian competition; most informative tournament</td>
-    </tr>
-    <tr>
-      <td>Ontario Open 2024</td>
-      <td>TBD (2+ games)</td>
-      <td>Mid-tier competition; ELO around 1743 at this point (pre-rating jump)</td>
-    </tr>
-    <tr>
-      <td>CYCC 2024</td>
-      <td>TBD</td>
-      <td>Junior championship; competitive young players</td>
-    </tr>
-    <tr>
-      <td>Excelsior 2023</td>
-      <td>TBD</td>
-      <td>Earlier dataset; baseline comparison vs 2025–2026</td>
+    <tr class="row-danger">
+      <td>CYCC (various)</td>
+      <td>1W-2L</td>
+      <td>3</td>
+      <td><strong>89.6%</strong></td>
+      <td>82.9% catastrophic loss to Wu 1824 (B31) — 3B+5M+8I; worst tournament performance in dataset</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Known error patterns (PENDING)</h3>
-<div class="pending">
-  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
+<div class="callout callout-gold">
+  <strong>Accuracy summary:</strong> Sean averages <strong>90.8%</strong> overall (White 90.6%, Black 91.0%). Canada Closed 2025 is his strongest showing (92.2%) but with 75% draw rate — Sean holds strong players but rarely beats them. Most recent Toronto Open 2026 is his weakest (89.5%). As Black, his Kan B42 ceiling is high (97.7%) but his overall Black record is negative (10W–13L–6D = 34%) — Sean draws well but cannot consistently win.
 </div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Example game</th><th>Move</th><th>CPL</th><th>Eval swing</th><th>How Austin exploits</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>B23 accuracy collapse in own weapon</strong></td>
+      <td>Unlabeled R3 vs Huang, Youhe (2048) — White DRAW · 81.7%</td>
+      <td>M34 Qd4?? then M35 Re3??</td>
+      <td>CPL:695 → CPL:1000</td>
+      <td>+6.96→+0.01→−#</td>
+      <td>Sean's worst White game was IN HIS OWN CLOSED SICILIAN. After getting +6.96 advantage he blundered to equal, then walked into forced mate. Austin's Closed defence (2...Nc6, ...g6, ...e6!) aims to reach the critical middlegame phase where Sean tends to collapse. Even if Austin is objectively worse, Sean may hand the advantage back.</td>
+    </tr>
+    <tr>
+      <td><strong>Tactical collapse vs unfamiliar structures</strong></td>
+      <td>CYCC R4 vs Wu, Nolan (1824) — Black LOSS · 82.9%</td>
+      <td>M36 Be4?? M52 d2?? M58 dxe4??</td>
+      <td>CPL:399 / 483 / 713</td>
+      <td>−1.22→−5.21; −1.13→−5.96; 0.00→−7.13</td>
+      <td>3 blunders + 5 mistakes vs a player rated 160+ below Sean — catastrophic in an unfamiliar B31 Nimzovich structure. Keep the game sharp and tactical, avoid giving Sean his known Closed Sicilian/Kan positions. English Attack (7.f3→8.g4) creates maximum imbalance Sean is not used to defending.</td>
+    </tr>
+    <tr>
+      <td><strong>Walk-into-mate when already losing</strong></td>
+      <td>Canadian Open R5 vs Dukic, Zachary (2247) — White LOSS; NAYCC R5 vs Lin, Leo (2059) — White LOSS</td>
+      <td>M43 Nb1??; M35 Qh8+??</td>
+      <td>CPL:1000 (both)</td>
+      <td>−7.71→−#; −10.03→−#</td>
+      <td>Sean collapses completely when already losing — doesn't hold tough positions. Austin should aim for decisive pressure (not just small advantages). Once Austin gets a winning advantage, Sean is unlikely to find only-moves to defend; he tends to blunder into immediate mate rather than prolong.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>Psychological notes</h3>
 <ul>
@@ -534,24 +576,109 @@ hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20
 <!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
 <h2 class="reference">Part 5 — Critical Moments Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: top 2–3 critical moments from <code>sean-analysis-results.json</code> criticalMoments array<br>
-  Priority events: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024<br>
-  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+<h3>Pattern 1: Sean's Ceiling — 97.8% Vienna White Win vs Barron 2099</h3>
+<p><em>Round 1 White WIN (C26 Vienna) · acc 97.8% · only 1 minor inaccuracy (M10 Nxf7 CPL:168) · opponent 2099</em></p>
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nc3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3.Bc4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4.d3</span> <span class="mv-z">Bc5</span>
+  <span class="mv-a">5.f4</span> <span class="mv-z">d6</span>
+  <span class="mv-a">6.Nf3</span> <span class="mv-z">Ng4</span>
+  <span class="mv-a">7.Ng5</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">8.O-O</span> <span class="mv-z">h6</span>
+  <span class="mv-a">9.Nh3</span> <span class="mv-z">Qf6</span>
+  <span class="note">[M10: Nxf7 CPL:168 — only inaccuracy; Sean still converts cleanly]</span>
 </div>
+<p class="note">Sean's near-perfect game — this is his ceiling when comfortable in his own systems. Only 1 inaccuracy in the whole game vs a 2099. Austin will face this quality if the game enters Sean's well-prepared Vienna/C26 territory. <strong>Practical implication</strong>: when Sean is on his preparation, he plays extremely clean. Keep the game in areas where Sean is LESS prepared (English Attack vs Kan, tactical complications, unfamiliar Closed Sicilian middlegames).</p>
+
+<h3>Pattern 2: B23 Self-Destruction — Threw +6.96 Advantage, Nearly Mated (81.7%)</h3>
+<p><em>Unlabeled R3 vs Huang, Youhe (2048) · White DRAW · B23 Closed Sicilian · acc 81.7% · 2B/1M/5I</em></p>
+<div class="move-line">
+  <span class="mv-a">...</span> (Sean reaches +6.96 position, completely winning) <span class="mv-a">...</span><br>
+  <span class="mv-a">M31 f4??</span> <span class="note">(CPL:254, mistake: +3.27→+0.73)</span><br>
+  <span class="mv-a">M34 Qd4??</span> <span class="note">(CPL:695, blunder: +6.96→+0.01 — throws the win)</span><br>
+  <span class="mv-a"><span class="bad-move">M35 Re3??</span></span> <span class="note">(CPL:1000, blunder: +0.00→−# — walks into forced mate)</span><br>
+  <span class="mv-z">Huang fails to find the mate → game drawn</span>
+</div>
+<p class="note">Sean was in his own B23 Closed Sicilian as White with a crushing +6.96 advantage — a completely winning position — and blundered it to equal (+0.01) with Qd4??, then immediately walked into forced mate with Re3??. He only drew because his opponent failed to find the win. <strong>Critical implication for Austin as Black</strong>: even when Sean has a large advantage in his own weapon, he can self-destruct. Austin's Closed Sicilian defence (2...Nc6, ...g6, ...e6!) doesn't need to be perfect — it just needs to reach the critical middlegame phase where Sean has a history of collapsing.</p>
+
+<h3>Pattern 3: CYCC Tactical Catastrophe vs 1824-Rated Player (82.9%)</h3>
+<p><em>CYCC R4 vs Wu, Nolan (1824) · Black LOSS · B31 Nimzovich Sicilian · acc 82.9% · 3B/5M/8I</em></p>
+<div class="move-line">
+  <span class="mv-z">...</span> (Unfamiliar B31 structure — Sean not in his usual Kan/B23 preparation) <span class="mv-z">...</span><br>
+  <span class="mv-a"><span class="bad-move">M36 Be4??</span></span> <span class="note">(CPL:399, blunder: −1.22→−5.21)</span><br>
+  <span class="mv-a">...</span><br>
+  <span class="mv-a"><span class="bad-move">M52 d2??</span></span> <span class="note">(CPL:483, blunder: −1.13→−5.96)</span><br>
+  <span class="mv-a"><span class="bad-move">M58 dxe4??</span></span> <span class="note">(CPL:713, blunder: 0.00→−7.13)</span>
+</div>
+<p class="note">Sean faced an unfamiliar B31 Nimzovich Sicilian (not his usual Kan/B23 preparation) and completely collapsed — 3 blunders + 5 mistakes, losing to a player rated 160 points below his current level. <strong>Key observation</strong>: Sean's accuracy is highly preparation-dependent. When he faces positions he hasn't studied, the error rate spikes dramatically. Austin's English Attack (7.f3→8.g4→O-O-O) creates imbalanced positions that are NOT Sean's preparation territory — this is where Austin should aim to steer the game.</p>
 
 <hr class="section-divider">
 
 <!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
 <h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
 
-<div class="pending">
-  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
-  Will populate: full per-game accuracy table (52 games, 2024+, movetime-800, 8 threads)<br>
-  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
-  Focus: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024
-</div>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R1</td><td>W</td><td>Dhaliwal, Jaipreet S</td><td>2148</td><td>W</td><td>86.9%</td><td>B23</td><td>0/3/10</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R2</td><td>B</td><td>Xu, Leon</td><td>2126</td><td>D</td><td>92.9%</td><td>B41</td><td>0/2/2</td></tr>
+    <tr><td>Toronto Open 2026</td><td>R3</td><td>W</td><td>Qian, Ashley</td><td>2103</td><td>D</td><td>89.8%</td><td>B23</td><td>2/1/3</td></tr>
+    <tr class="row-danger"><td>Toronto Open 2026</td><td>R4</td><td>B</td><td>Plotkin, Mark</td><td>2364</td><td>L</td><td>88.5%</td><td>D35</td><td>0/4/7</td></tr>
+    <tr class="row-danger"><td>Canada Closed 2025</td><td>R1</td><td>W</td><td>Moses, Neil</td><td>2148</td><td>D</td><td>88.7%</td><td>B43</td><td>4/0/3</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R2</td><td>B</td><td>Kot, Emanuel</td><td>2103</td><td>L</td><td>90.9%</td><td>B42</td><td>0/2/2</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R3</td><td>W</td><td>Hoekman, Samuel</td><td>1994</td><td>W</td><td>94.5%</td><td>C00</td><td>1/0/3</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R4</td><td>B</td><td>Darvekar, Yash</td><td>2024</td><td>D</td><td>89.0%</td><td>B41</td><td>1/4/3</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R5</td><td>W</td><td>Joseph Benher, Savio</td><td>2108</td><td>D</td><td>94.5%</td><td>C00</td><td>0/0/2</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R6</td><td>B</td><td>Cummings, D</td><td>2257</td><td>D</td><td>93.1%</td><td>A17</td><td>0/2/11</td></tr>
+    <tr><td>Canada Closed 2025</td><td>R7</td><td>W</td><td>Lin, Leo</td><td>2119</td><td>D</td><td>89.4%</td><td>B67</td><td>0/3/5</td></tr>
+    <tr class="row-good"><td>Canada Closed 2025</td><td>R8</td><td>B</td><td>Barron, M</td><td>2062</td><td>D</td><td><strong>97.7%</strong></td><td>B42</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>Unlabeled rounds</td><td>R1</td><td>W</td><td>Barron, Michael</td><td>2099</td><td>W</td><td><strong>97.8%</strong></td><td>C26</td><td>0/1/0</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R2</td><td>W</td><td>Rehdner, Preston</td><td>1431</td><td>W</td><td>95.0%</td><td>C28</td><td>3/1/6</td></tr>
+    <tr class="row-danger"><td>Unlabeled rounds</td><td>R2</td><td>B</td><td>Vettese, Nicholas</td><td>2333</td><td>L</td><td>87.0%</td><td>B42</td><td>2/2/8</td></tr>
+    <tr class="row-danger"><td>Unlabeled rounds</td><td>R3</td><td>W</td><td>Huang, Youhe</td><td>2048</td><td>D</td><td><strong>81.7%</strong></td><td>B23</td><td>2/1/5</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R4</td><td>W</td><td>Moses, Neil</td><td>2123</td><td>L</td><td>89.4%</td><td>C24</td><td>1/0/7</td></tr>
+    <tr class="row-good"><td>Unlabeled rounds</td><td>R5</td><td>B</td><td>Malakar, Saarthak</td><td>2019</td><td>D</td><td>97.0%</td><td>A49</td><td>0/0/0</td></tr>
+    <tr class="row-danger"><td>Unlabeled rounds</td><td>R6</td><td>B</td><td>Ahmed, Syed Ibrahim</td><td>1918</td><td>L</td><td>84.6%</td><td>E20</td><td>0/6/10</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R1</td><td>B</td><td>Kieth Denning</td><td>—</td><td>W</td><td>94.6%</td><td>B40</td><td>0/1/6</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R3</td><td>B</td><td>Michael</td><td>—</td><td>W</td><td>88.7%</td><td>A05</td><td>1/5/7</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R4</td><td>W</td><td>Derraugh, Geordie</td><td>2049</td><td>L</td><td>87.1%</td><td>B23</td><td>0/2/5</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R5</td><td>B</td><td>Gunapalan, David</td><td>1657</td><td>W</td><td>89.9%</td><td>A20</td><td>0/1/1</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R6</td><td>W</td><td>Wait, Theophilus</td><td>1718</td><td>W</td><td>89.3%</td><td>B00</td><td>1/3/1</td></tr>
+    <tr><td>Unlabeled rounds</td><td>R7</td><td>B</td><td>Michael Mair</td><td>—</td><td>W</td><td>92.7%</td><td>B40</td><td>1/1/2</td></tr>
+    <tr class="row-danger"><td>Unlabeled rounds</td><td>R8</td><td>B</td><td>Jaferian, Koosha</td><td>2253</td><td>L</td><td>86.8%</td><td>B23</td><td>1/0/5</td></tr>
+    <tr class="row-danger"><td>Unlabeled rounds</td><td>R9</td><td>W</td><td>Ashton Anderson</td><td>—</td><td>L</td><td>86.2%</td><td>B01</td><td>4/0/11</td></tr>
+    <tr><td>NAYCC ????</td><td>R1</td><td>W</td><td>Guillemette, Hugo</td><td>2193</td><td>L</td><td>88.2%</td><td>B48</td><td>2/1/10</td></tr>
+    <tr><td>NAYCC ????</td><td>R2</td><td>B</td><td>Mou, Iris</td><td>2240</td><td>L</td><td>89.8%</td><td>B40</td><td>0/1/6</td></tr>
+    <tr class="row-good"><td>NAYCC ????</td><td>R3</td><td>W</td><td>Valavan, Aaryan</td><td>1659</td><td>W</td><td>94.3%</td><td>B06</td><td>0/0/5</td></tr>
+    <tr><td>NAYCC ????</td><td>R4</td><td>B</td><td>Joseph, Jonathan</td><td>1938</td><td>W</td><td>92.6%</td><td>A05</td><td>0/2/3</td></tr>
+    <tr><td>NAYCC ????</td><td>R5</td><td>W</td><td>Lin, Leo</td><td>2059</td><td>L</td><td>92.0%</td><td>B67</td><td>2/0/5</td></tr>
+    <tr class="row-danger"><td>NAYCC ????</td><td>R6</td><td>B</td><td>Mulay, Vivan Prakash</td><td>2029</td><td>L</td><td>85.9%</td><td>B40</td><td>2/1/4</td></tr>
+    <tr><td>NAYCC ????</td><td>R7</td><td>W</td><td>Malakar, Saarthak</td><td>2083</td><td>D</td><td>87.9%</td><td>B13</td><td>1/1/5</td></tr>
+    <tr class="row-good"><td>NAYCC ????</td><td>R8</td><td>B</td><td>Zhuang, Ryan</td><td>1706</td><td>W</td><td>96.7%</td><td>B23</td><td>2/0/4</td></tr>
+    <tr class="row-good"><td>NAYCC ????</td><td>R9</td><td>W</td><td>Moses, Neil</td><td>2234</td><td>D</td><td>95.2%</td><td>B23</td><td>0/0/2</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R1</td><td>W</td><td>Desforges, J</td><td>2054</td><td>D</td><td>86.9%</td><td>B01</td><td>0/1/13</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R2</td><td>B</td><td>Filipovich, D</td><td>1950</td><td>D</td><td>95.1%</td><td>A05</td><td>0/1/0</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R3</td><td>W</td><td>Chipanga, T</td><td>1940</td><td>D</td><td>92.6%</td><td>C42</td><td>0/0/4</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R4</td><td>B</td><td>Li, Yilin</td><td>1915</td><td>W</td><td>92.9%</td><td>B20</td><td>2/1/10</td></tr>
+    <tr class="row-danger"><td>Canadian Open 2024</td><td>R5</td><td>W</td><td>Dukic, Zachary</td><td>2247</td><td>L</td><td>92.4%</td><td>C41</td><td>1/2/4</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R6</td><td>B</td><td>Rousskikh, Maxim</td><td>1916</td><td>W</td><td>91.6%</td><td>A45</td><td>0/3/3</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R7</td><td>W</td><td>Chen, Yidong</td><td>1970</td><td>D</td><td>87.4%</td><td>B90</td><td>0/1/6</td></tr>
+    <tr><td>Canadian Open 2024</td><td>R8</td><td>B</td><td>Tastet, Florian</td><td>1933</td><td>W</td><td>91.0%</td><td>E67</td><td>2/3/6</td></tr>
+    <tr class="row-danger"><td>Canadian Open 2024</td><td>R9</td><td>W</td><td>Batorshyn, Ilia</td><td>2116</td><td>L</td><td>87.7%</td><td>B23</td><td>1/1/2</td></tr>
+    <tr><td>Ontario Open</td><td>R1</td><td>W</td><td>Xie, Austin</td><td>1648</td><td>W</td><td>88.9%</td><td>B11b</td><td>5/2/6</td></tr>
+    <tr><td>Ontario Open</td><td>R2</td><td>B</td><td>Southam, David</td><td>1894</td><td>L</td><td>90.4%</td><td>E92g</td><td>0/2/5</td></tr>
+    <tr><td>Ontario Open</td><td>R4</td><td>W</td><td>Wang, Nathan</td><td>1589</td><td>D</td><td>94.5%</td><td>B23m</td><td>0/0/3</td></tr>
+    <tr><td>Ontario Open</td><td>R6</td><td>W</td><td>Gandolfi, Fred</td><td>1817</td><td>D</td><td>93.5%</td><td>B11g</td><td>0/1/1</td></tr>
+    <tr class="row-danger"><td>CYCC ????</td><td>R4</td><td>B</td><td>Wu, Nolan</td><td>1824</td><td>L</td><td><strong>82.9%</strong></td><td>B31n</td><td>3/5/8</td></tr>
+    <tr><td>CYCC ????</td><td>R6</td><td>B</td><td>Leung, Joseph</td><td>2026</td><td>L</td><td>92.4%</td><td>B31c</td><td>0/2/4</td></tr>
+    <tr><td>CYCC 2024</td><td>R5</td><td>W</td><td>Hitchcock, Sam</td><td>—</td><td>W</td><td>93.6%</td><td>B23m</td><td>0/1/0</td></tr>
+  </tbody>
+</table>
+<p class="note">52 games · movetime-800 · 8 threads · overall avg 90.8%. Green rows = accuracy ≥95% or best-game highlights. Red rows = accuracy ≤89% or losses to lower-rated opposition. B/M/I = Blunders/Mistakes/Inaccuracies by Sean.</p>
 
 <p style="margin-top:20px; font-size:0.85em; color:#888;">
   <a href="../austin-prep.html">← Prep Index</a> ·
