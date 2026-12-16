@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Liu, Sean Fangxiao</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Liu, Sean Fangxiao</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Sean: 1985 FIDE · Canada · 2010-born</span>
+  <span>Austin: 1959 FIDE · <strong>−26 Austin underdog</strong></span>
+  <span>Direct: No OTB encounter (1 study game B41 Maróczy)</span>
+  <span>61 games in dataset (Jul 2022–Sep 2026, latest: Toronto Open Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Sean Liu is a 1985 FIDE Canadian player — 26 points ahead of Austin. He plays <strong>1.e4 exclusively</strong> as White and uses the <strong>Closed Sicilian B23 (2.Nc3)</strong> as his primary weapon against Austin's 1...c5 — this is a CRITICAL move order issue. Austin's Taimanov requires 2.Nf3, but Sean plays 2.Nc3 (Carlsen Variation Closed Sicilian). As Black vs 1.e4, Sean plays <strong>Kan Sicilian B42 (1...c5 2.Nf3 e6 → 4...a6)</strong>, which Austin hits with the English Attack (6.Be3 f3 g4). Austin has 1 documented study game vs Sean in a B41 Maróczy Bind structure — Sean is familiar with Maróczy ideas.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Sean as White (32 games, 11W-9L-12D)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> (31/32 games)</li>
+      <li><strong>Closed Sicilian B23 (6+ games)</strong> — primary weapon vs 1...c5: 1.e4 c5 2.Nc3; uses Carlsen Variation (3.g3 Bg2 Nge2) and B23m structures</li>
+      <li><strong>CRITICAL: 2.Nc3, NOT 2.Nf3</strong> — Austin's Taimanov move order (2.Nf3 e6 3.d4) is bypassed entirely; Austin must prepare Closed Sicilian defence</li>
+      <li>B67 Richter-Rauzer (2 games) — 1.e4 c5 2.Nf3 → Open Sicilian occasionally; not primary</li>
+      <li>B01 Scandinavian (2 games) — Sean faced Scandinavian as White; not Austin's line</li>
+      <li>Avg accuracy: <strong>PENDING</strong> — Stockfish analysis running (52 games, movetime-800)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Sean as Black (29 games, 10W-13L-6D)</h3>
+    <ul>
+      <li><strong>Kan Sicilian B42 primary vs 1.e4</strong> — 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6; B40 (4g), B42 (3g), B41 (2g) = 9 documented games in Sicilian Kan territory</li>
+      <li><strong>B41 Maróczy Kan (5.c4)</strong> — Sean has 2 B41 games; Austin has 1 documented study game vs Sean in this structure</li>
+      <li><strong>A05 (3 games)</strong> — 1.Nf3 Nf6 setups; vs 1.d4 or English-type systems</li>
+      <li>B23 as Black (2 games) — Sean played Black in Closed Sicilian games; comfortable in these structures from both sides</li>
+      <li>D35 QGD Exchange (1 game) — solid but rare; Sean prefers Sicilian</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses and Dangers</h3>
+    <ul>
+      <li><strong>CLOSED SICILIAN BYPASS:</strong> Sean's 2.Nc3 avoids Austin's Taimanov entirely. Austin must have a concrete Closed Sicilian defence. If unprepared, can land in Grand Prix Attack (3.f4) or Carlsen (3.g3) with no plan.</li>
+      <li><strong>Black record is negative:</strong> 10W–13L–6D (29g) — Sean loses more than he wins as Black. English Attack vs Kan creates genuine winning chances for Austin as White.</li>
+      <li><strong>Study game precedent (B41):</strong> Austin and Sean have already played in a B41 Maróczy study game. Sean has seen Austin's Maróczy ideas — English Attack may offer fresher territory.</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>OTB: 11W–9L–12D as White, 10W–13L–6D as Black (61 total games)</li>
+      <li>As White: 11W–9L–12D (32g) — balanced; closed/positional style</li>
+      <li>As Black: 10W–13L–6D (29g) — negative record; Kan is Sean's primary but doesn't thrive</li>
+      <li>Tournaments: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024, Excelsior 2023, CYCC 2022/2024</li>
+      <li>Most recent: Toronto Open 2026 (Sep 2026) — Sean's ELO showed 1945 at tournament start, 1985 by Nov 2026</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation table: Sean as Black vs 1.e4 -->
+<h3>Sean as Black vs 1.e4 — Kan Sicilian Breakdown (9 documented games)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>OTB Games</th><th>Notes</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>B42 Kan (5.Bd3)</strong></td>
+      <td>3g</td>
+      <td>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6 5.Bd3 — standard Kan</td>
+      <td><strong>English Attack!</strong> Austin plays 5.Nc3 Qc7 6.Be3 Nf6 7.f3 → aggressive f3-g4-h4 advance; Sean's negative Black record makes this the highest-EV path</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>B40 / 1...c5 2.Nf3 e6</strong></td>
+      <td>4g</td>
+      <td>Generic Kan move order before defining with a6; likely all become B42 after 4...a6</td>
+      <td>Same English Attack path: 5.Nc3 Qc7 6.Be3 Nf6 7.f3 → standard English Attack development</td>
+    </tr>
+    <tr>
+      <td>B41 Maróczy Kan (5.c4)</td>
+      <td>2g</td>
+      <td>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6 5.c4 — Sean has Maróczy experience; Austin studied B41 vs Sean</td>
+      <td>Austin has studied this line. If used again: c4 Maróczy with Nc3 Be2 O-O f4 → positional squeeze. Familiar to Sean, so English Attack is preferred surprise.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Austin's White weapon:</strong> English Attack (5.Nc3 Qc7 6.Be3 Nf6 7.f3 b5 8.g4). Sean's Kan B42 is his main Black defense vs 1.e4. Austin has studied B41 Maróczy vs Sean already — English Attack is fresher and creates maximum imbalance. Sean's Black record is negative (10W–13L–6D) suggesting the Kan doesn't work well for him.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: English Attack vs Kan B42 (Sean's primary Black system)</h2>
+<div class="callout callout-blue">
+  Sean plays 1...c5 2.Nf3 e6 → Kan Sicilian (4...a6). Austin's response: English Attack (1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6 5.Nc3 Qc7 6.Be3 Nf6 7.f3). The English Attack is Austin's most aggressive option — creates kingside pawn storm (f3-g4-g5) while Black is still organising queenside play. Sean's negative Black record (10W–13L–6D) suggests this is exactly the fighting structure Austin wants.
+</div>
+
+<h3>Branch A1 — English Attack main line (most common Kan path)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: English Attack vs Kan — 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6 5.Nc3 Qc7 6.Be3 Nf6 7.f3</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">4.Nxd4</span> <span class="mv-z">a6</span>
+    <span class="mv-a">5.Nc3</span> <span class="mv-z">Qc7</span>
+    <span class="mv-a">6.Be3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.<span class="key-move">f3!</span></span> <span class="mv-z">b5</span>
+    <span class="mv-a">8.g4</span> <span class="mv-z">h6</span>
+    <span class="mv-a">9.Qd2</span> <span class="mv-z">Bb7</span>
+    <span class="mv-a">10.O-O-O</span> <span class="mv-z">b4</span>
+    <span class="mv-a">11.Nce2</span>
+  </div>
+  <p class="note">7.f3 is the English Attack's defining move — prevents ...Nf6-g4 hitting Be3 and prepares g4-g5. After 10.O-O-O, White launches immediate kingside attack while Black queenside counterplay (b4) is met by Nce2 protecting c3.</p>
+  <p>White's plan: castle queenside, then g4-g5-h4 pawn storm vs Black's king. Black's ...b4 counterplay is usually slower than White's kingside attack. Sean's Kan Black record is negative — he may not handle the defensive task well under pressure.</p>
+</div>
+
+<h3>Branch A2 — Maróczy Bind alternative (5.c4)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Maróczy Bind — 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 a6 5.c4 Nf6 6.Nc3 d6 7.Be2 Be7 8.O-O O-O 9.f4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">3.d4</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">4.Nxd4</span> <span class="mv-z">a6</span>
+    <span class="mv-a">5.<span class="key-move">c4</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">6.Nc3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">7.Be2</span> <span class="mv-z">Be7</span>
+    <span class="mv-a">8.O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">9.f4</span>
+  </div>
+  <p class="note">5.c4 Maróczy: c4+e4 pawns create a "bind" — Black cannot achieve the liberating ...d5 break. Austin has studied this structure vs Sean (B41 documented study game) — Sean has some familiarity. Use English Attack (Branch A1) as the primary surprise; use Maróczy if you want a more positional squeeze.</p>
+  <p>White's plan: f4-f5 central/kingside advance, control d5 outpost with Nd5, restrict Black's counterplay. The Maróczy is long-term strategic pressure — perfect if Austin wants a lengthy positional grind where Sean's negative Black record expresses itself over 50+ moves.</p>
+</div>
+
+<h3>Branch A3 — If Sean avoids Kan and plays 2...Nc6 (Rossolimo move order)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Sean plays 2...Nc6 → Austin switches to Rossolimo 3.Bb5</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">d6</span>
+    <span class="mv-a">4.O-O</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">5.Re1</span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">a6</span>
+    <span class="mv-a">7.Bf1</span>
+  </div>
+  <p class="note">Sean primarily plays 1...c5 2...e6 (Kan move order), not 2...Nc6. But if 2...Nc6 appears: Austin immediately switches to Rossolimo 3.Bb5. After 7.Bf1 (bishop retreat rather than Bxc6), White keeps pressure on c6 knight and prepares d4 central break. Sean has ZERO documented Rossolimo Black games.</p>
+  <p>If Sean plays 2...Nc6, he's entering unfamiliar territory — Austin has practiced Rossolimo extensively. After the bishop retreat 7.Bf1, White gets d4 break and typical Rossolimo kingside pressure. Exchange Rossolimo (4.Bxc6 dxc6 5.d3) is also valid if Austin wants immediate structural damage.</p>
+</div>
+
+<h3>Branch A4 — If Sean plays 1...d5 or 1...e5 (non-Sicilian)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Deviations — 1...e5 → Italian; 1...c6 → Exchange CK; 1...e6 → Tarrasch French</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>Sean's first move</th><th>Austin plays</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1...e5 (Open Game — unlikely, 0 documented games)</td>
+        <td>2.Nf3 Nc6 3.Bc4 Italian — NEVER Ruy Lopez</td>
+        <td>Sean is a Sicilian player; 1...e5 would be a major surprise. Standard Italian response applies.</td>
+      </tr>
+      <tr>
+        <td>1...c6 (Caro-Kann)</td>
+        <td>2.d4 d5 3.exd5 cxd5 4.Bd3 Exchange CK — Austin's specialty</td>
+        <td>Austin has strong Exchange CK practice including Bxh7+ Greek Gift patterns. Sean has 0 documented Caro-Kann Black games.</td>
+      </tr>
+      <tr>
+        <td>1...e6 (French)</td>
+        <td>2.d4 d5 3.Nd2 Tarrasch — NEVER 3.e5 Advance</td>
+        <td>Austin plays Tarrasch (3.Nd2) exclusively; has study wins in C07 Tarrasch. Sean has no documented French Black games.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Closed Sicilian Defence — CRITICAL MOVE ORDER ISSUE</h2>
+<div class="callout callout-danger">
+  <strong>⚠️ CRITICAL: Sean plays 1.e4 c5 2.Nc3 (Closed Sicilian) — Austin's Taimanov move order is bypassed.</strong> Austin's standard Taimanov requires White to play 2.Nf3. After 1.e4 c5 2.Nc3, Austin plays <strong>2...Nc6</strong> (staying flexible), then prepares for 3.g3 (Carlsen Closed) or 3.f4 (Grand Prix Attack). Austin plays 1...c5 (Sicilian) throughout — but the Taimanov-specific structure doesn't apply until Sean plays Nf3+d4. If that never comes, Austin builds a solid Scheveningen/Closed defence.
+</div>
+
+<h3>Branch B1 — Carlsen Closed Sicilian (3.g3 — Sean's most likely Closed system)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Carlsen Closed — 1.e4 c5 2.Nc3 Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 d6 6.f4 e6 7.Nf3 Nge7 8.O-O O-O</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nc3</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">3.g3</span> <span class="mv-a">g6</span>
+    <span class="mv-z">4.Bg2</span> <span class="mv-a">Bg7</span>
+    <span class="mv-z">5.d3</span> <span class="mv-a">d6</span>
+    <span class="mv-z">6.f4</span> <span class="mv-a">e6!</span>
+    <span class="mv-z">7.Nf3</span> <span class="mv-a">Nge7</span>
+    <span class="mv-z">8.O-O</span> <span class="mv-a"><span class="key-move">O-O</span></span>
+    <span class="mv-a">then: ...Rb8 ...b5 ...b4 queenside counterplay</span>
+  </div>
+  <p class="note">6...e6! is the key defensive move — prevents Sean's f4-f5 e5 advance by over-protecting d5 and e5. After 7.Nf3 Nge7, Austin's setup is robust: ...O-O, ...Rb8, ...b5-b4 queenside counterplay mirrors the structure Sean creates as White. The Bg7 dragon bishop is a long-term asset.</p>
+  <p>Austin's plan: castle, build queenside counterplay with ...b5-b4, prepare ...d5 break if White allows. The structure is a reversed Grand Prix — Austin has the same fianchetto fortress Sean typically builds as White. Austin's tactical nature suits attacking counterplay here.</p>
+</div>
+
+<h3>Branch B2 — Grand Prix Attack (3.f4 — Sean's secondary Closed option)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: Grand Prix — 1.e4 c5 2.Nc3 Nc6 3.f4 d6 4.Nf3 g6 5.Bc4 Bg7 6.O-O e6 7.d3 Nge7</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nc3</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">3.f4</span> <span class="mv-a">d6</span>
+    <span class="mv-z">4.Nf3</span> <span class="mv-a">g6</span>
+    <span class="mv-z">5.Bc4</span> <span class="mv-a">Bg7</span>
+    <span class="mv-z">6.O-O</span> <span class="mv-a">e6</span>
+    <span class="mv-z">7.d3</span> <span class="mv-a">Nge7</span>
+    <span class="mv-a">then: ...O-O ...Nd4 ...b5 counterplay</span>
+  </div>
+  <p class="note">vs Grand Prix 3.f4: Austin plays ...d6 immediately (not ...e5 which would give Sean a strong center) then fianchettoes Bg7. After ...e6 limiting f4-f5 e5, Austin builds with ...Nge7-d4 outpost pressure and ...b5 queenside counterplay. The Bc4 is a target after ...b5-b4.</p>
+  <p>Austin's plan: exchange Sean's Bc4 (after ...b5-b4 or ...Na5 Bc4→d5→exd5), use the Nd4 outpost. Austin's tactical style is perfectly suited to a complicated middlegame battle arising here.</p>
+</div>
+
+<h3>Branch B3 — If Sean plays 2.Nf3 (breaking from Closed Sicilian) → Taimanov!</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3: Sean plays 2.Nf3 → Austin enters Taimanov immediately</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a"><span class="key-move">e6!</span></span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-a">(Taimanov B47 — Austin's HOME TERRITORY)</span>
+  </div>
+  <p class="note">If Sean plays 2.Nf3 instead of his usual 2.Nc3, Austin jumps straight into Taimanov: 2...e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7. This is Austin's most practiced structure as Black. Sean has no Taimanov White experience (his White ECOs are all Closed Sicilian B23) — Austin gets a massive theoretical advantage.</p>
+  <p><strong>CRITICAL reminder after 6.Ndb5:</strong> MUST play <strong>6...d6!</strong> NEVER <strong>6...Bc5??</strong> (bishop trap, PAM 2026 R7 catastrophe). Sean is unlikely to know the 6.Ndb5 theory anyway given his Closed Sicilian preference.</p>
+</div>
+
+<h3>Branch B4 — 2...e6 alternative (more cautious setup)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: 2...e6 flexible setup → steer to Scheveningen structure</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nc3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nge2</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">4.g3</span> <span class="mv-a">d5!</span>
+    <span class="mv-z">5.exd5</span> <span class="mv-a">exd5</span>
+    <span class="mv-z">6.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-a">then: ...Nf6 ...Bg4 ...Be7 — IQP structure Austin excels in</span>
+  </div>
+  <p class="note">2...e6 vs 2.Nc3: more cautious than 2...Nc6 but keeps flexibility. After 3.Nge2 Nc6 4.g3 d5!, Austin challenges the center immediately. 4...d5 exd5 exd5 d4 cxd4 creates an IQP position — Austin's listed strength (from CLAUDE.md: "IQP positions, Nimzo theory"). Sean's closed positional style may struggle with the dynamic IQP middlegame.</p>
+  <p>Austin's plan: use IQP as dynamic weapon — piece activity with ...Nf6 ...Bg4 ...Be7, attack White's king before the IQP becomes a liability. Austin's tactical/combinational style is well-suited to IQP battles.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
+  52 games (2024+) · movetime-800 · 8 threads<br>
+  Results file: <code>scripts/data/sean-analysis-results.json</code><br>
+  Fill this section when analysis completes.
+</div>
+
+<h3>Preliminary observations from game record (pre-Stockfish)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>W-L-D</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td>Toronto Open 2026 (Sep 2026)</td>
+      <td>TBD (4 games)</td>
+      <td>Most recent event; highest ELO competition; R4 vs Plotkin (2364), R2 vs Noritsyn (2265)</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2025 (Oct 2025)</td>
+      <td>TBD (many games)</td>
+      <td>Large dataset; strongest Canadian competition; most informative tournament</td>
+    </tr>
+    <tr>
+      <td>Ontario Open 2024</td>
+      <td>TBD (2+ games)</td>
+      <td>Mid-tier competition; ELO around 1743 at this point (pre-rating jump)</td>
+    </tr>
+    <tr>
+      <td>CYCC 2024</td>
+      <td>TBD</td>
+      <td>Junior championship; competitive young players</td>
+    </tr>
+    <tr>
+      <td>Excelsior 2023</td>
+      <td>TBD</td>
+      <td>Earlier dataset; baseline comparison vs 2025–2026</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Known error patterns (PENDING)</h3>
+<div class="pending">
+  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
+</div>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Rating trajectory:</strong> Sean jumped from 1743 (Oct 2025) to 1945 (Sep 2026) to 1985 (Nov 2026) — a 242-point rating increase in 13 months. This is a rapidly improving player who may be underrated relative to actual strength.</li>
+  <li><strong>Closed Sicilian 2.Nc3 as a weapon:</strong> Sean uses the Closed Sicilian consistently against ...c5 responses. This is a subtle theoretical choice — many players with deeper Sicilian knowledge avoid giving Black an easy Taimanov/Najdorf/Dragon by going 2.Nc3. It suggests Sean has studied the Closed Sicilian preparation specifically.</li>
+  <li><strong>Austin's Black advantage:</strong> Sean's White record (11W–9L–12D) is positive but not dominant. 12 draws in 32 White games = Sean often achieves draws but not wins. Austin's tactical/sharp style should seek to avoid drawn positions.</li>
+  <li><strong>Austin's White advantage:</strong> Sean's Black record is negative (10W–13L–6D = 34%). Sean struggles as Black. English Attack vs Kan creates the fighting positions Austin excels in.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 — IF/THEN ═════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="iff1" checked>
+<label class="acc-label" for="iff1">If/Then — Austin as White</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Sean plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1...c5 2...e6 3...cxd4 4...a6</strong> (primary — Kan move order)</td>
+        <td><strong>5.Nc3 Qc7 6.Be3 Nf6 7.f3!</strong> English Attack</td>
+        <td>Sean's main Black defense. 7.f3 is the defining English Attack move — prepares g4-g5 kingside storm. Sean's negative Black record (-3 overall) means this structure doesn't suit him.</td>
+      </tr>
+      <tr>
+        <td>7...b5 (most common Kan Black response)</td>
+        <td><strong>8.g4 h6 9.Qd2 Bb7 10.O-O-O b4 11.Nce2</strong></td>
+        <td>g4 immediately launches the kingside pawn storm; O-O-O gets King to safety; Nce2 retreats to protect after b4.</td>
+      </tr>
+      <tr>
+        <td>7...Nc6 (alternative — 4...Nc6 Taimanov-hybrid)</td>
+        <td><strong>8.g4! directly</strong> without waiting</td>
+        <td>Same English Attack storm vs any Kan/Taimanov hybrid. 8.g4 is aggressive and puts Black on the defensive immediately.</td>
+      </tr>
+      <tr>
+        <td>5...Nf6 (early Nf6 without Qc7)</td>
+        <td><strong>5...Nf6 6.Be3 e5 7.Nb3</strong> → closed Kan position</td>
+        <td>If Sean avoids ...Qc7 English Attack path, White still keeps Be3+Nb3 development with queenside castling option.</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 (Rossolimo move order)</td>
+        <td><strong>3.Bb5</strong> Rossolimo immediately</td>
+        <td>Sean has ZERO documented Rossolimo Black games; Austin's primary weapon; structural damage + kingside pressure after 4.Bxc6 or 7.Bf1 retreat.</td>
+      </tr>
+      <tr>
+        <td>1...c6 (Caro-Kann)</td>
+        <td><strong>2.d4 d5 3.exd5 cxd5 4.Bd3</strong> Exchange CK</td>
+        <td>Austin's specialty; Sean has no documented CK Black games.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff2" checked>
+<label class="acc-label" for="iff2">If/Then — Austin as Black</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Sean plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1.e4 c5 2.Nc3</strong> (primary — Closed Sicilian)</td>
+        <td><strong>2...Nc6</strong> then 3.g3 → 3...g6 (Carlsen defence)</td>
+        <td>Sean's main White weapon. Austin plays 2...Nc6 (most flexible); after 3.g3 → fianchetto mirror structure. Austin gets counter-fianchetto fortress + queenside counterplay.</td>
+      </tr>
+      <tr>
+        <td>3.f4 (Grand Prix Attack)</td>
+        <td><strong>3...d6 4.Nf3 g6 5.Bc4 Bg7 6.O-O e6</strong></td>
+        <td>Grand Prix defence: ...d6, then fianchetto, then ...e6 stops f4-f5; ...b5-b4 queenside counterplay targets Bc4; Nd4 outpost available.</td>
+      </tr>
+      <tr>
+        <td>3.g3 (Carlsen Closed — most common B23)</td>
+        <td><strong>3...g6 4.Bg2 Bg7 5.d3 d6 6...e6!</strong></td>
+        <td>6...e6! is the critical defensive move — prevents f4-f5 e5 advance. Austin gets mirror fortress structure. Queenside ...b5-b4 counterplay is the main plan.</td>
+      </tr>
+      <tr>
+        <td>2...Nc6 then 3.Nge2 (Nge2 development)</td>
+        <td><strong>3...g6 → Carlsen-type</strong> OR <strong>3...d5 4.exd5 Nxd5</strong></td>
+        <td>If Nge2 appears (not g3 immediately), Austin can opt for ...d5 central challenge creating open game that favours Austin's tactical style.</td>
+      </tr>
+      <tr>
+        <td>2.Nf3 (unexpected — Sean deviates from Closed)</td>
+        <td><strong>2...e6!</strong> Taimanov: 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7</td>
+        <td>If Sean breaks from Closed Sicilian and plays 2.Nf3, Austin immediately enters Taimanov — Austin's home territory. Sean has no Taimanov White preparation (all White ECOs are Closed/B23).</td>
+      </tr>
+      <tr>
+        <td>After 6.Ndb5 in any Open Sicilian transposition</td>
+        <td><strong>6...d6!</strong> ALWAYS — NEVER 6...Bc5??</td>
+        <td>PAM 2026 R7 catastrophe reminder. Bishop trap ruins the game immediately. This is unlikely vs Sean (he plays Closed) but essential if any transposition occurs.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff3" checked>
+<label class="acc-label" for="iff3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:1.9;">
+    <li><strong>Austin as White: English Attack is the optimal weapon.</strong> Sean's negative Black record (10W–13L–6D = 34%) in Kan structures suggests he's not comfortable here. English Attack (7.f3 → 8.g4) creates maximum imbalance. Austin has studied B41 Maróczy vs Sean already — English Attack is the fresher and more aggressive path.</li>
+    <li><strong>Austin as Black: 2...Nc6 is the universal answer to 2.Nc3.</strong> Sean's Closed Sicilian bypasses Taimanov, but 2...Nc6 → 3.g3 g6 creates a solid, familiar structure. The key defensive move is 6...e6! against 6.f4 to prevent f4-f5 advance.</li>
+    <li><strong>NEVER play 1...e5 or 1...c6 as Austin's Black response to 1.e4.</strong> Always 1...c5 (Sicilian) regardless of what Sean does on move 2.</li>
+    <li><strong>Sean's rating increased 242 points in 13 months (1743→1985).</strong> He may be stronger than his FIDE rating suggests. Austin should not underestimate — but Sean's overall record (10W–13L–6D as Black) gives Austin structural confidence as White.</li>
+    <li><strong>Study game precedent:</strong> Sean has seen Austin in a B41 Maróczy study game. This is not an OTB encounter, but Sean may recognize Austin's Maróczy ideas. English Attack avoids this familiarity.</li>
+    <li><strong>NEVER 6...Bc5?? after 6.Ndb5</strong> in any Open Sicilian position. If Sean unexpectedly plays 2.Nf3 → 3.d4 → Open Sicilian, the 6.Ndb5 d6! rule applies absolutely.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: top 2–3 critical moments from <code>sean-analysis-results.json</code> criticalMoments array<br>
+  Priority events: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024<br>
+  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: full per-game accuracy table (52 games, 2024+, movetime-800, 8 threads)<br>
+  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
+  Focus: Toronto Open 2026, Canada Closed 2025, Ontario Open 2024
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#888;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  Generated Dec 2026 · movetime-800 Stockfish analysis (52 games, 2024+)
+</p>
+
+</body>
+</html>
