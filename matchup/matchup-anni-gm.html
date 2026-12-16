@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Guo, Anni</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+.pending { background: #f5f0e0; border: 2px dashed #b8860b; border-radius: 5px;
+           padding: 12px 16px; margin: 12px 0; color: #666; font-style: italic; text-align: center; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Guo, Anni</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Anni: 2083 FIDE · Canada · 2009-born</span>
+  <span>Austin: 1959 FIDE · <strong>−124 Austin underdog</strong></span>
+  <span>No direct encounter · 109 OTB games in dataset (Jul 2019–Nov 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Anni Guo is a 2083 FIDE Canadian player (2009-born, same age cohort as Austin) who plays <strong>1.e4 (80%) as White</strong> with Open Sicilian across all Sicilian variants — no anti-Sicilians documented across 44 White 1.e4 games. As Black, her primary weapon is the <strong>Modern Defence 1...g6 (B06)</strong> — 6+ documented OTB games — plus Pirc B07 transpositions. Austin's prep advantages: <strong>Austrian Attack 4.f4 targets Anni's Modern Defence</strong> (she relies on the fianchetto structure), and Austin's Taimanov Sicilian sidesteps Anni's Ruy Exchange preparation (which only applies to 1...e5 players). The −124 gap is real — Anni plays in the Copa Revolución alongside 2200–2400 rated players — but Open Sicilian positions are double-edged and sharp play favors Austin's style.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Anni as White (55 games)</h3>
+    <ul>
+      <li><strong>1.e4 dominant</strong> — 44/55 games (80%); 1.d4/1.c4/1.Nf3 secondary (11g)</li>
+      <li><strong>Open Sicilian exclusively</strong> — 2.Nf3 3.d4 across ALL Sicilian variants: B33 Sveshnikov (2g), B38 Maróczy Bind (1g), B54/B55 Prins vs 1...d6 (3g), B40/B41/B43 Kan (3g), B56/B83 Scheveningen (2g)</li>
+      <li><strong>NO anti-Sicilians</strong> — no Alapin (B22), no Rossolimo (B30), no Grand Prix documented</li>
+      <li>vs 1...e5: Ruy Lopez Exchange <strong>C68</strong> (2g) — exchanges the bishop to create pawn structure imbalance</li>
+      <li>Record: <strong>22W-13L-19D</strong> as White (positive but not dominant)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Anni as Black (54 games)</h3>
+    <ul>
+      <li><strong>Modern Defence B06 1...g6 primary</strong> — 6+ OTB games vs 1.e4; relies on fianchetto structure</li>
+      <li><strong>Pirc B07</strong> (2g) — 1...d6 2...g6 transpose; same Austrian Attack target</li>
+      <li>Occasional 1...c5 Sicilian (3-4 scattered games) — not her primary repertoire</li>
+      <li>vs 1.d4: d6 setups (A46/A54), g6 fianchetto (A10) — consistent fianchetto preference</li>
+      <li>Record: <strong>23W-11L-20D</strong> as Black — strong Black results at 2083 level</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Austrian Attack 4.f4 exposure unknown</strong> — no documented games vs Austrian vs her Modern; this is a preparation gap to exploit</li>
+      <li>Copa Revolución 2026: faced 2200–2447 players — accuracy data will show quality floor</li>
+      <li>Ruy Lopez Exchange as White (C68) requires opponent to play 1...e5 — Austin's Taimanov sidesteps this preparation entirely</li>
+      <li><strong>Accuracy patterns: PENDING</strong> — Stockfish analysis running (64 games, movetime-800)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li>Overall: 45W-24L-39D across 109 OTB games (Jul 2019–Nov 2026)</li>
+      <li>As White: 22W-13L-19D · As Black: 23W-11L-20D — strong Black performance</li>
+      <li>Copa Revolución 2026: played vs IM/GM-level+ field (Morales Garcia 2222, Espinosa Veloz 2447) — high-quality recent data</li>
+      <li>Canada Closed 2026 + World Youth 2026 — most recent classical events</li>
+      <li>Avg accuracy: <strong>PENDING</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Variation frequency table: Anni as Black vs 1.e4 -->
+<h3>Anni as Black vs 1.e4 — Variation Breakdown (OTB, 2019–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>Evidence</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Modern Defence B06 1...g6</strong> (primary)</td>
+      <td>6+ documented</td>
+      <td>B06 dominant ECO as Black vs 1.e4; also B06m/B06p variants — consistent fianchetto structure</td>
+      <td><strong>Austrian Attack 4.f4!</strong> — d4+Nc3+f4 pawn storm before Black consolidates</td>
+    </tr>
+    <tr>
+      <td>Pirc Defence B07 1...d6 2...g6</td>
+      <td>2 documented</td>
+      <td>B07 ECO — same fianchetto but 1...d6 first; transposes to same Austrian Attack target</td>
+      <td>Austrian Attack or Classical (Nf3+Be2) — same preparation applies</td>
+    </tr>
+    <tr>
+      <td>Sicilian 1...c5 (scattered)</td>
+      <td>3–4 documented</td>
+      <td>B00/B51 — not her primary system; likely situational or against specific opponents</td>
+      <td>Rossolimo 3.Bb5 if 2...Nc6; Moscow 3.Bb5+ if 2...d6</td>
+    </tr>
+    <tr>
+      <td>Other / 1...b6 / 1...d6 (B00)</td>
+      <td>1–2 documented</td>
+      <td>B00 non-standard; rare experiments</td>
+      <td>Play 1.e4 and develop solidly; no specific prep needed</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Primary threat:</strong> Modern Defence B06 is Anni's established primary Black vs 1.e4. Austin fires Austrian Attack 4.f4 — a sharp, tactical system that immediately contests the g6 fianchetto structure. The Austrian is well-suited to Austin's combinational style and forces Anni into less-familiar double-edged territory.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 1 — AUSTIN WHITE ═════ -->
+<h2 class="white-section">Part 1 — Austin as White: Austrian Attack 4.f4 vs Modern/Pirc</h2>
+<div class="callout callout-blue">
+  Anni plays Modern Defence 1...g6 as her primary Black weapon vs 1.e4. Austin fires the Austrian Attack (d4+Nc3+f4) — the most aggressive system against the Modern, immediately seizing space and threatening to storm the kingside before Anni can establish her fianchetto counterplay. No documentation of Anni facing the Austrian specifically makes this a preparation gap. If Anni plays 1...c5 Sicilian (secondary), Rossolimo 3.Bb5 applies.
+</div>
+
+<h3>Branch A1 — Austrian Attack vs Modern B06 (main line, Anni plays 1...g6)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a1" checked>
+<label class="acc-label" for="a1">Branch A1: Austrian Attack 4.f4 — 1.e4 g6 2.d4 Bg7 3.Nc3 d6 4.f4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">g6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">3.Nc3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">4.<span class="key-move">f4!</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">5.Nf3</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">6.Bd3</span> <span class="mv-z">Na6</span>
+    <span class="mv-a">7.O-O</span> <span class="mv-z">c5</span>
+    <span class="mv-a">8.e5</span> <span class="mv-z">dxe5</span>
+    <span class="mv-a">9.fxe5</span> <span class="mv-z">Nd7</span>
+    <span class="mv-a">10.Qe2</span>
+  </div>
+  <p class="note">4.f4! is the Austrian Attack key move — immediately building a broad pawn center (e4+d4+f4) before Anni's fianchetto counterplay develops. After 4...Nf6 5.Nf3 O-O 6.Bd3: standard development with the bishop pointed at the h7 square. After 7...c5 8.e5!: White advances immediately, gaining space. 9.fxe5 dxe5 leaves a passed e-pawn and Black's knight on d7 is passively placed.</p>
+  <p>The key idea: in Austrian Attack positions, White builds a massive pawn center and storms the kingside while Black's fianchetto bishop is blocked or traded off. With 10.Qe2 White keeps maximum flexibility — potential Bf4, Rad1, or the thematic Ng5+Qh5 attack if Black relaxes. Austin's tactical style is ideally suited to these sharp structures.</p>
+
+  <h3>Alternative: 4...c6 (Anni delays with Czech Modern setup)</h3>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">g6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">3.Nc3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">4.f4</span> <span class="mv-z">c6</span>
+    <span class="mv-a">5.Nf3</span> <span class="mv-z">Qb6</span>
+    <span class="mv-a">6.<span class="key-move">e5!</span></span> <span class="mv-z">dxe5</span>
+    <span class="mv-a">7.fxe5</span> <span class="mv-z">Nd7</span>
+    <span class="mv-a">8.e6!</span> <span class="mv-z">fxe6</span>
+    <span class="mv-a">9.Ne4</span>
+  </div>
+  <p class="note">After 4...c6 5...Qb6: Black attacks d4 aggressively. 6.e5! is the thematic Austrian response — advance immediately rather than defend. 8.e6! is the sacrifice idea: 8...fxe6 9.Ne4 threatens Qd3 with a powerful attack. This line requires precise follow-through but gives White massive compensation.</p>
+</div>
+
+<h3>Branch A2 — Pirc B07 (Anni plays 1...d6 2...g6 transpose)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a2" checked>
+<label class="acc-label" for="a2">Branch A2: Pirc Classical — 1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.f4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">d6</span>
+    <span class="mv-a">2.d4</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">3.Nc3</span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.<span class="key-move">f4</span></span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">5.Nf3</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">6.Bd3</span> <span class="mv-z">c5</span>
+    <span class="mv-a">7.e5</span> <span class="mv-z">Nfd7</span>
+    <span class="mv-a">8.O-O</span> <span class="mv-z">cxd4</span>
+    <span class="mv-a">9.Nxd4</span>
+  </div>
+  <p class="note">Same Austrian Attack structure reached via Pirc move order (1...d6 2...Nf6 3...g6). The Austrian 4.f4 applies equally. After 7.e5 Nfd7 8.O-O cxd4 9.Nxd4: White has space and the f4-e5 pawn chain. Black's knight is passively placed on d7, the g7 bishop bites on the e5-pawn. Same themes as Branch A1.</p>
+  <p>Anni's B07 games are from the same fianchetto structural commitment as B06. No separate preparation is needed — this is the same position with a different move order. The Austrian Attack is the universal weapon for Austin vs Anni's fianchetto systems.</p>
+</div>
+
+<h3>Branch A3 — Rossolimo/Moscow if Anni plays 1...c5 (secondary)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a3">
+<label class="acc-label" for="a3">Branch A3: Rossolimo 3.Bb5 / Moscow 3.Bb5+ — 1.e4 c5 2.Nf3 ...</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5</span></span> <span class="mv-z">g6</span>
+    <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+    <span class="mv-a">6.<span class="key-move">h4!</span></span> <span class="mv-z">h6</span>
+    <span class="mv-a">7.h5</span> <span class="mv-z">g5</span>
+    <span class="mv-a">8.Nc3</span> <span class="mv-z">e6</span>
+    <span class="mv-a">9.Be3</span>
+  </div>
+  <p class="note">If Anni plays 1...c5 2...Nc6: Austin's Exchange Rossolimo. After 4.Bxc6 dxc6 5.d3 Bg7: Anni's fianchetto structure — but now with doubled c-pawns! 6.h4! immediately attacks the g6 structure. Note: Anni plays Modern Defence with g6; she may try the same fianchetto here, making the Exchange Rossolimo + h4! particularly effective against her style.</p>
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">3.<span class="key-move">Bb5+</span></span> <span class="mv-z">Bd7</span>
+    <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+    <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">6.c3</span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">e6</span>
+    <span class="mv-a">8.d4</span>
+  </div>
+  <p class="note">If Anni plays 1...c5 2...d6: Moscow 3.Bb5+. After 4.Bxd7+ Qxd7: White has eliminated the dark-squared bishop, leaving d6 vulnerable. Standard Moscow treatment with c3+d4 center.</p>
+</div>
+
+<h3>Branch A4 — Italian 3.Bc4 if Anni plays 1...e5 (rare)</h3>
+
+<input type="checkbox" class="acc-toggle" id="a4">
+<label class="acc-label" for="a4">Branch A4: Italian 3.Bc4 — 1.e4 e5 2.Nf3 Nc6 3.Bc4</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+    <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+    <span class="mv-a">3.<span class="key-move">Bc4</span></span> <span class="mv-z">Nf6</span>
+    <span class="mv-a">4.c3</span> <span class="mv-z">Bc5</span>
+    <span class="mv-a">5.d3</span> <span class="mv-z">d6</span>
+    <span class="mv-a">6.O-O</span> <span class="mv-z">O-O</span>
+    <span class="mv-a">7.Re1</span> <span class="mv-z">a6</span>
+    <span class="mv-a">8.Bb3</span> <span class="mv-z">Ba7</span>
+    <span class="mv-a">9.h3</span>
+  </div>
+  <p class="note">Austin plays Italian 3.Bc4 — NEVER Ruy Lopez. If Anni plays 1...e5: standard Giuoco Piano Classical C54. 5.d3 keeps the tension without premature opening of the center. Re1+h3 secures the e-pawn and prevents ...Bg4 pins. Austin has practice from study games (vs Heye Gao, C54). Anni's C68 Ruy Exchange experience as White does NOT mean she is prepared as Black in the Italian — these are different positions.</p>
+  <div class="callout callout-gold">
+    <strong>Unlikely but possible:</strong> No documented games of Anni playing 1...e5 as Black vs 1.e4 in the pgnlib. Her consistent fianchetto preference (1...g6, 1...d6+g6) suggests she'd go Modern even here. If she plays 1...e5, the Italian positions are well-known for Austin and favorable.
+  </div>
+</div>
+
+<h3>Key Tactical Themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Austrian Attack e5 advance</td>
+      <td>1.e4 g6 2.d4 Bg7 3.Nc3 d6 4.f4 → 8.e5!</td>
+      <td>Space advantage, Anni's knight stuck on d7, kingside attack</td>
+    </tr>
+    <tr>
+      <td>f4-e5 pawn chain</td>
+      <td>Austrian Attack structure — keep f4+e5 intact</td>
+      <td>Restrict g7 bishop; White's center becomes a battering ram</td>
+    </tr>
+    <tr>
+      <td>Ng5+Qh5 attack</td>
+      <td>After e5 advance in Austrian — knight leaps to g5</td>
+      <td>Direct kingside attack vs castled king, threat of Qh5+Nxf7</td>
+    </tr>
+    <tr>
+      <td>h4-h5 pawn storm (Rossolimo)</td>
+      <td>Exchange Rossolimo if 1...c5 2...Nc6 → 6.h4!</td>
+      <td>Attack Anni's fianchetto — same style preference means same vulnerability</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 2 — AUSTIN BLACK ═════ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sicilian vs Anni's 1.e4 Open Sicilian</h2>
+<div class="callout callout-green">
+  Anni plays 1.e4 and meets all Sicilian variants with the Open Sicilian 2.Nf3+d4 — no anti-Sicilians documented. Austin plays Taimanov Sicilian exclusively (1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6). After the standard 5.Nc3 Qc7, Anni enters main Taimanov B47 territory where Austin has deep preparation. Austin must know the critical 6.Ndb5 d6! defense (PAM 2026 R7 lesson). Anni's Open Sicilian experience (B33, B38, B40–B56) means she is a prepared opponent — this will be a theoretical battle.
+</div>
+
+<h3>Branch B1 — Taimanov B47 Main Line (5.Nc3 Qc7 6.Be2)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b1" checked>
+<label class="acc-label" for="b1">Branch B1: Taimanov main — 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Be2</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Be2</span> <span class="mv-a">a6</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">Bb4</span>
+    <span class="mv-z">9.Na4</span> <span class="mv-a"><span class="key-move">Be7</span></span>
+    <span class="mv-z">10.Nxc6</span> <span class="mv-a">bxc6</span>
+    <span class="mv-z">11.c4</span> <span class="mv-a">d6</span>
+  </div>
+  <p class="note">Austin's main Taimanov B47 preparation: 5...Qc7 (Bastrikov variation) followed by 6...a6 and 7...Nf6. After 8.Be3 Bb4 9.Na4: the critical line. 9...Be7! is the safest retreat — 9...Bc5?? allows the Na4xc5 fork structure. After 10.Nxc6 bxc6 11.c4: Black has a solid center with the c-pawn structure and plans ...d6+e5 or ...d5 to fight for central equality.</p>
+  <p>Anni has played Scheveningen B83 (1...e6 setups) and standard Sicilian as White. She likely knows the Taimanov theory at the 2000+ level. Austin's advantage is specific preparation and the PAM 2026 theory lessons. Avoid passive play — aim for ...d6, ...e5 counterplay with Re8+Bf8+Bb7 battery on the long diagonal.</p>
+</div>
+
+<h3>Branch B2 — English Attack (6.f3 or 6.Be3 → 7.f3)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b2" checked>
+<label class="acc-label" for="b2">Branch B2: English Attack — 5.Nc3 Qc7 6.f3 or 6.Be3 7.f3 (Anni aggressive)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Be3</span> <span class="mv-a">a6</span>
+    <span class="mv-z">7.f3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">8.g4</span> <span class="mv-a">d6</span>
+    <span class="mv-z">9.g5</span> <span class="mv-a">Nd7</span>
+    <span class="mv-a">10.Qd2</span> <span class="mv-a">b5</span>
+  </div>
+  <p class="note">English Attack (Be3+f3+g4 pawn storm): Anni's B83 Scheveningen experience means she might push g4-g5 aggressively. Black's standard antidote: 8...d6 9.g5 Nd7 10...b5 queenside counterplay. After 10...b5: Black strikes queenside before White's kingside storm reaches the king. Austin has PAM 2026 R4 (draw vs Blas Fernandez 2069) — this structure is familiar. Key: castle queenside is risky; castle kingside and play ...b5+...Bb7 counterattack.</p>
+  <p>The English Attack is the main danger from Anni. Her Scheveningen background (B83) suggests she's comfortable with pawn storms. Austin must meet f3+g4 with concrete queenside counterplay — not wait passively for White to attack.</p>
+</div>
+
+<h3>Branch B3 — CRITICAL: 6.Ndb5 Anti-Taimanov</h3>
+
+<input type="checkbox" class="acc-toggle" id="b3">
+<label class="acc-label" for="b3">Branch B3: Anti-Taimanov 6.Ndb5 — MUST PLAY 6...d6!</label>
+<div class="acc-content">
+  <div class="callout callout-danger">
+    <strong>⚠️ CRITICAL DANGER LINE — PAM 2026 R7 CATASTROPHE:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7, if White plays 6.Ndb5: MUST play 6...d6! — NEVER 6...Bc5?? which loses to 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop trap, game effectively over at move 10. This exact error cost Austin vs Fernandez Herrera (2137) in PAM 2026 R7.
+  </div>
+  <div class="move-line">
+    <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+    <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+    <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+    <span class="mv-z">6.Ndb5</span> <span class="mv-a"><span class="key-move">d6!</span></span>
+    <span class="mv-z">7.Bf4</span> <span class="mv-a">e5</span>
+    <span class="mv-z">8.Be3</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">9.Bg5</span> <span class="mv-a">a6</span>
+    <span class="mv-z">10.Na3</span> <span class="mv-a">b5</span>
+  </div>
+  <p class="note">6...d6! is the ONLY correct response to 6.Ndb5. After 7.Bf4 e5 8.Be3 Nf6 9.Bg5: Black has a normal Sveshnikov-like structure with active play. After 9...a6 10.Na3 b5: Black pushes queenside and equalizes. White's knights are awkwardly placed (Na3, Nb5). Black has good counterplay.</p>
+  <p class="bad-move">❌ NEVER 6...Bc5?? → 7.Bf4 O-O 8.Bc7! Qe7 9.Bd6 Bxd6 10.Qxd6 — bishop is trapped, game is lost. This is the exact PAM 2026 R7 catastrophe.</p>
+</div>
+
+<h3>Branch B4 — If Anni plays 1.d4 (secondary White repertoire)</h3>
+
+<input type="checkbox" class="acc-toggle" id="b4">
+<label class="acc-label" for="b4">Branch B4: Nimzo-Indian if Anni plays 1.d4 (secondary weapon)</label>
+<div class="acc-content">
+  <div class="move-line">
+    <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+    <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+    <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+    <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+    <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+    <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+    <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+    <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+    <span class="mv-z">9.bxc3</span> <span class="mv-a">b6</span>
+  </div>
+  <p class="note">Austin plays Nimzo-Indian Bxc3+ exclusively vs 1.d4 — NEVER KID, never passive QGD. After 3...Bb4 4.e3 O-O 5.Bd3 d5 6.Nf3 c5: the Nimzo-Indian E43/E46 structures. After 8.a3 Bxc3+ 9.bxc3: Black has the two bishops, White has a pawn structure imbalance. Austin's ...b6/...Ba6 plan exchanges off White's dark-squared bishop and equalizes. Anni plays A46/A54 d6 structures as Black, suggesting her 1.d4 experience may favor d-pawn setups — the Nimzo's concrete piece play is effective here.</p>
+  <div class="callout callout-gold">
+    <strong>1.d4 risk assessment:</strong> Anni plays 1.d4 in only ~20% of her White games (11/55 documented). Most likely she plays 1.e4. However the Nimzo-Indian is Austin's universal answer to any 1.d4+c4+Nc3 setup. If Anni plays 1.c4 or 1.Nf3, Austin plays 2...e6 and aims for the Nimzo transposition.
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 3 — ANALYSIS ═════ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — Stockfish analysis running</strong><br>
+  64 games · movetime-800 · 8 threads<br>
+  Results file: <code>scripts/data/anni-analysis-results.json</code><br>
+  Fill this section when analysis completes.
+</div>
+
+<h3>Recent tournament accuracy (once available)</h3>
+<div class="pending">
+  <em>Table: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I</em><br>
+  Priority: Copa Revolución 2026 (vs 2200–2447), Canada Closed 2026, World Youth 2026
+</div>
+
+<div class="callout callout-gold">
+  <strong>What to look for:</strong> Anni plays in high-rated fields (Copa Revolución vs 2200+ IMs). Her accuracy floor in those games reveals her true classical strength. Compare White accuracy (Open Sicilian positions) vs Black accuracy (Modern Defence) — the difference will reveal which side is better prepared.
+</div>
+
+<h3>Known error patterns (PENDING)</h3>
+<div class="pending">
+  <em>Table: Pattern | Example game | Move | CPL | Eval swing | How Austin exploits</em>
+</div>
+
+<h3>Psychological notes</h3>
+<ul>
+  <li><strong>Age and experience:</strong> 2009-born (same cohort as Austin) — expects sharp, well-prepared opponents; don't underestimate theoretical preparation</li>
+  <li><strong>Fianchetto reliance:</strong> Both White (implicit) and Black repertoires center on the g6 structure — she is emotionally committed to this setup. Disrupting it early (Austrian 4.f4) puts her in unfamiliar territory psychologically</li>
+  <li><strong>Open Sicilian commitment:</strong> No anti-Sicilians at all — she plays 2.Nf3+d4 against everything. Austin's Taimanov 2...e6 is well-prepared exactly for this scenario</li>
+  <li><strong>High-rated opposition practice:</strong> Copa Revolución games vs 2200+ — she handles tactical pressure from strong players; don't rely on simple tactical shots alone</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 4 — IF/THEN ═════ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" class="acc-toggle" id="iff1" checked>
+<label class="acc-label" for="iff1">If/Then — Austin as White</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Anni plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1...g6</strong> (Modern B06)</td>
+        <td><strong>2.d4 Bg7 3.Nc3 d6 4.f4!</strong> Austrian Attack</td>
+        <td>Primary weapon — Anni's most common Black move; Austrian is sharp and tactical, exploits the fianchetto</td>
+      </tr>
+      <tr class="row-danger">
+        <td><strong>1...d6 2...g6</strong> (Pirc B07)</td>
+        <td><strong>2.d4 Nf6 3.Nc3 g6 4.f4</strong> Austrian Attack</td>
+        <td>Same Austrian Attack applies via different move order — same preparation</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...Nc6 (Sicilian)</td>
+        <td><strong>3.Bb5</strong> Rossolimo + 6.h4!</td>
+        <td>Anni's fianchetto preference means she likely plays 3...g6 — h4! attack targets her structural commitment</td>
+      </tr>
+      <tr>
+        <td>1...c5 2...d6 (Sicilian)</td>
+        <td><strong>3.Bb5+</strong> Moscow Bb5+</td>
+        <td>Standard Moscow treatment — c3+d4 center, exploit d6 pawn</td>
+      </tr>
+      <tr>
+        <td>1...e5 (rare)</td>
+        <td><strong>2.Nf3 Nc6 3.Bc4</strong> Italian</td>
+        <td>Austin's standard Italian — NEVER Ruy Lopez. Anni's C68 is as White only, not as Black</td>
+      </tr>
+      <tr>
+        <td>1...e6 (French)</td>
+        <td><strong>2.d4 d5 3.Nd2</strong> Tarrasch</td>
+        <td>Austin's Tarrasch — NEVER Advance (3.e5). No French documented as Anni's Black; treat as standard</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff2" checked>
+<label class="acc-label" for="iff2">If/Then — Austin as Black</label>
+<div class="acc-content">
+  <table>
+    <thead>
+      <tr><th>If Anni plays...</th><th>Austin plays...</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td><strong>1.e4</strong> (most likely)</td>
+        <td><strong>1...c5 Taimanov Sicilian</strong></td>
+        <td>Austin's fixed Black repertoire vs 1.e4 — NEVER 1...e6 French, NEVER 1...c6 Caro-Kann</td>
+      </tr>
+      <tr class="row-danger">
+        <td>2.Nf3 → 3.d4 (Open Sicilian)</td>
+        <td><strong>2...e6 3...cxd4 4...Nc6 5...Qc7</strong> Taimanov B47</td>
+        <td>Standard Taimanov — Anni plays Open Sicilian exclusively, so this is the main scenario</td>
+      </tr>
+      <tr class="row-danger">
+        <td><strong>5.Nc3 Qc7 6.Ndb5</strong></td>
+        <td><strong>6...d6!</strong> ONLY</td>
+        <td>Critical PAM 2026 lesson — 6...Bc5?? loses the bishop to 7.Bf4 O-O 8.Bc7!. NEVER 6...Bc5</td>
+      </tr>
+      <tr>
+        <td>5.Nc3 Qc7 6.Be3+7.f3 (English Attack)</td>
+        <td><strong>6...a6, 7...Nf6, 8...d6, then ...b5 queenside</strong></td>
+        <td>Strike queenside before White's g4-g5 storm arrives; don't wait passively</td>
+      </tr>
+      <tr>
+        <td>5.Nc3 Qc7 6.Be2 (classical)</td>
+        <td><strong>6...a6 7...Nf6 8...Bb4</strong> → trade dark-squared bishops</td>
+        <td>Anni's B83 Scheveningen background means she knows classical Sicilian — contest with 8...Bb4 to force structural decisions</td>
+      </tr>
+      <tr>
+        <td><strong>1.d4</strong> (secondary, ~20%)</td>
+        <td><strong>Nf6 2...e6 3...Bb4</strong> Nimzo-Indian</td>
+        <td>Austin's fixed Black vs 1.d4 — Bxc3+ then ...b6/...Ba6 plan</td>
+      </tr>
+      <tr>
+        <td>1.c4 or 1.Nf3</td>
+        <td><strong>Nf6 2...e6</strong> → aim for Nimzo transposition when Nc3 appears</td>
+        <td>Anni plays A16/A05 setups from her 1.Nf3/1.c4 games; Nimzo transposition is Austin's universal answer</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<input type="checkbox" class="acc-toggle" id="iff3" checked>
+<label class="acc-label" for="iff3">Key Principles for This Matchup</label>
+<div class="acc-content">
+  <ul style="padding-left:18px; line-height:1.9;">
+    <li><strong>Austrian Attack is Austin's clearest edge as White</strong> — Anni commits to 1...g6 (6+ games documented) but no Austrian Attack exposure in the dataset. This is a prepared novelty opportunity.</li>
+    <li><strong>Open Sicilian is not anti-Austin</strong> — Anni's 2.Nf3+d4 against all Sicilians means Austin's Taimanov preparation is directly applicable. No surprise systems (no Alapin, no Rossolimo, no Grand Prix from Anni).</li>
+    <li><strong>NEVER 6...Bc5?? after 6.Ndb5</strong> — PAM 2026 R7 error against Fernandez Herrera (2137). This exact trap ended the game at move 10. If Anni plays 6.Ndb5, respond only 6...d6! and continue normally.</li>
+    <li><strong>Respect the rating gap but don't fear it</strong> — the −124 gap is real, but Anni's Open Sicilian means Austin gets positions Austin has prepared specifically. Rating gaps matter less when one side is in prepared theory.</li>
+    <li><strong>Austrian Attack follow-through requires concrete calculation</strong> — the Austrian 4.f4 leads to complex tactical positions. Austin must calculate precisely after 8.e5 — don't play it on intuition alone. Know the Ng5+Qh5 attack patterns.</li>
+    <li><strong>Anni's Black record is strong (23W-11L-20D)</strong> — she handles Black positions well at this level. Austin as White must be prepared for a fight, not an easy win.</li>
+  </ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 5 — CRITICAL MOMENTS ═════ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: top 2–3 critical moments from <code>anni-analysis-results.json</code> criticalMoments array<br>
+  Priority events: Copa Revolución 2026, Canada Closed 2026, World Youth 2026<br>
+  Include: best game (highest accuracy), worst game (lowest accuracy), highest CPL blunder
+</div>
+
+<hr class="section-divider">
+
+<!-- ═════════════════════════════ PART 6 — ENGINE ACCURACY ═════ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference</h2>
+
+<div class="pending">
+  ⏳ <strong>PENDING — requires completed Stockfish analysis</strong><br>
+  Will populate: full per-game accuracy table (64 games, movetime-800, 8 threads)<br>
+  Columns: Tournament | Rnd | Color | Opponent | Elo | Result | Acc% | ECO | B/M/I<br>
+  Focus: classical events 2024–2026; Copa Revolución 2026 priority
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#888;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  Generated Dec 2026 · movetime-800 Stockfish analysis (64 games)
+</p>
+
+</body>
+</html>
