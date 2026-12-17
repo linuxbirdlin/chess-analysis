@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Lazarev, Shon</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #fff3cd; border: 2px solid #856404; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+.encounter-note { background: #efffef; border: 2px solid #1a5c1a; border-radius: 5px;
+                  padding: 10px 14px; margin-bottom: 14px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Lazarev, Shon</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Shon: 2069 FIDE · Canada · Born 2003</span>
+  <span>Austin: 1959 FIDE · <strong>−110 Austin underdog</strong></span>
+  <span>Direct: Personal study games (Austin White, C04 Guimard)</span>
+  <span>37 OTB games analyzed (Jul 2022–Aug 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>⚠️ Rating context — Austin is the underdog:</strong> Shon is 110 FIDE points above Austin. This is a genuinely difficult matchup. Shon's overall accuracy (91.6%) is comparable to Austin's ceiling. The plan below identifies the specific structural exploits available, but Austin must play precisely — there is no soft "opponent will blunder eventually" assumption here. Key opportunity: Shon's French (C11) games show 2 OTB losses with 7+ blunders each, and his White record (10W–8L–1D = 55%) is surprisingly mediocre for a 2069-rated player. Austin's Tarrasch 3.Nd2 and Taimanov Sicilian are the proven weapons.
+</div>
+
+<div class="encounter-note">
+  ✅ <strong>Prior study encounters:</strong> Austin has played Shon in personal study games as White, entering C04 Tarrasch Guimard. Shon scored 85.5% accuracy in that game — below his tournament average. Austin should build on the lines studied. Additionally: a 2534 IM (Rodrigue-Lemieux) beat Shon with the <strong>B45 Taimanov</strong> at Canadian Open 2026 (Shon 87.8% White loss) — direct proof that Austin's Taimanov works against Shon's handling of the Open Sicilian.
+</div>
+
+<!-- ═══ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Shon as White (19g, 10W-8L-1D · avg 90.9%)</h3>
+    <ul>
+      <li><strong>Mixed opener</strong>: 1.e4 (B/C-series), 1.c4/1.Nf3 (A-series), 1.d4 (D/E-series) — no dominant first move</li>
+      <li>French Advance C02 as White (3.e5) — 1 documented win vs Hergott 2391</li>
+      <li>English/Reti setups A12/A14/A16/A20/A24/A25 — 6+ games</li>
+      <li>1.d4 systems: E04/E06/E62/E94 (Catalan, Neo-Grunfeld, KID structures)</li>
+      <li>1.e4 Sicilian: B45 Taimanov (LOSS vs IM Rodrigue-Lemieux 2534), B92 Najdorf (win)</li>
+      <li><strong>Key weakness: 10W-8L-1D = 55%</strong> — mediocre White record for 2069 player</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Shon as Black (18g, 12W-6L-0D · avg 92.3% — better as Black!)</h3>
+    <ul>
+      <li><strong>French primary vs 1.e4</strong> — C04 Tarrasch Guimard (3...Nc6, 4+ pgnlib games), C11 Classical (3...Nf6 vs 3.Nc3), C18 Winawer documented</li>
+      <li><strong>⚠️ C11 French record: 0W-2L-0D</strong> — both Royal City 2025 games lost (84% and 89.9%). French is a structural weakness.</li>
+      <li>Sicilian as Black (B30/B33 Acc Dragon) — 2 games 2026</li>
+      <li>Nimzo-Indian E32 vs 1.d4 — documented; KID E97 (1g)</li>
+      <li>Black record 12W-6L-0D = 67% — genuinely good as Black</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Ming, Wenyang (84%, C11 B L, Royal City 2025)</strong>: 7 blunders, 3 mistakes — lost to 1974-rated player in a French position despite being rated 2069. The French is Shon's weakest opening.</li>
+      <li><strong>Blakely (85.5%, A12 W W, Scarborough CC 2026)</strong>: 8 blunders, 3 mistakes — barely held on to win. Tactical reliability breaks down in complex positions.</li>
+      <li><strong>Mendoza (81.2%, D00 B W)</strong>: 5 blunders in a won game — Shon plays through messy positions rather than converting cleanly.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li><strong>Overall: 91.6% avg</strong> (high, but beatable)</li>
+      <li>White: 90.9% · Black: 92.3%</li>
+      <li><strong>Peak: 97.9%</strong> (York U 2026 vs 1483, B33 Black win)</li>
+      <li><strong>Worst OTB: 81.2%</strong> (Scarborough CC, D00, 5 blunders)</li>
+      <li>Taimanov weakness: Lost as White vs IM Rodrigue-Lemieux 2534 (B45, 87.8%)</li>
+      <li>Study game vs Austin: 85.5% — below his average</li>
+      <li>Canadian Open 2022: 1W-4L (poor form under strong opposition)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION TABLE ═══ -->
+<h3>Shon as Black vs 1.e4 — Variation Breakdown (documented games)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>French Defense C04/C11/C18</strong> — Guimard/Classical/Winawer</td>
+      <td>7+</td>
+      <td>~54%</td>
+      <td><strong>Tarrasch 3.Nd2</strong> — Austin's standard; Shon 0W-2L in documented C11 analysis games. Austin has personal study experience in C04 Guimard line.</td>
+    </tr>
+    <tr>
+      <td>Sicilian 2...Nc6 (B30/B33 Accelerated Dragon)</td>
+      <td>2</td>
+      <td>~15%</td>
+      <td><strong>Rossolimo 3.Bb5</strong> — Austin's standard vs 2...Nc6. Shon went B30 vs Charrier 2166 (loss) and B33 vs Chadwin Ta 1483 (win).</td>
+    </tr>
+    <tr>
+      <td>Open/Other Sicilian (B92 Najdorf, B45 Taimanov as Black)</td>
+      <td>1–2</td>
+      <td>~15%</td>
+      <td>Low probability but be ready for 1...c5 2.Nf3 d6 or Najdorf — if Shon drops the French. Austin plays Rossolimo vs Nc6 or Open systems vs other.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2026 picture:</strong> Shon entered C04 Guimard at Canadian Open 2026 (vs Achyuth 1912, Black win 93.1%), Scarborough CC 2026 had Sicilian B33 (vs Chadwin Ta, Black win 97.9%). His French C11 games (Ming and Ramesan, Royal City 2025) were both losses. The French is structurally Shon's Black defense vs 1.e4, but his C11 results (0W-2L) confirm it's a problem area — Austin's Tarrasch 3.Nd2 targets this directly by denying the C11 structure.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Tarrasch 3.Nd2 dismantles Shon's French</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Shon plays French Defense as his primary Black response to 1.e4 — C04 Guimard (3...Nc6) in study games and C11 Classical (3...Nf6 vs 3.Nc3) in OTB. Austin's <strong>Tarrasch 3.Nd2</strong> (NEVER 3.e5 Advance, NEVER 3.Nc3 Exchange) forces Shon into C03–C06 territory, away from his C11 preparation. Austin has personal study experience in C04 Guimard against Shon specifically. Shon's French C11 record is 0W–2L — the French is a structural weakness, not a strength.
+</div>
+
+<h3>Branch A — Tarrasch Guimard C04 (3...Nc6 — Shon's most documented French)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 e6 2.d4 d5 3.Nd2 Nc6 — Tarrasch Guimard</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">4.Ngf3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5.e5</span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">6.c3</span> <span class="mv-z">f6</span>
+  <span class="mv-a">7.exf6</span> <span class="mv-z">Nxf6</span>
+  <span class="mv-a">8.Bd3</span> <span class="mv-z">Bd6</span>
+  <span class="mv-a">9.O-O</span> <span class="mv-z">O-O</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+1.07 depth 27</strong> after 9...O-O — clear structural advantage for Austin. FEN: <code>r1bq1rk1/ppp3pp/2nbpn2/3p4/3P4/2PB1N2/PP1N1PPP/R1BQ1RK1 w - - 4 10</code>. Plan: Re1, Ne5, Qf3 or Nf1-g3, kingside pressure. The 5.e5 advance creates a space advantage and the Bd3 battery targets the kingside.</p>
+<p>After 6.c3 f6, Black tries to break down Austin's center. Austin recaptures with 7.exf6 Nxf6 (better than Nxf6 at once) keeping the c3-d4 pawn structure intact. Austin's Bd3 and Re1 battery with Ne5 becomes very strong. The knight on e5 supports f4-f5 plans or Nxd7 to strip Black's defenders. Austin has practiced this exact structure against Shon — this is known territory.</p>
+</div>
+
+<h3>Branch B — Tarrasch vs 3...Nf6 (C06 — common French alternative)</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 e6 2.d4 d5 3.Nd2 Nf6 4.e5 Nfd7 — Tarrasch main</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4.e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">5.Bd3</span> <span class="mv-z">c5</span>
+  <span class="mv-a">6.c3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">7.Ne2</span> <span class="mv-z">Qb6</span>
+  <span class="mv-a">8.Nf3</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">9.cxd4</span> <span class="mv-z">f6</span>
+  <span class="mv-a"><span class="key-move">10.exf6</span></span> <span class="mv-z">Nxf6</span>
+</div>
+<p class="note">After 3...Nf6 4.e5 Nfd7, Austin immediately grabs space. The 5.Bd3 c5 6.c3 structure is the main Tarrasch — Shon often plays 7...Qb6 to pressure d4. Austin plays 7.Ne2 (preparing Nf3-g3-f5 kingside swing) followed by 8.Nf3 and 10.exf6 when Black plays ...f6 to break White's center. After 10...Nxf6, Austin has better piece coordination. Plan: O-O, Ne5 or Ng3-f5, Qd3 targeting h7.</p>
+</div>
+
+<h3>Branch C — If Shon plays Sicilian 2...Nc6 (B30/B33 documented)</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 Nc6 3.Bb5 — Rossolimo</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5</span></span> <span class="mv-z">g6</span>
+  <span class="mv-a">4.O-O</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">5.c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Re1</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">7.d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">8.cxd4</span> <span class="mv-z">d5</span>
+</div>
+<p class="note">Shon played B33 (Accelerated Dragon) vs Chadwin Ta and B30 vs Charrier. After 1.e4 c5 2.Nf3 Nc6, Austin's standard Rossolimo 3.Bb5 bypasses Dragon/Accelerated Dragon theory entirely. After 3...g6 (most common Dragon-player response), Austin develops c3+Re1+d4. The Rossolimo exchange (4.Bxc6 dxc6) also works — it creates doubled c-pawns and Austin gets an easy endgame edge. Austin plays Rossolimo as his primary Sicilian weapon.</p>
+</div>
+
+<h3>Branch D — If Shon avoids French and plays 1...e5 (not documented)</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 e5 2.Nf3 Nc6 3.Bc4 — Italian (zero documented Black games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bc4</span></span>
+</div>
+<p class="note">Shon has zero documented 1...e5 games as Black. If he surprises with it, Austin plays Italian (3.Bc4) — NEVER Ruy Lopez. Very low probability; Shon is a French/Sicilian player. If 2...Nf6 (Petroff), Austin plays 3.Nxe5 d6 4.Nf3 Nxe4 5.d4 → standard. If 2...Bc5 (irregular), 3.c3 Nf6 4.d4 → normal development.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Ne5 centralization</strong></td>
+      <td>Tarrasch: after Bd3 + O-O, play Re1 and Ne5</td>
+      <td>Ne5 supports f4-f5 advance and threatens Nxf7 or Nxd7 exchanges. Shon's C11 losses both featured positional domination before tactical collapse.</td>
+    </tr>
+    <tr>
+      <td>f4-f5 kingside storm</td>
+      <td>After Ne5 is established with Bd3 supporting</td>
+      <td>Shon's French games show he struggles with active kingside attacks — once the center is closed (d4 pawn vs d5), Austin's f4-f5 is natural and hard to meet.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Qf3 battery (Bd3+Qf3)</td>
+      <td>After 9...O-O, play Qf3 targeting h7 and f6-square</td>
+      <td>The Bd3+Qf3 battery is the classic Tarrasch attack. Shon lost to Ming in a C11 structure where similar kingside pressure was established — Austin should seek this structure.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>⚠️ NEVER 3.e5 Advance</strong></td>
+      <td>After 1.e4 e6 2.d4 d5</td>
+      <td>Austin does NOT play French Advance (3.e5) — always Tarrasch (3.Nd2). Do not play 3.Nc3 either; that reaches C11/C18 territory where Shon has more experience (even if his record is poor).</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sicilian vs Shon's mixed White</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Shon plays mixed White openings (1.e4, 1.c4, 1.Nf3, 1.d4) with no dominant first move. His White record (10W–8L–1D = 55%) is surprisingly weak. Most critically, a 2534 IM beat Shon with <strong>B45 Taimanov at Canadian Open 2026</strong> (Shon 87.8% White loss) — this is a direct proof-of-concept for Austin's exact Black defense. Austin plays Taimanov Sicilian vs 1.e4 and Nimzo-Indian vs 1.d4/1.c4/1.Nf3.
+</div>
+
+<h3>Branch A — Taimanov Sicilian (most likely if Shon plays 1.e4)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 — Taimanov B47</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a"><span class="key-move">Qc7</span></span>
+  <span class="mv-z">6.Be2</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">a6</span>
+  <span class="mv-z">8.a3</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">9.f4</span> <span class="mv-a">d6</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.14 depth 27</strong> after 9.f4 — essentially equal, normal Taimanov middlegame. Austin's plan: ...d6, ...O-O, ...Bd7 (or ...b5-b4), ...Ne5. After 5...Qc7, Black controls c5 and c4 squares. The Rodrigue-Lemieux game (B45 at Canadian Open 2026 — Shon White, IM Black) followed a similar structure and ended 0-1 in 60 moves with Shon at 87.8% accuracy.</p>
+<p>Austin's 5...Qc7 (Taimanov B47) is the universal Taimanov tabiya. It prepares ...a6, ...b5-b4, and keeps flexibility between ...d6 (classical Scheveningen structure) and ...Nxd4/...e5 pawn breaks. Shon has demonstrated difficulty handling the Taimanov as White — his loss to Rodrigue-Lemieux in this exact structure is the most relevant data point.</p>
+</div>
+
+<h3>Branch B — If Shon plays 3.Bb5+ (Moscow/Canal — documented B51 patterns)</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 1.e4 c5 2.Nf3 e6 3.Bb5+ — Moscow attack response</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Bb5+</span> <span class="mv-a"><span class="key-move">Nc6</span></span>
+  <span class="mv-z">4.Bxc6</span> <span class="mv-a">bxc6</span>
+  <span class="mv-z">5.d3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.Nbd2</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">8.Re1</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.31 depth 29</strong> after 8.Re1 — slight White edge but Black has the bishop pair from Bxc6 bxc6. Austin replies 3...Nc6, inviting 4.Bxc6 bxc6 (keeps pawn structure intact while giving Austin the bishop pair). The doubled c-pawns are dynamic with ...d5 and ...c4 plans. This is the Kyle Morrison matchup weapon reversed — Austin handled this structure as White before. FEN: <code>r1bqk2r/p3bppp/2p1pn2/2pp4/4P3/3P1N2/PPPN1PPP/R1BQR1K1 b kq - 5 8</code></p>
+<p>After 4.Bxc6 bxc6 5.d3, Black's plan is ...d5 to control the center, then develop with ...Nf6/...Be7/...O-O. The bishop pair with ...c4 advance creates long-term compensation. If Shon plays 3.Bb5+ Nd7 instead of exchange, Austin responds 4...a6 5.Ba4 b5 6.Bb3 and plays normally. Important: if Shon doesn't exchange on c6, Austin recaptures with ...dxc6 (not bxc6) to keep a solid pawn chain.</p>
+</div>
+
+<h3>Branch C — Nimzo-Indian vs Shon's 1.d4/1.c4 (documented E04/E62/E94 as White)</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 — Nimzo-Indian</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+  <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+  <span class="mv-z">9.bxc3</span> <span class="mv-a">Qc7</span>
+</div>
+<p class="note">Shon plays E04/E06 (Catalan), E62 (King's Indian Attack structure), E94 (KID Classical) as White. If Nc3 appears, Austin plays 3...Bb4 Nimzo-Indian. After 8...Bxc3 9.bxc3, Austin's IQP pressure plan: ...dxc4 Bxc4 ...b6 ...Bb7, or ...Ne4 for active play. Shon's E04 Catalan loss vs Maulucci 2046 (Royal City 2025, 89.5%) is an example of his struggles in these structures.</p>
+</div>
+
+<h3>Branch D — vs Shon's 1.Nf3/1.c4 Reti (A-series, 6+ documented White games)</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: 1.Nf3 Nf6 2.c4 e6 3.g3 — Reti/Catalan vs Austin's Nimzo setup</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.g3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">4.Bg2</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">5.O-O</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">6.d4</span> <span class="mv-a">Nbd7</span>
+</div>
+<p class="note">Shon plays A12/A14/A16/A20/A24/A25 as White (Reti/English systems). After 1.Nf3 Nf6 2.c4 e6, Austin plays 2...e6 → 3...d5 (solid Catalan pawn structure). If Nc3 appears at any point, Austin immediately plays ...Bb4 for the Nimzo. If Shon goes 2.g3 or 3.b3 (Nimzo-Larsen), Austin plays ...d5 (the Oct 2026 confirmed line vs Nimzo-Larsen). Never KID (1...g6) — only Nimzo/QI-adjacent setups.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 3: ACCURACY PROFILE ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Accuracy by tournament (2022–2026, OTB classical only)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W-L-D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>York U Classical 2026</td><td>1</td><td>1W-0L-0D</td><td><strong>97.9%</strong></td><td>Best form; vs 1483. Easy win, not representative of peak vs peers.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Annex CC 2026</td><td>3</td><td>3W-0L-0D</td><td><strong>93.4%</strong></td><td>Perfect record; vs 1699–1843. Strong Club results.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Canadian Open 2026</td><td>6</td><td>3W-3L-0D</td><td><strong>91.8%</strong></td><td>Mixed against strong field (2391, 2495, 2534). Win vs 2391 (92%) notable.</td>
+    </tr>
+    <tr>
+      <td>Scarborough CC 2026</td><td>11</td><td>10W-0L-1D</td><td>91.7%</td><td>Dominant record (10W-0L-1D) but 85.5% and 81.2% in messy games — winning on survival.</td>
+    </tr>
+    <tr>
+      <td>Toronto Closed 2026</td><td>1</td><td>1W-0L-0D</td><td>91.4%</td><td>Win vs Lukinykh 2155 — competitive performance.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Royal City 2025</td><td>8</td><td>3W-5L-0D</td><td><strong>90.7%</strong></td><td>Poor 3W-5L including both C11 French losses (84% and 89.9%). Most informative tournament.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>misc2026 (open CC events)</td><td>2</td><td>0W-2L-0D</td><td><strong>86.1%</strong></td><td>Both losses vs very strong players (2720, 2773) — expected but shows ceiling.</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Canadian Open 2022</td><td>5</td><td>1W-4L-0D</td><td>92.5%</td><td>Poor 1W-4L at age ~19; accuracy actually reasonable but results awful. Suggests performance inconsistency under strong opposition.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Key accuracy insight:</strong> Shon's 91.6% average is consistent and high. His White record (55%) underperforms his accuracy — he's accurate but not converting. His weakest OTB form was Royal City 2025 (3W-5L) where both his French losses occurred. The Scarborough CC 2026 domination (10W-0L-1D) is impressive but was against sub-2000 opposition. Austin should not expect Shon to blunder at the same rate as lower-rated opponents.
+</div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>French structural collapse</strong></td>
+      <td>Ming, Wenyang (84%, C11 B L, Royal City 2025): 7 blunders, 3 mistakes — lost to 1974-rated player in a French position. The position type (C11 Classical) is Shon's declared weakness.</td>
+      <td>Austin's Tarrasch 3.Nd2 creates C03/C04 positions (not C11), but the structural themes are similar — central tension, kingside attack. Ne5 + f4 is the winning idea once White's pieces are developed.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>8-blunder messy game survival</strong></td>
+      <td>Blakely (85.5%, A12 W W, Scarborough CC 2026): 8 blunders, 3 mistakes — barely survived a Reti structure. Shon needed his opponent to also blunder to win.</td>
+      <td>Austin should keep pieces on the board and play for complexity. Shon's "survival wins" show he can be rattled — press the position rather than taking the draw.</td>
+    </tr>
+    <tr>
+      <td><strong>Taimanov weakness as White</strong></td>
+      <td>Rodrigue-Lemieux 2534 (87.8%, B45 W L, Canadian Open 2026): lost in 60 moves against an IM using the Taimanov Sicilian. Shon's B45 handling as White is demonstrably not preparation-deep.</td>
+      <td>Austin's Taimanov (5...Qc7) is the proven weapon. Play the well-known B47 structures: ...a6, ...Nf6, ...Be7, ...d6, ...O-O. No need to deviate — the main line works.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul style="padding-left:20px; margin-top:8px; line-height:2.0;">
+  <li><strong>Stronger as Black than White</strong>: 12W-6L-0D (67%) as Black vs 10W-8L-1D (55%) as White — Austin would prefer to be Black, but the Tarrasch French plan works well for Austin too.</li>
+  <li><strong>Forms well in club events, mixed in opens</strong>: Annex CC/Scarborough CC dominant; Canadian Open 2022 (1W-4L) and Royal City 2025 (3W-5L) exposed under stronger opposition. Austin is in the zone Shon struggles with (1900–2100 range opposition).</li>
+  <li><strong>Born 2003 — still developing</strong>: Shon's 2069 rating at age 23 is solid but not exceptional. He made sharp improvements between 2019–2022, then steadied. Austin is a comparable-trajectory player.</li>
+  <li><strong>Study game: 85.5%</strong> — Shon played below his tournament average (91.6%) in personal study vs Austin. This may indicate Austin's style creates discomfort for Shon.</li>
+  <li><strong>Austin is the genuine underdog</strong>: Don't underestimate the -110 gap. Play the opening preparation first, then compete — don't try to outplay Shon tactically from an unclear position.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Shon plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...e6 (French)</strong></td>
+      <td><strong>2.d4 d5 3.Nd2</strong> — Tarrasch (NEVER 3.e5, NEVER 3.Nc3)</td>
+      <td>CRITICAL — Shon's primary Black defense. 3.Nd2 targets C04/C06 territory (Austin's prepared Guimard line). Shon's C11 record is 0W-2L.</td>
+    </tr>
+    <tr>
+      <td>1...e6, then 3...Nc6 (Guimard)</td>
+      <td>4.Ngf3 Nf6 5.e5 Nd7 6.c3 — Branch A</td>
+      <td>Main Guimard tabiya. Austin has played this vs Shon in study. Eval +1.07 after 9...O-O.</td>
+    </tr>
+    <tr>
+      <td>1...e6, then 3...Nf6 (normal French)</td>
+      <td>4.e5 Nfd7 5.Bd3 c5 6.c3 — Branch B Tarrasch</td>
+      <td>Main Tarrasch line; Ne2-g3-f5 kingside swing is the winning plan after center closes.</td>
+    </tr>
+    <tr>
+      <td>1...c5, then 2...Nc6 (Sicilian Nc6)</td>
+      <td>3.Bb5 — Rossolimo</td>
+      <td>Shon plays B30/B33 (Acc Dragon) in 2 documented games. Rossolimo sidesteps Dragon theory entirely.</td>
+    </tr>
+    <tr>
+      <td>1...c5, then 2...d6 or 2...e6 (other Sicilian)</td>
+      <td>2.Nf3 → 3.Bb5+ (Moscow) or 3.d4 (Open)</td>
+      <td>Low probability. Moscow (3.Bb5+) can be used vs ...d6 setups. Open Sicilian (3.d4) for other lines.</td>
+    </tr>
+    <tr>
+      <td>1...e5</td>
+      <td>2.Nf3 Nc6 3.Bc4 — Italian</td>
+      <td>Zero documented Shon ...e5 games. Italian is Austin's standard (NOT Ruy Lopez). Very low probability.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Shon plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.e4</strong></td>
+      <td><strong>1...c5 2.Nf3 e6 → Taimanov Sicilian</strong></td>
+      <td>STANDARD. IM Rodrigue-Lemieux 2534 beat Shon with B45 Taimanov at Canadian Open 2026. Austin's exact weapon is proven against Shon's handling of the Open Sicilian.</td>
+    </tr>
+    <tr>
+      <td>1.e4, then 3.Bb5+ (Moscow)</td>
+      <td>3...Nc6 4.Bxc6 bxc6 — keep bishop pair</td>
+      <td>Branch B: After Bxc6 bxc6, Austin has bishop pair + ...d5 center. Eval +0.31 after 8.Re1 — playable for Black. Never 3...Bd7 (too passive).</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>1.d4 + 2.c4 + 3.Nc3</strong></td>
+      <td><strong>3...Bb4 — Nimzo-Indian</strong></td>
+      <td>Shon plays E04/E06/E62/E94 as White (Catalan/KIA structures). After Nc3 appears → Bb4 Nimzo immediately. Never KID, never passive QGD.</td>
+    </tr>
+    <tr>
+      <td>1.Nf3, 1.c4, 1.g3 (Reti/English)</td>
+      <td>1...Nf6 2...e6 3...d5 — wait for Nc3 → Bb4</td>
+      <td>Shon plays A-series (Reti) in 6+ games. After 1...Nf6 2...e6 3...d5, if Nc3 appears → Bb4 Nimzo. If 2.g3 → ...d5 (Nimzo-Larsen defense).</td>
+    </tr>
+    <tr>
+      <td>1.d4 without c4+Nc3 (London/Torre)</td>
+      <td>1...Nf6 2...e6 3...d5 → flexible QGD-adjacent</td>
+      <td>Low probability but possible. Flexible development; push ...c5 to challenge d4 when ready. Never KID (...g6).</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.1;">
+  <li><strong>Austin is the underdog — play the plan, not the man:</strong> Shon is 110 FIDE above Austin. Don't try to outplay him in uncharted tactical complications. The plan (Tarrasch French / Taimanov Sicilian) is proven and positions are well-prepared. Execute the repertoire first.</li>
+  <li><strong>Tarrasch French is the structural weapon:</strong> Shon's C11 French record (0W-2L, avg 87% across those games) is the most exploitable data point. Austin's 3.Nd2 targets this territory. After Ne5 is established, the kingside attack is automatic.</li>
+  <li><strong>Taimanov is proven vs Shon's White:</strong> IM Rodrigue-Lemieux beat Shon (87.8%) in B45 Taimanov at Canadian Open 2026. Austin's 5...Qc7 B47 is the main line to reach. Play the main line — no need to deviate.</li>
+  <li><strong>Shon is better as Black:</strong> 67% score as Black. If possible, Austin prefers to be White (Tarrasch weapon ready). But Austin as Black is also viable with Taimanov/Nimzo.</li>
+  <li><strong>Royal City 2025 form was poor:</strong> Shon went 3W-5L there, including both his worst French losses. His form under sustained competitive opposition is inconsistent — he may be closer to 1900-level performance in a long classical game.</li>
+  <li><strong>CRITICAL — Taimanov 6.Ndb5 safety:</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5 → Austin plays <strong>6...d6!</strong> NEVER 6...Bc5?? (PAM 2026 R7 catastrophe — bishop trap at move 10, game over).</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 5: CRITICAL MOMENTS ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: French structural collapse (vs Ming 1974, C11 B L, 84%, Royal City 2025)</h3>
+<div class="move-line">
+  <em>Royal City Masters U2200 2025 · French Classical C11 · Black Loss · vs Ming, Wenyang (1974)</em><br>
+  Accuracy: <strong>84%</strong> · B:7 M:3 — worst French game, lost to 1974 player<br>
+  7 blunders in one game: catastrophic mishandling of the French structure<br>
+  Austin's weapon (Tarrasch 3.Nd2) forces a structurally related but different position (C04 not C11)
+</div>
+<p>This game and the companion Ramesan loss (89.9%, C11, B L) both occurred in Royal City 2025 when Shon faced the French Classical (1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5). With Austin's Tarrasch (3.Nd2 instead of 3.Nc3), the ECO would be C04/C06 — but the structural themes (Austin's space advantage, kingside attack after Ne5) are directly comparable. <strong>Austin's exploit</strong>: Push Ne5 and use the f4-f5 pawn advance to create kingside threats. Shon's 7-blunder game shows he doesn't handle this structure well under pressure.</p>
+
+<h3>Pattern 2: Taimanov loss vs IM (vs Rodrigue-Lemieux 2534, B45 W L, 87.8%, Canadian Open 2026)</h3>
+<div class="move-line">
+  <em>Canadian Open 2026 · Sicilian Taimanov B45 · White Loss · vs Rodrigue-Lemieux, Shawn (2534)</em><br>
+  Accuracy: <strong>87.8%</strong> · B:2 M:2 I:6 — Shon as White, IM as Black<br>
+  Rodrigue-Lemieux won in 60 moves using exactly Austin's B45 Taimanov defense
+</div>
+<p>This is the single most important critical moment for Austin. A 2534-rated IM used the B45 Taimanov Sicilian against Shon's 1.e4 and won in 60 moves. Shon scored only 87.8% with 2 blunders — well below his average. Austin plays the same B47 Bastrikov (5...Qc7) variation of the Taimanov. <strong>The IM's win is a proof-of-concept for Austin's exact Black defense.</strong> Follow the main line: 5...Qc7, 7...a6, 8...Be7, ...d6, ...O-O, ...Bd7 development.</p>
+
+<h3>Pattern 3: 8-blunder win (vs Blakely 1998, A12 W W, 85.5%, Scarborough CC 2026)</h3>
+<div class="move-line">
+  <em>Scarborough CC 2026 · Reti/English A12 · White Win · vs Blakely, Matt (1998)</em><br>
+  Accuracy: <strong>85.5%</strong> · B:8 M:3 — 8 blunders in a game Shon ultimately won<br>
+  M40/M41 both CPL:1000 (from +39.81 → +8.12, then +85.08 → +15.28) — threw huge advantages repeatedly
+</div>
+<p>Shon had a +39 advantage (effectively won) at move 40 and blundered it down to +8. At move 41 had +85 (completely won) and again blundered to +15. He still won because Blakely also made errors, but this shows Shon plays through messy positions rather than converting clinically. <strong>Austin's exploit</strong>: Keep the game complex rather than taking early draws or simplifying. Shon's winning technique is unreliable — he needs opponents to blunder too. Austin's combinational style is exactly what can exploit this.</p>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 6: FULL ACCURACY TABLE ═══ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference (37 games, Jul 2022–Aug 2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th><th>Tournament</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2026.08</td><td>B</td><td>Do</td><td>2720</td><td>L</td><td>90.6%</td><td>?</td><td>4/2/8</td><td>misc2026</td></tr>
+    <tr class="row-danger"><td>2026.08</td><td>W</td><td>OsboAM</td><td>2773</td><td>L</td><td><strong>81.6%</strong></td><td>?</td><td>3/0/4</td><td>misc2026</td></tr>
+    <tr class="row-good"><td>2026.08</td><td>B</td><td>Cheung</td><td>1936</td><td>W</td><td>97.8%</td><td>E97</td><td>0/0/3</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.07</td><td>B</td><td>Nasuta</td><td>2495</td><td>L</td><td>90.9%</td><td>A20</td><td>1/4/5</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-good"><td>2026.07</td><td>W</td><td>Hergott</td><td>2391</td><td>W</td><td>92%</td><td>C02</td><td>0/3/7</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-good"><td>2026.07</td><td>W</td><td>Wu</td><td>1870</td><td>W</td><td>96.2%</td><td>A20</td><td>0/2/6</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07</td><td>B</td><td>Achyuth</td><td>1912</td><td>W</td><td>93.1%</td><td>C04</td><td>0/1/4</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07</td><td>B</td><td>Charrier</td><td>2166</td><td>L</td><td>90.9%</td><td>B30</td><td>0/1/8</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>W</td><td>Rodrigue-Lemieux</td><td>2534</td><td>L</td><td>87.8%</td><td>B45</td><td>2/2/6</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.06</td><td>W</td><td>Wang</td><td>1973</td><td>W</td><td>92.4%</td><td>D78</td><td>4/0/3</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.06</td><td>B</td><td>Nazareno</td><td>2028</td><td>W</td><td>96.5%</td><td>D00</td><td>1/1/3</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.06</td><td>W</td><td>Lawless</td><td>1986</td><td>W</td><td>91.1%</td><td>E62</td><td>1/0/4</td><td>Scarborough CC</td></tr>
+    <tr class="row-good"><td>2026.06</td><td>B</td><td>Chadwin Ta</td><td>1483</td><td>W</td><td><strong>97.9%</strong></td><td>B33</td><td>0/0/1</td><td>York U Classical 2026</td></tr>
+    <tr><td>2026.05</td><td>W</td><td>Vo</td><td>1797</td><td>W</td><td>93.5%</td><td>A96</td><td>0/1/4</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.05</td><td>B</td><td>Wang</td><td>1728</td><td>W</td><td>93.9%</td><td>D24</td><td>0/1/2</td><td>Scarborough CC</td></tr>
+    <tr class="row-danger"><td>2026.05</td><td>W</td><td>Blakely</td><td>1998</td><td>W</td><td>85.5%</td><td>A12</td><td>8/3/3</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.04</td><td>B</td><td>Katz</td><td>1850</td><td>W</td><td>93.9%</td><td>D78</td><td>1/1/9</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.04</td><td>W</td><td>Varakunan</td><td>2040</td><td>W</td><td>92.9%</td><td>B92</td><td>0/0/5</td><td>Scarborough CC</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>B</td><td>Mendoza</td><td>1843</td><td>W</td><td><strong>81.2%</strong></td><td>D00</td><td>5/2/0</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.04</td><td>W</td><td>Lukinykh</td><td>2155</td><td>W</td><td>91.4%</td><td>A24</td><td>2/1/8</td><td>Toronto Closed</td></tr>
+    <tr><td>2026.03</td><td>W</td><td>Lawless</td><td>1826</td><td>D</td><td>90.4%</td><td>E94</td><td>1/4/9</td><td>Scarborough CC</td></tr>
+    <tr><td>2026.03</td><td>B</td><td>Mendoza</td><td>1843</td><td>W</td><td>92.3%</td><td>D00</td><td>0/1/4</td><td>Annex CC</td></tr>
+    <tr><td>2026.01</td><td>B</td><td>Moran-Vanegas</td><td>1699</td><td>W</td><td>92.9%</td><td>D40</td><td>1/0/3</td><td>Annex CC</td></tr>
+    <tr class="row-good"><td>2026.01</td><td>W</td><td>Fines</td><td>1762</td><td>W</td><td>94.9%</td><td>A16</td><td>0/0/1</td><td>Annex CC</td></tr>
+    <tr><td>2025.08</td><td>W</td><td>Maulucci</td><td>2046</td><td>L</td><td>89.5%</td><td>E04</td><td>1/1/7</td><td>Royal City</td></tr>
+    <tr class="row-danger"><td>2025.08</td><td>B</td><td>Ming</td><td>1974</td><td>L</td><td><strong>84%</strong></td><td>C11</td><td>7/3/4</td><td>Royal City</td></tr>
+    <tr class="row-danger"><td>2025.08</td><td>B</td><td>Ramesan</td><td>2016</td><td>L</td><td>89.9%</td><td>C11</td><td>5/2/10</td><td>Royal City</td></tr>
+    <tr class="row-good"><td>2025.08</td><td>B</td><td>Nguyen</td><td>2147</td><td>W</td><td>96.1%</td><td>E05</td><td>0/1/9</td><td>Royal City</td></tr>
+    <tr><td>2025.08</td><td>W</td><td>Deepak</td><td>2135</td><td>L</td><td>91%</td><td>A14</td><td>4/2/12</td><td>Royal City</td></tr>
+    <tr><td>2025.08</td><td>B</td><td>Both</td><td>2000</td><td>W</td><td>91.7%</td><td>C02</td><td>0/3/4</td><td>Royal City</td></tr>
+    <tr><td>2025.08</td><td>W</td><td>Zhan</td><td>2030</td><td>L</td><td>90.6%</td><td>A25</td><td>2/3/6</td><td>Royal City</td></tr>
+    <tr><td>2025.08</td><td>W</td><td>Varakunan</td><td>2062</td><td>W</td><td>93.1%</td><td>E04</td><td>1/1/9</td><td>Royal City</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Zhong</td><td>1191</td><td>L</td><td>91.1%</td><td>D24c</td><td>4/3/6</td><td>Canadian Open 2022</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Hua</td><td>2304</td><td>L</td><td>90.6%</td><td>A60e</td><td>1/1/10</td><td>Canadian Open 2022</td></tr>
+    <tr><td>2022.07</td><td>B</td><td>Zaka, Mohid</td><td>1481</td><td>L</td><td>92%</td><td>D36m</td><td>3/2/3</td><td>Canadian Open 2022</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Zhong</td><td>1198</td><td>L</td><td>92.1%</td><td>E06</td><td>3/3/6</td><td>Canadian Open 2022</td></tr>
+    <tr class="row-good"><td>2022.07</td><td>B</td><td>Bolduc</td><td>1324</td><td>W</td><td>96.7%</td><td>D30r</td><td>0/0/1</td><td>Canadian Open 2022</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Dataset summary:</strong> 37 OTB games (Jul 2022–Aug 2026, online excluded) · <strong>avg 91.6%</strong> · White: 19g 10W-8L-1D avg 90.9% · Black: 18g 12W-6L-0D avg 92.3% · Best: 97.9% (York U 2026, B33 Black win) · Worst: 81.2% (Scarborough CC, D00 Black win, 5 blunders) · Analysis: Stockfish movetime-800, 8 threads. Prior direct: Austin White, C04 Guimard, Shon 85.5% in personal study.
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#666;">
+  <a href="../austin-prep.html">← Prep Index (austin-prep.html)</a> ·
+  Generated Dec 2026 · Stockfish movetime-800 · 37 OTB games analyzed (2022–2026)
+</p>
+
+</body>
+</html>
