@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Morrison, Kyle</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+.stale-warning { background: #fff3cd; border: 2px solid #b8860b; border-radius: 5px;
+                 padding: 10px 14px; margin-bottom: 14px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Morrison, Kyle</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Kyle: 2300 FIDE · Canada · born 1985</span>
+  <span>Austin: 1959 FIDE · <strong>−341 Austin underdog</strong></span>
+  <span>Direct: No encounter</span>
+  <span>37 games analyzed (Feb 2008–May 2011)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="stale-warning">
+  ⚠️ <strong>DATA STALENESS WARNING:</strong> All 37 games are from 2008–2011 — 15 years ago. Kyle was 23–26 at the time; he is now 40–41. His current repertoire, style, and preparation may differ significantly from what this data shows. Use this plan as a <em>baseline reference only</em>. If any recent games become available before the match, update this analysis.
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Kyle Morrison is a 2300 FIDE Canadian player — 341 points ahead of Austin. Historical data (2008–2011) shows <strong>1.d4 Meran/QGD as his primary White weapon</strong> and <strong>Sicilian Najdorf B90–B97 as Black</strong>. His documented White record is poor (5W–6L–3D = 36%) — suggesting structural vulnerability when White, which Austin can exploit via the Nimzo-Indian. Austin's Taimanov Sicilian is the core Black weapon if Kyle plays 1.e4; vs 1.d4, Austin's Nimzo-Indian is standard. Key Austin prep: Moscow Variation 3.Bb5+ vs Kyle's d6 Sicilian setup.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Kyle as White (14 games, 5W-6L-3D · avg 91.4%)</h3>
+    <ul>
+      <li><strong>1.d4 primary (11/14)</strong> — Meran D44/D48 (3g), QGD D31/D36 (3g), King's Indian E91/E97 (4g), Dutch A80, Benoni A62</li>
+      <li><strong>1.e4 secondary (3/14)</strong> — Alapin B22 (1g, 97% draw!), B06 Modern (1g), B27 Sicilian (1g)</li>
+      <li><strong>⚠️ White record poor: 5W–6L–3D (36%)</strong> — lost to Voloaca 2225 (D31), Sellars 2154 (D44), Noritsyn 2360 (E91)</li>
+      <li>Best White: 97% draw vs Humphreys 1999 (B22 Alapin); 96.3% win vs Cheng 2361 (D48 Meran)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Kyle as Black (23 games, 9W-7L-7D · avg 91.6%)</h3>
+    <ul>
+      <li><strong>Sicilian Najdorf B90–B97 (7+ games)</strong> — primary defense vs 1.e4; B97 Polugaevsky (4g), B90/B92 English Attack (3g)</li>
+      <li><strong>Sicilian vs Alapin B22 (3g)</strong> — opponent played Alapin; Kyle responded with Sicilian setup</li>
+      <li><strong>Nimzo-Indian E25/E34 (2g)</strong> — both wins! vs Zubac 2188 and Drkulec 2132</li>
+      <li>English/Reti as Black: A30n (2g), A11 (1g) vs 1.c4; A47 Queen's Indian adjacent</li>
+      <li>Worst game: 80.7% vs Samsonkin 2366 (B97 Najdorf, Black loss)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Samsonkin collapse (80.7%, B L)</strong>: B97 Najdorf vs 2366 — 4B+3M+1I; M26 Rh6 CPL:1000 (−0.14→−10.55) threw equal position, then M27 Rxg6 CPL:1000 into mate. Lost from equality.</li>
+      <li><strong>Shakhnazarov (86%, B L)</strong>: A47 position, 2B+2M+2I; lost to 2143 — worst result by rating gap</li>
+      <li><strong>Poor 1.d4 White record</strong>: 5W–6L–3D as White; lost to Sellars 2154 (D44), Voloaca 2225 (D31), Noritsyn 2360 (E91). Opening preparation gaps when facing well-prepared opponents from the White side.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li><strong>Overall: 91.5% avg</strong> (White 91.4% / Black 91.6%)</li>
+      <li><strong>Peak: 97.6%</strong> — Black win vs Wu 1916 (B97 Najdorf)</li>
+      <li><strong>Notable: 96.3% win vs Cheng 2361</strong> (CAN post-secondary Ch, D48 Meran)</li>
+      <li><strong>95.3% draw vs Kleinman 2073 (B26)</strong> and <strong>95.3% win vs Grey 1987 (B97)</strong></li>
+      <li>⚠️ All data from 2008–2011 — 15 years stale; use as baseline only</li>
+      <li>Rating gap: Austin −341; strongest Canadian non-FM in this dataset</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Kyle as Black vs 1.e4 — Variation Breakdown (13+ documented games)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Najdorf B90–B97</strong> (1...c5 2.Nf3 d6 5...a6)</td>
+      <td>7+</td>
+      <td>54%</td>
+      <td>Moscow 3.Bb5+ (B52) — force exchange/retreat before Najdorf structure forms</td>
+    </tr>
+    <tr>
+      <td>Sicilian vs Alapin B22 (opponent played 2.c3)</td>
+      <td>3</td>
+      <td>23%</td>
+      <td>N/A — Austin plays 1.e4 not Alapin; Kyle adapts as Black</td>
+    </tr>
+    <tr>
+      <td>Closed Sicilian B23/B26 (1...c5 2.Nc3)</td>
+      <td>2</td>
+      <td>15%</td>
+      <td>Austin does not play Closed as White; Kyle enters vs 1.e4 Nc3 setups</td>
+    </tr>
+    <tr>
+      <td>Other Sicilian B50 (2.Nf3 no d4)</td>
+      <td>1</td>
+      <td>8%</td>
+      <td>Moscow 3.Bb5+ or Rossolimo depending on move order</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2008–2011 picture:</strong> Kyle played the Najdorf exclusively as his main Sicilian weapon — 7+ games with B90–B97 ECO codes. The Polugaevsky line (B97: 6.Bg5 e6 7.f4 Qb6) appeared 4 times, suggesting deep preparation. Austin's Moscow 3.Bb5+ sidesteps all Najdorf theory entirely and puts Kyle in unfamiliar territory after move 3.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Moscow 3.Bb5+ sidesteps Kyle's Najdorf preparation</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Kyle plays Sicilian Najdorf (5...a6) as his primary defense — extensively prepared, with 7+ games reaching B97 Polugaevsky lines. Austin does not play the Open Sicilian (3.d4). The <strong>Moscow Variation (3.Bb5+)</strong> after 1.e4 c5 2.Nf3 d6 is Austin's weapon: it cuts off all Najdorf theory at move 3, forcing Kyle into less-prepared territory. This is consistent with Austin's Rossolimo (3.Bb5) approach vs other Sicilians.
+</div>
+
+<h3>Branch A — Moscow Variation vs Najdorf move order (main line)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 c5 2.Nf3 d6 3.Bb5+ Nd7 — Moscow, knight block</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5+</span></span> <span class="mv-z">Nd7</span>
+  <span class="mv-a">4.d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">5.Nxd4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Nc3</span> <span class="mv-z">a6</span>
+  <span class="mv-a">7.Be2</span> <span class="mv-z">e6</span>
+  <span class="mv-a">8.O-O</span> <span class="mv-z">Qc7</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>0.00 depth 30</strong> after 8...Qc7 — perfectly equal; this is a well-known tabiya. FEN: <code>r1b1kb1r/1pqn1ppp/p2ppn2/8/3NP3/2N5/PPP1BPPP/R1BQ1RK1 w kq - 2 9</code>. Plan: Qe1-g3 battery, f4-f5 advance, or Nf3-d4 knight maneuver to e6.</p>
+<p>After 3...Nd7 (most common — blocking the check with the knight), Austin plays 4.d4 to open the center. The Be2 on move 7 keeps the bishop flexible — Austin retains it rather than exchanging. After 8...Qc7, Austin continues with 9.Qe1 or 9.Be3 planning f4-f5 kingside expansion. Key point: by playing 3.Bb5+, Austin has forced Kyle off all his Najdorf lines (5...a6 would have come on move 5 normally, but here the whole structure is rearranged). Kyle's B97 preparation is useless.</p>
+</div>
+
+<h3>Branch B — Moscow 3...Bd7 exchange line</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 c5 2.Nf3 d6 3.Bb5+ Bd7 4.Bxd7+ — exchange variant</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">d6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5+</span></span> <span class="mv-z">Bd7</span>
+  <span class="mv-a">4.Bxd7+</span> <span class="mv-z">Qxd7</span>
+  <span class="mv-a">5.O-O</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">6.d4</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">7.Nxd4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">8.Nc3</span> <span class="mv-z">g6</span>
+</div>
+<p class="note">⚠️ Lichess cloud eval not fetched for this branch — structurally, 4.Bxd7+ exchange gives White a small structural edge (Black's queen is misplaced on d7, bishop pair gone). Austin's plan: c3-b3 battery, Qe2 pressure, kingside expansion.</p>
+<p>If Kyle plays 3...Bd7, Austin immediately exchanges: 4.Bxd7+. This removes Kyle's good dark-squared bishop, saddles him with a displaced queen on d7, and gives Austin's pieces more activity. After 7.Nxd4 Nf6 8.Nc3 g6, Austin has the more harmonious setup. The resulting position often resembles a Yugoslav Attack structure where Kyle's kingside fianchetto can be targetted by f4-f5.</p>
+</div>
+
+<h3>Branch C — Rossolimo if Kyle plays 2...Nc6 (not Najdorf move order)</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 Nc6 3.Bb5 — standard Rossolimo</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5</span></span> <span class="mv-z">g6</span>
+  <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">6.h4</span> <span class="mv-z">h5</span>
+  <span class="mv-a">7.Nc3</span> <span class="mv-z">Nf6</span>
+</div>
+<p class="note">Kyle's documented Sicilians use 2...d6 (Najdorf move order) rather than 2...Nc6. If he deviates into 2...Nc6, Austin enters standard Rossolimo territory — his primary Sicilian weapon. Exchange Rossolimo + h4 storm is documented from Austin's matchup preparation against multiple opponents.</p>
+</div>
+
+<h3>Branch D — Kyle plays non-Sicilian (1...d5, 1...e5 — unlikely based on data)</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 e5 2.Nf3 Nc6 3.Bc4 — Italian if Kyle plays 1...e5</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">3.Bc4</span>
+</div>
+<p class="note">Kyle has zero documented 1...e5 games as Black. Very low probability. If he surprises with 1...e5, Austin plays Italian (3.Bc4) — his standard response to 1...e5.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Moscow 3.Bb5+ disruption</strong></td>
+      <td>After 2...d6, 3.Bb5+ immediately — do not play 3.d4 (Open Sic)</td>
+      <td>Kyle's B97 Najdorf preparation is wasted; must improvise from move 3</td>
+    </tr>
+    <tr>
+      <td>Qe1-g3 battery (Moscow Nd7 line)</td>
+      <td>After 8...Qc7, Austin plays 9.Be3 or 9.Qe1 → 10.Qg3</td>
+      <td>Pressure on g7 and e5 simultaneously; Kyle must defend passively</td>
+    </tr>
+    <tr>
+      <td>f4-f5 advance</td>
+      <td>Moscow with Be2 + O-O; once Black castles kingside, f4-f5 is structural threat</td>
+      <td>Kyle's kingside — same attack Kyle uses in his KID games as White but now targeting him</td>
+    </tr>
+    <tr>
+      <td>Exchange on d7 early (Bd7 line)</td>
+      <td>3...Bd7 4.Bxd7+ immediately — do NOT retain bishop</td>
+      <td>Kyle loses bishop pair, queen misplaced; structural advantage from move 4</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo-Indian 3...Bb4 exploits Kyle's poor White record</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Kyle's 1.d4 White record is <strong>5W–6L–3D (36%)</strong> — he lost to Sellars 2154, Voloaca 2225, and Noritsyn 2360. His Meran preparation (D44/D48) is for Semi-Slav 1...d5 2.c4 e6 3.Nc3 Nf6 4.e3 — but Austin plays Nimzo-Indian (3...Bb4), sidestepping the Meran entirely. Austin's Bxc3+ plan with ...b6/...Ba6/...Ne4 creates dark-square pressure that Kyle's historical preparation (designed around IQP and Meran pawn structures) may not handle well.
+</div>
+
+<h3>Branch A — Austin's Nimzo vs Kyle's 1.d4 (main line)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 — Nimzo-Indian Bxc3+</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+  <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+  <span class="mv-z">9.bxc3</span> <span class="mv-a">Qc7</span>
+</div>
+<p class="note">Kyle's E-class (King's Indian) and D-class games show 1.d4 c4 Nc3 setups — Austin's Nimzo (3...Bb4) enters after 3.Nc3. After 8.a3 Bxc3 9.bxc3, Austin has the structural imbalance: Kyle has bishop pair but doubled c-pawns. Austin plays ...b6/...Ba6 targeting the c4 pawn or ...Ne4 heading for d2 outpost. Kyle's Meran preparation (for 3...Nf6 4.e3 d5 5.Nf3 a6) is bypassed entirely by Austin's 3...Bb4.</p>
+<p>After 9...Qc7, Austin prepares ...dxc4 to remove one of Kyle's doubled pawns, or ...b6 and ...Ba6 to exchange off the c4 pawn indirectly. The Nimzo IQP position after ...cxd4 cxd4 gives Austin dynamic counterplay — Austin's documented strength is in IQP positions. Kyle lost to Voloaca 2225 (D31) and Sellars 2154 (D44) with his 1.d4 play, suggesting discomfort against well-prepared Black systems.</p>
+</div>
+
+<h3>Branch B — Kyle plays Classical Nimzo 4.Qc2 (most common anti-Nimzo)</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 4.Qc2 O-O 5.a3 Bxc3 6.Qxc3 — Classical Nimzo</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a">Bb4</span>
+  <span class="mv-z">4.Qc2</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5.a3</span> <span class="mv-a">Bxc3+</span>
+  <span class="mv-z">6.Qxc3</span> <span class="mv-a">b6</span>
+  <span class="mv-z">7.Bg5</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">8.e3</span> <span class="mv-a">d6</span>
+  <span class="mv-z">9.f3</span> <span class="mv-a">Nbd7</span>
+  <span class="mv-z">10.Bd3</span> <span class="mv-a">e5</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.18 depth 29</strong> after 10...e5 — slight White edge (normal for this structure); Black has solid play with ...e5 counterattack. FEN: <code>r2q1rk1/pbpn1ppp/1p1p1n2/4p1B1/2PP4/P1QBPP2/1P4PP/R3K1NR w KQ - 0 11</code>.</p>
+<p>After 6.Qxc3, Austin's plan is ...b6/...Ba6 to target c4, or ...b6/...Bb7 for the long diagonal. The 10...e5 counterattack is thematic — it pushes back Kyle's center and forces him to make decisions. Kyle's historical record vs Classical Nimzo structures is unknown (his KID games show he handles 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 setups, not Nimzo). The slight White edge (+0.18) is normal and manageable.</p>
+</div>
+
+<h3>Branch C — Kyle plays 1.e4 (3 documented games) → Taimanov</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 — Taimanov</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+</div>
+<p class="note">Kyle has played 1.e4 in 3 documented games (Alapin B22, B06 Modern, B27 Sicilian). If he plays Open Sicilian (2.Nf3 3.d4), Austin enters Taimanov/Bastrikov with 5...Qc7. CRITICAL: if 6.Ndb5, always play 6...d6! NEVER 6...Bc5?? (PAM 2026 R7 catastrophe).</p>
+<p>Kyle is primarily 1.d4 (79% of documented White games). The 1.e4 games he played were the Alapin (2.c3 — which Austin handles with 2...d5), a Modern (B06), and a Sicilian setup. If Kyle plays 2.Nf3 and Open Sicilian, Austin is in his Taimanov home territory. This is Austin's best scenario vs Kyle's 1.e4.</p>
+</div>
+
+<h3>Branch D — Kyle plays 1.e4 Alapin (B22, documented!) → anti-Alapin</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: 1.e4 c5 2.c3 d5! — anti-Alapin (Kyle played B22 as White)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.c3</span> <span class="mv-a"><span class="key-move">d5!</span></span>
+  <span class="mv-z">3.exd5</span> <span class="mv-a">Qxd5</span>
+  <span class="mv-z">4.d4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nf3</span> <span class="mv-a">Bg4</span>
+  <span class="mv-z">6.Be2</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">7.cxd4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">8.Nc3</span> <span class="mv-a">Qa5</span>
+</div>
+<p class="note">Kyle played the Alapin (B22) as White with 97% accuracy vs Humphreys 1999 (a flawless draw). He may deploy it again. Austin's response is the anti-Alapin 2...d5! — depth-36 eval +0.18 (essentially equal). Same line as anti-Calix prep (Branch A from matchup-calix-gm.html).</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3: ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<div class="callout callout-danger">
+  ⚠️ <strong>All accuracy data is from 2008–2011.</strong> Kyle's current playing strength, preparation level, and error patterns may differ substantially from these 15-year-old games. The patterns identified here should be treated as tendencies, not certainties.
+</div>
+
+<h3>Accuracy by tournament (2008–2011)</h3>
+<table>
+  <thead>
+    <tr><th>Event</th><th>Games</th><th>W-L-D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>CAN Post-Secondary Ch (2009)</td><td>1</td><td>1W-0L-0D</td><td>96.3%</td><td>D48 Meran win vs Cheng 2361 — best tournament result</td>
+    </tr>
+    <tr>
+      <td>Local/Club events (unnamed)</td><td>30</td><td>12W-10L-8D</td><td>91.7%</td><td>Mixed — bulk of dataset; various unnamed Swiss events</td>
+    </tr>
+    <tr>
+      <td>Canadian Open (2010)</td><td>2</td><td>0W-1L-1D</td><td>90.5%</td><td>L vs Cummings 2375 (D36, 89.5%); D vs Sapozhnikov 2248 (B90)</td>
+    </tr>
+    <tr class="row-danger">
+      <td>National Open (2009)</td><td>2</td><td>0W-2L-0D</td><td>89.8%</td><td>L vs Fernandez 2369 (B L, Qd7?? walk-into-mate); L vs Fressinet 2667 (W L)</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Scarborough CC Fall Swiss</td><td>1</td><td>0W-0L-1D</td><td>86.5%</td><td>86.5% draw vs Beal 1630 — worst result by rating gap</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Accuracy summary:</strong> Kyle's 91.5% average is respectable but his <strong>White record (5W–6L–3D, 36%)</strong> reveals a consistent pattern: he loses more games as White than Black. His Black record (9W–7L–7D, 50%) is notably better. This asymmetry is Austin's strategic opportunity — in a game where Austin is Black vs Kyle's 1.d4, Austin should aim to outprepare Kyle from the Nimzo-Indian.
+</div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Tactical collapse from equality</strong></td>
+      <td>Samsonkin 2366 (80.7%, B L, B97): M26 <span class="bad-move">Rh6</span> CPL:1000 (−0.14→−10.55) followed by M27 Rxg6 CPL:1000 into mate — threw a balanced position in 2 moves. 4B+3M total.</td>
+      <td>Kyle can implode tactically in complex positions from equal standing. Keep pieces on the board, generate tactical complications — don't simplify into a drawish endgame.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Queen blunder in middlegame</strong></td>
+      <td>Fernandez 2369 (90.4%, B L, A30): M38 <span class="bad-move">Qd7</span> CPL:1000 (−8.06→mate) — walked queen into a forced mate sequence. Already losing but accelerated catastrophically.</td>
+      <td>Kyle makes queen misplacement errors under middlegame pressure. Active queen play (Austin's Nimzo ...Qc7 setups) keeps pressure on Kyle's decision-making.</td>
+    </tr>
+    <tr>
+      <td><strong>Poor 1.d4 White preparation vs non-KID</strong></td>
+      <td>Lost to Sellars 2154 (D44 Anti-Meran, 87.8%: 2B+1M+5I) and Voloaca 2225 (D31, 90.6%: 1B+4M+11I). Both opponents apparently had better preparation in these specific lines.</td>
+      <td>Austin's Nimzo-Indian bypasses Kyle's Meran prep entirely. Kyle must navigate unfamiliar Nimzo structures where his preparation advantage is reduced.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul style="padding-left:20px; margin-top:8px;">
+  <li><strong>Serious tactical blunders under pressure:</strong> Both the Samsonkin and Fernandez games show Kyle making CPL:1000 blunders from roughly equal positions — not just losing endgames but tactical meltdowns in the middlegame.</li>
+  <li><strong>Better as Black than White (historically):</strong> 9W–7L–7D (50%) as Black vs 5W–6L–3D (36%) as White. Kyle is more comfortable in defensive, counter-punching roles.</li>
+  <li><strong>High ceiling when prepared:</strong> 96.3% win vs Cheng 2361 shows Kyle can perform at a high level in his prepared lines (D48 Meran). Don't underestimate his preparation depth in any specific system.</li>
+  <li><strong>Data is 15 years old:</strong> Kyle's chess has had 15 years to change. He may have entirely different openings now. If you see any recent games before the match, they override everything in this plan.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Kyle plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...c5 2...d6 (Najdorf move order)</strong></td>
+      <td><strong>3.Bb5+ (Moscow Variation)</strong></td>
+      <td>CRITICAL — Kyle plays Najdorf (7+ games). Moscow 3.Bb5+ sidesteps all B97 Polugaevsky theory Kyle has prepared. Force him to improvise from move 3.</td>
+    </tr>
+    <tr>
+      <td>1...c5 2...Nc6 (Rossolimo move order)</td>
+      <td>3.Bb5 → Exchange Rossolimo + h4!</td>
+      <td>Kyle's B23/B26 games suggest Closed Sicilian experience as Black. Rossolimo exchange + h4 creates dynamic imbalance Kyle is less prepared for.</td>
+    </tr>
+    <tr>
+      <td>1...c5 2...e6 (B40/Taimanov territory)</td>
+      <td>3.Bb5+ → Exchange Rossolimo by transposition</td>
+      <td>3.Bb5+ forces exchange regardless of 2...e6 move order. Same plan as Moscow Branch B.</td>
+    </tr>
+    <tr>
+      <td>1...e5 (highly unlikely — zero documented games)</td>
+      <td>2.Nf3 Nc6 3.Bc4 (Italian)</td>
+      <td>Austin's standard vs 1...e5. Kyle has not played this in any documented game.</td>
+    </tr>
+    <tr>
+      <td>1...d6 2...g6 (Modern/Pirc)</td>
+      <td>2.d4 Bg7 3.Nc3 Nf6 4.f4 (Austrian Attack)</td>
+      <td>Kyle played B06j as White (opponent chose Modern). If Kyle plays Modern himself, Austrian Attack creates immediate kingside pressure.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Kyle plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.d4 Nf6 2.c4 e6 3.Nc3</strong></td>
+      <td><strong>3...Bb4 (Nimzo-Indian)</strong></td>
+      <td>STANDARD — Kyle's primary White system is 1.d4 (79% of games). Nimzo bypasses his Meran prep entirely. Kyle's White record is 5W–6L–3D (36%) — Austin should welcome this scenario.</td>
+    </tr>
+    <tr>
+      <td>1.d4 Nf6 2.c4 e6 3.Nf3 (Catalan/no Nc3)</td>
+      <td>3...d5 → QGD or 3...Bb4+ (check) → Bogo-Indian</td>
+      <td>If Kyle avoids Nc3 to sidestep the Nimzo, Austin plays 3...Bb4+ (Bogo-Indian) forcing c3 or Nbd2, then develops normally. Never KID (1...g6) — Nimzo or Bogo transpositions only.</td>
+    </tr>
+    <tr>
+      <td>1.d4 Nf6 2.Nf3 (London-style, A47)</td>
+      <td>2...e6 3...Bb4+ or 3...d5 — Queen's Indian setup</td>
+      <td>Kyle played A47 as Black (opponent chose this); if he deploys it as White, Austin plays 2...e6 → flexible QI/Nimzo transposition. If 3.Nc3 → Bb4 Nimzo. If 3.e3 → standard QGD. Avoid KID.</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.c3 (Alapin)</td>
+      <td>2...d5! 3.exd5 Qxd5 → anti-Alapin</td>
+      <td>Kyle played B22 as White (97% draw vs Humphreys). He knows the Alapin. Anti-Alapin 2...d5 is the main equalizer (depth-36 eval +0.18).</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nf3 e6 3.d4 (Open Sicilian)</td>
+      <td>3...cxd4 4.Nxd4 Nc6 5...Qc7 (Taimanov)</td>
+      <td>Kyle has played 1.e4 (3 documented games) but primarily 1.d4. If Open Sicilian, Austin enters Taimanov. CRITICAL: if 6.Ndb5 → 6...d6! NEVER 6...Bc5??</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nf3 Nc6 3.Bb5 (Rossolimo from Kyle)</td>
+      <td>3...g6 4.Bxc6 dxc6 5.d3 Bg7 — accept exchange</td>
+      <td>Low probability but Kyle plays Rossolimo-style (3.Bb5+ in Moscow is documented). If he plays Rossolimo as White vs Austin's ...Nc6, accept the exchange and play dynamically.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.0;">
+  <li><strong>Moscow 3.Bb5+ is the weapon:</strong> Kyle's 7+ Najdorf B97 games represent deep, specific preparation. 3.Bb5+ at move 3 throws all of it out the window. Never play 3.d4 (Open Sic) — Austin doesn't play it and would be in Kyle's territory.</li>
+  <li><strong>Welcome the Nimzo scenario:</strong> Kyle's White record (5W–6L–3D = 36%) is objectively poor. Austin should aim to be Black vs Kyle's 1.d4. The Nimzo-Indian forces Kyle off his Meran prep and into unknown Nimzo structures. 341 rating points don't matter if Kyle can't use his preparation.</li>
+  <li><strong>Exploit tactical complexity:</strong> The Samsonkin collapse (80.7%, 2 CPL:1000 blunders from equality) and Fernandez queen blunder show Kyle can implode tactically when positions become complex. Austin should avoid simplification — keep pieces on the board and create tactical threats.</li>
+  <li><strong>Don't simplify too early as Black:</strong> Kyle is better in endgames than complex middlegames based on his best performances (96.3% Meran win was clean, positional). Austin should steer toward sharp positions, not simplified piece-for-piece trades.</li>
+  <li><strong>Data caveat — always check for recent games:</strong> This plan is built on 15-year-old data. If Kyle has tournament games from 2015 onwards, they should supersede anything written here. His repertoire may have completely changed.</li>
+  <li><strong>6.Ndb5 safety reminder (Taimanov):</strong> If Kyle plays Open Sicilian and Austin enters Taimanov: after 6.Ndb5, ALWAYS play 6...d6! Never 6...Bc5?? (PAM 2026 R7 catastrophe).</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5: CRITICAL MOMENTS ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: Tactical meltdown from equality (vs Samsonkin 2366, Black Loss, 80.7%, B97)</h3>
+<div class="move-line">
+  <em>Game: Samsonkin, Artiom (2366) vs Morrison, Kyle · B97 Sicilian Najdorf Polugaevsky · Black Loss · Feb 2008</em><br>
+  Accuracy: <strong>80.7%</strong> · B:4 M:3 I:1 (worst game in dataset)<br>
+  M26 <span class="bad-move">Rh6</span> CPL:1000 (−0.14 → −10.55) — threw equal position instantly<br>
+  M27 <span class="bad-move">Rxg6</span> CPL:1000 (−11.10 → mate) — walked into forced mate
+</div>
+<p>Kyle was in a balanced position (eval −0.14, essentially equal) at move 26 and played Rh6 — a rook lift that handed the initiative completely. One move later, Rxg6 walked into a forced mating sequence. This is the defining error pattern: a sudden, catastrophic collapse from an equal position when facing a 2366. <strong>Austin's exploit</strong>: Keep the position complex. Kyle is capable of tactical meltdowns in imbalanced middlegames, particularly at higher time pressure. The Nimzo-Indian creates exactly this kind of double-edged middlegame.</p>
+
+<h3>Pattern 2: Brilliant positional win (vs Cheng 2361, White Win, 96.3%, D48 Meran)</h3>
+<div class="move-line">
+  <em>Game: Morrison, Kyle vs Cheng, Bindi (2361) · D48 Meran · White Win · Jan 2009</em><br>
+  Accuracy: <strong>96.3%</strong> · B:0 M:1 I:1 (best tournament game)<br>
+  CAN Post-Secondary Championship — Kyle's peak performance vs a 2361
+</div>
+<p>Kyle's best documented game: near-flawless Meran execution against a 2361 player. This reveals his ceiling: when in his prepared Meran lines (D48), Kyle plays virtually perfectly. <strong>Austin's response</strong>: Don't let Kyle reach his prepared Meran structure. Austin's Nimzo (3...Bb4) forces White to abandon the Meran (which requires 4.e3 d5 5.Nf3 a6 from Black — Austin never plays this). Kyle's depth in D48 is irrelevant if Austin plays the Nimzo.</p>
+
+<h3>Pattern 3: Poor White performance vs well-prepared 2154 (vs Sellars, White Loss, 87.8%, D44)</h3>
+<div class="move-line">
+  <em>Game: Morrison, Kyle vs Sellars, Karl (2154) · D44 Anti-Meran · White Loss · Nov 2008</em><br>
+  Accuracy: <strong>87.8%</strong> · B:2 M:1 I:5 · M38 <span class="bad-move">Bd1</span> CPL:1000 (−8.62 → mate)<br>
+  Rating: Kyle (est. 2300) lost to Sellars (2154) — 146-point upset
+</div>
+<p>Kyle played the Anti-Meran as White (D44) and lost to a 2154 — a significant upset by rating. The M38 Bd1 blunder walked into a mating net at move 38. His 87.8% accuracy against a player 150 points below him shows White-side vulnerability in complex 1.d4 positions. <strong>Austin's exploit</strong>: Austin at 1959 is in the same rating range as Sellars 2154 when these games were played. Well-prepared Nimzo play should put Austin in a comparable position to Sellars — Kyle's historical White-side reliability against this strength of opposition is poor.</p>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6: ENGINE ACCURACY ═══ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference (37 games, Feb 2008–May 2011)</h2>
+
+<div class="callout callout-danger">
+  ⚠️ All games below are 15 years old. Use for pattern recognition only — do not treat these accuracy figures as predictive of Kyle's current performance.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2011.05</td><td>B</td><td>Shakhnazarov</td><td>2143</td><td>L</td><td>86%</td><td>A47</td><td>2/2/2</td></tr>
+    <tr class="row-good"><td>2011.04</td><td>B</td><td>Belanoff</td><td>1997</td><td>W</td><td>96.4%</td><td>B22h</td><td>0/0/2</td></tr>
+    <tr><td>2011.04</td><td>W</td><td>Uyanga</td><td>2113</td><td>W</td><td>92.5%</td><td>A80e</td><td>1/1/5</td></tr>
+    <tr><td>2011.04</td><td>B</td><td>Grey</td><td>1987</td><td>W</td><td>95.3%</td><td>B97i</td><td>0/1/3</td></tr>
+    <tr><td>2011.04</td><td>W</td><td>Buscara</td><td>2259</td><td>W</td><td>94.2%</td><td>D15h</td><td>0/1/6</td></tr>
+    <tr class="row-danger"><td>2010.07</td><td>W</td><td>Cummings</td><td>2375</td><td>L</td><td>89.5%</td><td>D36e</td><td>3/2/5</td></tr>
+    <tr><td>2010.07</td><td>B</td><td>Sapozhnikov</td><td>2248</td><td>D</td><td>91.5%</td><td>B90e</td><td>0/1/3</td></tr>
+    <tr class="row-danger"><td>2010.01</td><td>B</td><td>Derraugh</td><td>2124</td><td>L</td><td>87.4%</td><td>B22t</td><td>1/1/5</td></tr>
+    <tr class="row-danger"><td>2010.01</td><td>W</td><td>Voloaca</td><td>2225</td><td>L</td><td>90.6%</td><td>D31f</td><td>1/4/11</td></tr>
+    <tr><td>2010.01</td><td>B</td><td>Stevens</td><td>2310</td><td>D</td><td>93.1%</td><td>B50p</td><td>0/0/6</td></tr>
+    <tr class="row-good"><td>2009.12</td><td>B</td><td>Kleinman</td><td>2073</td><td>D</td><td>95.3%</td><td>B26m</td><td>0/0/1</td></tr>
+    <tr class="row-danger"><td>2009.12</td><td>W</td><td>Noritsyn</td><td>2360</td><td>L</td><td>86.2%</td><td>E91g</td><td>1/4/5</td></tr>
+    <tr class="row-danger"><td>2009.12</td><td>B</td><td>Gusev</td><td>2023</td><td>L</td><td>87.3%</td><td>B92f</td><td>2/1/5</td></tr>
+    <tr class="row-good"><td>2009.12</td><td>B</td><td>Wu</td><td>1916</td><td>W</td><td><strong>97.6%</strong></td><td>B97h</td><td>1/1/3</td></tr>
+    <tr class="row-danger"><td>2009.06</td><td>B</td><td>Fernandez Fern.</td><td>2369</td><td>L</td><td>90.4%</td><td>A30n</td><td>1/3/3</td></tr>
+    <tr class="row-danger"><td>2009.06</td><td>W</td><td>Fressinet</td><td>2667</td><td>L</td><td>89.3%</td><td>D48g</td><td>1/0/2</td></tr>
+    <tr class="row-good"><td>2009.01</td><td>W</td><td>Cheng</td><td>2361</td><td>W</td><td>96.3%</td><td>D48f</td><td>0/1/1</td></tr>
+    <tr class="row-good"><td>2008.12</td><td>B</td><td>Armstrong</td><td>1581</td><td>W</td><td>97.3%</td><td>D30s</td><td>0/0/1</td></tr>
+    <tr><td>2008.12</td><td>W</td><td>Sambuev</td><td>2493</td><td>L</td><td>91.1%</td><td>E97k</td><td>0/2/6</td></tr>
+    <tr class="row-danger"><td>2008.12</td><td>B</td><td>Kleinman</td><td>2067</td><td>L</td><td>90.1%</td><td>B96m</td><td>1/4/6</td></tr>
+    <tr><td>2008.12</td><td>B</td><td>Casareno</td><td>1945</td><td>D</td><td>92.2%</td><td>B92l</td><td>1/1/3</td></tr>
+    <tr><td>2008.12</td><td>W</td><td>Villalobos</td><td>2044</td><td>W</td><td>93.7%</td><td>E97r</td><td>0/2/2</td></tr>
+    <tr class="row-danger"><td>2008.11</td><td>W</td><td>Sellars</td><td>2154</td><td>L</td><td>87.8%</td><td>D44o</td><td>2/1/5</td></tr>
+    <tr><td>2008.11</td><td>B</td><td>Ferreira</td><td>2017</td><td>W</td><td>93.4%</td><td>B23u</td><td>3/5/9</td></tr>
+    <tr class="row-danger"><td>2008.10</td><td>B</td><td>Beal</td><td>1630</td><td>D</td><td>86.5%</td><td>B96k</td><td>3/0/3</td></tr>
+    <tr class="row-good"><td>2008.10</td><td>W</td><td>Humphreys</td><td>1999</td><td>D</td><td><strong>97%</strong></td><td>B22s</td><td>0/0/0</td></tr>
+    <tr><td>2008.10</td><td>B</td><td>Van Run-Kvist</td><td>2056</td><td>D</td><td>92%</td><td>A01</td><td>0/2/5</td></tr>
+    <tr><td>2008.10</td><td>B</td><td>Fiedler</td><td>2126</td><td>D</td><td>93.1%</td><td>A30n</td><td>0/0/3</td></tr>
+    <tr class="row-danger"><td>2008.10</td><td>W</td><td>Olheiser</td><td>1915</td><td>W</td><td>89.8%</td><td>B06j</td><td>2/0/7</td></tr>
+    <tr class="row-danger"><td>2008.10</td><td>B</td><td>Plotkin</td><td>2202</td><td>L</td><td>88%</td><td>B22s</td><td>1/0/4</td></tr>
+    <tr><td>2008.04</td><td>B</td><td>Zubac</td><td>2188</td><td>W</td><td>91%</td><td>E25</td><td>10/1/6</td></tr>
+    <tr class="row-good"><td>2008.04</td><td>W</td><td>Dougherty</td><td>2205</td><td>D</td><td>95.1%</td><td>B27i</td><td>0/0/3</td></tr>
+    <tr class="row-good"><td>2008.04</td><td>B</td><td>Drkulec</td><td>2063</td><td>W</td><td>97%</td><td>A11</td><td>0/0/3</td></tr>
+    <tr><td>2008.02</td><td>B</td><td>Drkulec</td><td>2132</td><td>W</td><td>93.3%</td><td>E34</td><td>0/1/2</td></tr>
+    <tr class="row-danger"><td>2008.02</td><td>W</td><td>Raheb</td><td>2232</td><td>D</td><td>86.5%</td><td>A62</td><td>1/3/6</td></tr>
+    <tr class="row-danger"><td>2008.02</td><td>B</td><td>Samsonkin</td><td>2366</td><td>L</td><td><strong>80.7%</strong></td><td>B97l</td><td>4/3/1</td></tr>
+    <tr><td>2008.02</td><td>B</td><td>Sambuev</td><td>2492</td><td>W</td><td>91.5%</td><td>B97d</td><td>1/1/5</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Dataset summary:</strong> 37 games (Feb 2008–May 2011) · <strong>avg 91.5%</strong> · White: 14g 5W-6L-3D 91.4% · Black: 23g 9W-7L-7D 91.6% · Best: 97.6% B W vs Wu 1916 · Worst: 80.7% B L vs Samsonkin 2366 · Analysis: Stockfish movetime-800, 8 threads. ⚠️ All data 15 years old.
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#666;">
+  <a href="../austin-prep.html">← Prep Index (austin-prep.html)</a> ·
+  Generated Dec 2026 · Stockfish movetime-800 · 37 games analyzed (2008–2011)
+</p>
+
+</body>
+</html>
