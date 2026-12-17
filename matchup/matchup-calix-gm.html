@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Marchand, Calix</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Marchand, Calix</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent — FM</strong></span>
+  <span>Calix: 2313 FIDE · Canada · born 2012</span>
+  <span>Austin: 1959 FIDE · <strong>−354 Austin underdog</strong></span>
+  <span>Direct: No encounter</span>
+  <span>64 games analyzed (Dec 2025–Nov 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Calix Marchand is a 2313 FIDE FM — 354 points ahead of Austin and the strongest Canadian opponent in this dataset. As White, he relies almost exclusively on <strong>1.e4 Alapin B22 (2.c3)</strong> as his primary Sicilian weapon — this is the most critical prep task for Austin, since his standard Taimanov is bypassed entirely by 2.c3. As White vs Austin's Caro-Kann (B15/B10) approach as Austin's prep target, Austin should deploy <strong>Exchange CK 4.Bd3</strong>. Key opportunity: Calix's worst accuracy games come in <em>long grinds</em> (224-ply Canada Closed R4, 86.6% Venkatesh collapse). Austin's IQP / endgame complexity strategy can exploit this.
+</div>
+
+<!-- ═══════════════════════════════════════ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Calix as White (34 games, 20W-7L-7D · avg 93.1%)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong> — ZERO 1.d4 or 1.c4 games</li>
+      <li><strong>Alapin B22 (7g): 1.e4 c5 2.c3</strong> — primary Sicilian weapon; beats Lesiege 2455 and Rodrigue-Lemieux 2534 in Canadian Open</li>
+      <li><strong>Closed Sicilian B23 (5g): 1.e4 c5 2.Nc3</strong> — secondary Sicilian setup (3.g3 fianchetto)</li>
+      <li><strong>Four Knights C47 (3g)</strong> vs 1...e5 (not relevant — Austin doesn't play 1...e5)</li>
+      <li>Notable wins: Noritsyn 2458 (Canadian Open R9, 93%), Platonovs 2240 (World Youth R11, 98.7%)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Calix as Black (30 games, 16W-11L-3D · avg 92.1%)</h3>
+    <ul>
+      <li><strong>Caro-Kann B15/B10 (4g)</strong> vs 1.e4 — primary defense: 1...c6; Austin's weapon: Exchange CK 4.Bd3</li>
+      <li><strong>Sicilian B40/B45 (3g)</strong> vs 1.e4 — 1...c5 2...e6 or Taimanov territory; Austin plays Rossolimo</li>
+      <li><strong>A13/A17 English setup (5g)</strong> vs 1.c4/1.Nf3 — 1...Nf6 2...e6 (irrelevant vs Austin's 1.e4)</li>
+      <li>Nimzo-Indian E46/E49 (2g) vs 1.d4 — not relevant</li>
+      <li>Worst game: 86.6% vs Venkatesh 2215 (E49 Nimzo, B L, 3B 3M 16I)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Venkatesh R9 collapse (86.6%, B L)</strong>: E49 Nimzo position — 3B+3M+16I over 133 ply; opening prep gap vs Nimzo structures</li>
+      <li><strong>Canada Closed R4 marathon (89.2%, B W)</strong>: 224-ply grind vs Arya 1943 — 5B+4M+17I; worst error count in dataset; long games erode his accuracy most</li>
+      <li><strong>Hart House "accuracy paradox" (92.2% avg, 0W-3L-1D)</strong>: Played accurately but went 0-3; lost to Dhaliwal 2086, Yin 1993, Zhang 0 — suggests opening/positional prep defeats him even when calculation is clean</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li><strong>Overall: 92.7% avg</strong> (White 93.1% / Black 92.1%)</li>
+      <li><strong>Peak: 99.5%</strong> — NAYCC 2026 R6 vs Vemparala 2280 (W D, 167 ply, 0 B/M/I)</li>
+      <li><strong>Best upset: beat Noritsyn 2458</strong> in Canadian Open 2026 R9 (93% accuracy) — also drew Rodrigue-Lemieux 2534 at 95.8%</li>
+      <li><strong>Worst: 84.5%</strong> — Quebec Open R4 vs Martinez 2154 (B W — won despite errors)</li>
+      <li>Strongest tournaments: Canadian Open 94.2%, Dalhousie 94.1%, NAYCC 94.0%</li>
+      <li>Rating gap: Austin −354; this is Austin's toughest rated matchup</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION FREQUENCY TABLE ═══ -->
+<h3>Calix as Black vs 1.e4 — Variation Breakdown (7 documented games)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Caro-Kann B15/B10</strong> (1...c6 2.d4 d5 3.Nc3/e5 or 2.c4)</td>
+      <td>4</td>
+      <td>57%</td>
+      <td>Exchange CK: 3.exd5 cxd5 4.Bd3 — Austin's core weapon</td>
+    </tr>
+    <tr>
+      <td>Sicilian B40/B45 (1...c5 2...e6, Taimanov territory)</td>
+      <td>3</td>
+      <td>43%</td>
+      <td>2.Nf3 → 3.Bb5+ (Rossolimo) or Open Sic if 2...e6</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2026 picture:</strong> Calix's Caro-Kann (B15/B10) is his consistent 1.e4 defense across Canada Closed, Hart House, and Quebec Open. His Sicilian appearances (B40/B45) came in World Youth 2026 and vs Guo — likely responding to Open Sicilian opponents. Austin plays 1.e4 → Calix will likely play 1...c6. Prepare Exchange CK 4.Bd3 as the primary scenario.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Exchange Caro-Kann 4.Bd3 vs Calix's 1...c6</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Calix plays Caro-Kann as his primary defense vs 1.e4 (57% of documented games). The Exchange CK (3.exd5 cxd5 4.Bd3) is Austin's documented weapon — it creates an IQP structure where Austin's bishops are active and Calix must defend passively. Austin's Bxh7+ Greek Gift pattern (documented Oct 2026) is a direct threat in these positions.
+</div>
+
+<h3>Branch A — Exchange Caro-Kann (main line, 4 documented Calix games)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK main</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3.exd5</span> <span class="mv-z">cxd5</span>
+  <span class="mv-a"><span class="key-move">4.Bd3</span></span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">5.c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Bf4</span> <span class="mv-z">Bg4</span>
+  <span class="mv-a">7.Qb3</span> <span class="mv-z">Qd7</span>
+  <span class="mv-a">8.Nd2</span> <span class="mv-z">e6</span>
+  <span class="mv-a">9.Ngf3</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">10.h3</span> <span class="mv-z">Bxf3</span>
+  <span class="mv-a">11.Nxf3</span> <span class="mv-z">O-O</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.49 depth 17</strong> after 11...O-O — slight White advantage. FEN: <code>r4rk1/pp1qbppp/2n1pn2/3p4/3P1B2/1QPB1N1P/PP3PP1/R3K2R w KQ - 1 12</code>. Plan: Nxe5-fork motif, Bd3-Bxh7+ Greek Gift if h7 is weakened, O-O-O for queenside pressure.</p>
+<p>After trading off Calix's dark-squared bishop (8.Nd2 forces ...Bxf3 or ...Bf5 retreat), Austin has the bishop pair with an active Bd3 pointing at the kingside. The IQP structure gives Austin mobile pieces; Calix must defend the isolated pawn on d5. Plan: O-O, Rfe1, then push c4 to liquidate the IQP under Austin's terms or create a passed pawn. Watch for the Bxh7+! Greek Gift sacrifice when Calix plays ...Nf6 and castles — Austin has executed this pattern vs Sergey and Larry Chen in Oct 2026 study games.</p>
+</div>
+
+<h3>Branch B — Calix plays Sicilian 1...c5 2...Nc6 → Rossolimo 3.Bb5</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 c5 2.Nf3 Nc6 3.Bb5 — Rossolimo Exchange</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5</span></span> <span class="mv-z">g6</span>
+  <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5.d3</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a"><span class="key-move">6.h4</span></span> <span class="mv-z">h5</span>
+  <span class="mv-a">7.Nc3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">8.Bg5</span> <span class="mv-z">Qb6</span>
+</div>
+<p class="note">⚠️ Lichess cloud eval not fetched for this position — assessment: Exchange Rossolimo + h4! gives White active play on the kingside; Black's doubled c-pawns limit queenside counterplay. Austin has used this weapon in multiple study games.</p>
+<p>The Exchange Rossolimo (4.Bxc6 dxc6) gives Calix the bishop pair but saddled doubled pawns on c5/c6. After 5.d3 Bg7 6.h4!, Austin launches an immediate kingside storm. If Calix plays 6...h5 to stop h5, Austin continues 7.Nc3 Nf6 8.Bg5 with pressure. If Calix omits ...h5, Austin pushes h4-h5 immediately. Key: once the c6/c5 pawn mass is established, the c4-push later dissolves Black's center.</p>
+</div>
+
+<h3>Branch C — Calix plays Sicilian 1...c5 2...e6 (Taimanov territory)</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 e6 3.Bb5+ — Force Rossolimo exchange</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">e6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5+</span></span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">4.Bxc6</span> <span class="mv-z">dxc6</span>
+  <span class="mv-a">5.O-O</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Re1</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">7.b3</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">8.Bb2</span> <span class="mv-z">b6</span>
+</div>
+<p class="note">Calix has played B45 (Taimanov as Black) in Round 2 vs Guo 2404 — that opponent used Open Sicilian. If Austin plays 2.Nf3, Calix may play 2...e6 heading for Taimanov. Austin's response: 3.Bb5+ forces an Exchange Rossolimo by transposition — the same doubled-pawn structure as Branch B but with ...e6 played.</p>
+<p>After 4.Bxc6 dxc6 5.O-O, Austin has the same doubled-c-pawn advantage. The 7.b3 Bb2 battery targets the long diagonal. Plan: d3, Nbd2, then Qe2 and c4 to open the center. Calix's 2...e6 games show he is comfortable in IQP/symmetry positions — Austin should steer toward dynamic play rather than a pure endgame grind.</p>
+</div>
+
+<h3>Branch D — Calix plays Modern/Pirc (B06, rare — documented as opponent choice vs Calix)</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 g6 2.d4 Bg7 3.Nc3 d6 — Standard Pirc handling</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">g6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">3.Nc3</span> <span class="mv-z">d6</span>
+  <span class="mv-a">4.f4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5.Nf3</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">6.Bd3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">7.O-O</span>
+</div>
+<p class="note">B06 games were Calix as White vs opponents who played 1...g6. Calix is unlikely to play the Modern as Black vs Austin. This branch is a low-probability contingency only.</p>
+<p>If Calix plays 1...g6, Austin responds with the Austrian Attack (4.f4). The f4-f5 push targets the kingside fianchetto. Austin's piece development (Bd3, Nf3, O-O) is natural. Trade-off: the Austrian Attack requires accurate middlegame play — if Austin prefers calmer waters, 4.Nf3 and a standard setup is also fine.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Bxh7+ Greek Gift</strong></td>
+      <td>Exchange CK: Bd3 on d3, Bf4 or Ng5, h7 undefended after ...Nf6 O-O</td>
+      <td>Calix's kingside — Austin executed this pattern Oct 2026</td>
+    </tr>
+    <tr>
+      <td>IQP fork motif</td>
+      <td>d4-pawn in Exchange CK: Nxe5 when d5 is undefended or Bishop fork on e5</td>
+      <td>d5-pawn pressure — Calix must keep pieces coordinated</td>
+    </tr>
+    <tr>
+      <td>h4-h5 kingside storm</td>
+      <td>Rossolimo Exchange: before Calix can play ...h5 himself</td>
+      <td>Calix's fianchetto Bg7 — restricts Bg7's diagonal after h5</td>
+    </tr>
+    <tr>
+      <td>c3-c4 IQP dissolution</td>
+      <td>Exchange CK: once pieces are developed, push c4 to either pass or destroy Black's d5</td>
+      <td>Forces endgame where Austin's bishop pair wins</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Anti-Alapin 2...d5! vs Calix's 1.e4 c5 2.c3</h2>
+
+<div class="callout callout-danger">
+  <strong>⚠️ CRITICAL PREP:</strong> Calix plays the Alapin (1.e4 c5 2.c3) in 7 of 34 documented White games — his primary Sicilian weapon. Austin's normal Taimanov move order (2.Nf3 e6 3.d4) is bypassed entirely. Austin MUST know the anti-Alapin: <strong>2...d5! 3.exd5 Qxd5</strong>. This is the main equalizer — engines confirm +0.18 (essentially equal) with correct play.
+</div>
+
+<h3>Branch A — vs Alapin B22 (most likely — 7 documented Calix White games)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.e4 c5 2.c3 d5! 3.exd5 Qxd5 — Anti-Alapin main line</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.c3</span> <span class="mv-a"><span class="key-move">d5!</span></span>
+  <span class="mv-z">3.exd5</span> <span class="mv-a">Qxd5</span>
+  <span class="mv-z">4.d4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nf3</span> <span class="mv-a">Bg4</span>
+  <span class="mv-z">6.Be2</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">7.cxd4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">8.Nc3</span> <span class="mv-a">Qa5</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.18 depth 36</strong> after 8...Qa5 — essentially equal; Black is fully comfortable. FEN: <code>r3kbnr/pp3ppp/2n1p3/q7/3P2b1/2N2N2/PP2BPPP/R1BQK2R w KQkq - 2 9</code>. Austin has the bishop pair (Bg4) + queen activity. Plan: ...Nf6, O-O-O, then ...e5 or ...Nxd4 counters to dissolve White's center.</p>
+<p>The key move is 2...d5! immediately — not 2...Nf6, not 2...e6. After 3.exd5 Qxd5, Austin develops with 4...Nc6 5...Bg4, pinning the f3-knight. When Calix plays 7.cxd4, Austin recaptures the c-pawn tension and plays 8...Qa5 to eye c3 and a2. The resulting position is an IQP structure where Black's piece activity more than compensates for the slight structural concession. Important: if Calix deviates with 3.d4 instead of 3.exd5, Austin plays 3...cxd4 4.cxd4 d4! breaking the center immediately.</p>
+</div>
+
+<h3>Branch B — vs Closed Sicilian B23 (5 documented Calix White games)</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 1.e4 c5 2.Nc3 Nc6 3.g3 — Carlsen setup defense</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nc3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">3.g3</span> <span class="mv-a">g6</span>
+  <span class="mv-z">4.Bg2</span> <span class="mv-a">Bg7</span>
+  <span class="mv-z">5.d3</span> <span class="mv-a">d6</span>
+  <span class="mv-z">6.Be3</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">7.Nge2</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">8.O-O</span> <span class="mv-a">Rb8</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>−0.07 depth 32</strong> after 8...Rb8 — dynamically equal; Black has the minority attack on the queenside. FEN: <code>1rbq1rk1/pp2ppbp/2np1np1/2p5/4P3/2NPB1P1/PPP1NPBP/R2Q1RK1 w - - 6 9</code>. Plan: ...b5-b4 queenside expansion, Bg7 diagonal pressure, ...e5 counter when Calix advances f4.</p>
+<p>The mirror-image fianchetto (Calix: Bg2 / Austin: Bg7) means both sides have symmetrical king safety. Austin's plan after 8...Rb8 is the queenside minority attack: ...b5-b4-b3, using the half-open b-file. If Calix plays f4, Austin responds with ...e5! to close the center and neutralize the f-pawn advance. The critical moment is when Calix tries to open with d4 — Austin must already have ...b4 advanced to prevent White consolidating.</p>
+</div>
+
+<h3>Branch C — vs Open Sicilian 2.Nf3 3.d4 (Calix enters Austin's home territory)</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 — Taimanov (Austin's best scenario)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+  <span class="mv-z">6.Be2</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">8.Be3</span> <span class="mv-a">Bb4</span>
+</div>
+<p class="note">This is Austin's ideal scenario — he enters the Taimanov/Bastrikov (B47) with 5...Qc7, Austin's documented main line from PAM 2026 R4 and R7. Calix has not documented Nxd4 Sicilian preparation; this is his least-prepared White territory. CRITICAL: watch for 6.Ndb5 — always answer with 6...d6!, NEVER 6...Bc5?? (PAM 2026 R7 catastrophe).</p>
+<p>If Calix plays 2.Nf3 and 3.d4, Austin is in full Taimanov prep mode — this is his strongest territory. After 5...Qc7, Austin has flexibility for both ...a6 (Paulsen) and ...Nf6 setups. The 8...Bb4 pin is a thematic Taimanov idea targeting c3. Austin should welcome this variation — Calix's B45 games were as the responding player (Black), not the initiating player (White).</p>
+</div>
+
+<h3>Branch D — vs Sideline: Smith-Morra 2.d4, KIA 2.d3, or 3.c3 delayed Alapin</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: 1.e4 c5 2.d4 cxd4 / 2.d3 Nc6 / 2.Nf3 Nc6 3.c3 — Sidelines</label>
+<div class="acc-content">
+<div class="move-line">
+  <em>Smith-Morra:</em><br>
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">3.c3</span> <span class="mv-a">dxc3</span>
+  <span class="mv-z">4.Nxc3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nf3</span> <span class="mv-a">d6</span>
+  <span class="mv-a">6...e6, 7...a6</span> → Paulsen Sicilian-like setup
+</div>
+<div class="move-line">
+  <em>Delayed Alapin:</em><br>
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">3.c3</span> <span class="mv-a">d5!</span>
+  <span class="mv-z">4.exd5</span> <span class="mv-a">Qxd5</span>
+  — same anti-Alapin structure
+</div>
+<p class="note">Calix has not documented the Smith-Morra or KIA. If faced with the Morra, Austin accepts with 3...dxc3 and plays a Paulsen setup. If faced with delayed Alapin (2.Nf3 Nc6 3.c3), Austin plays 3...d5! — the same anti-Alapin break works from any move order.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 3: ACCURACY ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Tournament accuracy breakdown (2025–2026, 64 games)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W-L-D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>Canadian Open 2026 (Jul)</td><td>9</td><td>6W-2L-1D</td><td>94.2%</td><td>Beat Noritsyn 2458 (93%), drew Rodrigue-Lemieux 2534 (95.8%)</td>
+    </tr>
+    <tr class="row-good">
+      <td>Dalhousie 2026 (Mar)</td><td>5</td><td>4W-1L-0D</td><td>94.1%</td><td>Consistent; lost only to Kapra 2103 (88.1%)</td>
+    </tr>
+    <tr class="row-good">
+      <td>NAYCC 2026 (Nov)</td><td>8</td><td>4W-1L-3D</td><td>94.0%</td><td>Peak 99.5% R6 vs Vemparala 2280; 97.9% R2</td>
+    </tr>
+    <tr>
+      <td>World Youth 2026 (Jun)</td><td>8</td><td>6W-2L-0D</td><td>93.1%</td><td>Peak 98.7% R11 vs Platonovs 2240; B22 Alapin used heavily</td>
+    </tr>
+    <tr>
+      <td>Canada Closed 2026 (Apr)</td><td>9</td><td>4W-3L-2D</td><td>92.5%</td><td>Worst result rate — lost to Vettese 2423, Plotkin 2382, Zhang 1923</td>
+    </tr>
+    <tr>
+      <td>Hart House 2026 (Feb)</td><td>4</td><td>0W-3L-1D</td><td>92.2%</td><td>Accuracy paradox: played well, still 0-3 — opening prep losses</td>
+    </tr>
+    <tr>
+      <td>Halifax Christmas 2025 (Dec)</td><td>2</td><td>2W-0L-0D</td><td>92.3%</td><td>Warm-up games vs <1800</td>
+    </tr>
+    <tr>
+      <td>Maritime Open 2026 (Oct)</td><td>4</td><td>3W-1L-0D</td><td>91.4%</td><td>Lost to Rodrigue-Lemieux 2532 (87.2%); 98.7% R1 vs Mandel 1937</td>
+    </tr>
+    <tr>
+      <td>Tech Mahindra (online, Aug)</td><td>2</td><td>0W-2L-0D</td><td>90.6%</td><td>Lost to Ermakov 2383 (88.4%) and Toktomushev 2339 (92.8%)</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Quebec Open 2026 (Jul)</td><td>4</td><td>4W-0L-0D</td><td>90.5%</td><td>Won all 4 but worst avg accuracy — B23 collapse (84.8%) R1 vs Sychev 1820</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Venkatesh round (Jul)</td><td>1</td><td>0W-1L-0D</td><td>86.6%</td><td>Worst single game — 3B+3M+16I vs Venkatesh 2215 (E49 Nimzo)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Accuracy summary:</strong> Calix's highest accuracy is in classical OTB events vs strong opposition (NAYCC, Canadian Open, World Youth — all 93%+). His biggest accuracy drops come in long games (224+ ply) or against Nimzo/complex structures he's less prepared for. The Hart House 92.2% / 0W-3L-1D result proves that even playing accurately, Calix loses when opponents have better opening preparation — Austin's best attack vector is not waiting for Calix to blunder, but winning from opening advantage.
+</div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Nimzo/complex structure collapse</strong></td>
+      <td>Venkatesh R9 (86.6%, B L, E49): 3B+3M+16I over 133 ply — worst overall game in dataset vs a 2215. Opening theory gap in Nimzo structures accelerated errors.</td>
+      <td>Austin as White, steer toward sharp IQP or complex endgame positions outside Calix's prep zone. Exchange CK IQP accomplishes this.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Marathon endgame erosion</strong></td>
+      <td>Canada Closed R4 vs Arya 1943 (89.2%, B W, 224 ply): 5B+4M+17I — most total errors in dataset despite winning. At 180+ ply he had 15+ inaccuracies.</td>
+      <td>Force long, complex endgames. Austin's IQP strategy in Exchange CK can produce R+P endgames that go 100+ moves. Calix's error rate climbs sharply in long games.</td>
+    </tr>
+    <tr>
+      <td><strong>Prep-based losses (accuracy paradox)</strong></td>
+      <td>Hart House 2026: 92.2% avg but 0W-3L-1D. Lost to Dhaliwal 2086 (B22j game, CPL:1000 M51 Qb4) and Yin 1993. Calix played accurately in calculation but lost from worse positions.</td>
+      <td>Austin should aim for opening advantage over Calix's preparation. Exchange CK 4.Bd3 with early Bf4 is not in Calix's most-analyzed territory — gain edge before move 15.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul style="padding-left:20px; margin-top:8px;">
+  <li><strong>High-accuracy ceiling</strong>: Calix can reach 99.5% (NAYCC R6) — he doesn't self-destruct under pressure. Austin should not rely on Calix blundering from a balanced position.</li>
+  <li><strong>Beats higher-rated players</strong>: Drew Rodrigue-Lemieux 2534 at 95.8%, beat Noritsyn 2458 at 93% — Calix can deliver at the highest level on specific days. Don't be overconfident even if you gain an advantage early.</li>
+  <li><strong>Exploitable in extended games</strong>: His error count in games over 150 ply doubles. Austin should not trade into a quick draw — force complications and endgames.</li>
+  <li><strong>Confident in Alapin prep</strong>: Calix uses B22 against GM-level opponents. If Austin enters anti-Alapin 2...d5 and equalizes, Calix will likely try to force complications — stay principled and develop.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Calix plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...c6 (Caro-Kann)</strong></td>
+      <td>2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK</td>
+      <td>Primary Calix defense (57%, 4 documented games). Austin's documented weapon; Bxh7+ Greek Gift pattern executed Oct 2026.</td>
+    </tr>
+    <tr>
+      <td>1...c5 2...Nc6 (Sicilian)</td>
+      <td>3.Bb5 → Exchange Rossolimo 4.Bxc6 + 6.h4!</td>
+      <td>Rossolimo is Austin's primary Sicilian weapon. Doubled c-pawns + h4-storm = documented Edge.</td>
+    </tr>
+    <tr>
+      <td>1...c5 2...e6 (B40)</td>
+      <td>3.Bb5+ Nc6 4.Bxc6 — force Exchange Rossolimo</td>
+      <td>Calix played B45 as Black vs Guo (Open Sic). 3.Bb5+ transposes to Exchange Rossolimo regardless of 2...e6 move order.</td>
+    </tr>
+    <tr>
+      <td>1...c5 2.Nf3 Nc6 3.Nf3 (Four Knights setup)</td>
+      <td>3.Bb5 immediately — do NOT play 3.Nc3 entering Four Knights</td>
+      <td>Calix documented C47 Four Knights as White; Austin should steer to Rossolimo, not enter Calix's known Four Knights territory.</td>
+    </tr>
+    <tr>
+      <td>1...e5 (unlikely — Austin doesn't play 1...e5)</td>
+      <td>N/A — Austin as White. If opponent responds 1...e5 to 1.e4: 2.Nf3 Nc6 3.Bc4 (Italian)</td>
+      <td>Austin's documented Italian system (not relevant for Calix who plays Caro/Sicilian as Black).</td>
+    </tr>
+    <tr>
+      <td>1...d6 / 1...g6 (Pirc/Modern)</td>
+      <td>2.d4 Bg7 3.Nc3 Nf6 4.f4 (Austrian Attack)</td>
+      <td>Low probability but documented B06 in Calix's White games (he faced this). Austrian Attack is aggressive and suits Austin's tactical style.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Calix plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.e4 c5 2.c3 (Alapin B22)</strong></td>
+      <td><strong>2...d5! 3.exd5 Qxd5 4...Nc6 5...Bg4</strong></td>
+      <td>CRITICAL — Calix's primary Sicilian weapon (7 documented games). Anti-Alapin 2...d5 is the ONLY correct response. Lichess depth-36 eval: +0.18 (equal). Do NOT play 2...Nf6 or 2...e6.</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nc3 (Closed B23)</td>
+      <td>2...Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 d6</td>
+      <td>Calix uses B23 (5 games). Mirror fianchetto = symmetrical king safety. Lichess depth-32 eval: −0.07 (equal). Plan: ...b5-b4 queenside minority attack.</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 (Open Sic)</td>
+      <td>5...Qc7 (Bastrikov/Taimanov) — Austin's home territory</td>
+      <td>Austin's best scenario — Calix has not documented Open Sicilian as White. After 5...Qc7, Austin is in his prepared main line. REMEMBER: if 6.Ndb5, play 6...d6! NEVER 6...Bc5??</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.d4 cxd4 3.c3 (Smith-Morra)</td>
+      <td>3...dxc3 4.Nxc3 Nc6 5.Nf3 d6 → Paulsen setup</td>
+      <td>Accept the gambit — Austin's piece activity compensates the pawn. Calix has not used Smith-Morra in dataset; likely unprepared continuation.</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nf3 Nc6 3.c3 (delayed Alapin)</td>
+      <td>3...d5! — same anti-Alapin break from delayed position</td>
+      <td>The anti-Alapin d5-break works from any move order. 3...d5 4.exd5 Qxd5 → same structure as Branch A.</td>
+    </tr>
+    <tr>
+      <td>1.e4 c5 2.Nf3 Nc6 3.Bb5 (Rossolimo from Calix)</td>
+      <td>3...g6 4.Bxc6 dxc6 5.d3 Bg7 — accept exchange</td>
+      <td>Calix uses Rossolimo as White! If he faces Austin's ...Nc6, he may try Rossolimo himself. Austin should accept the exchange and play 5.d3 Bg7 — dynamic equality, good for complications.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.0;">
+  <li><strong>Know anti-Alapin cold</strong>: 2.c3 d5! is non-negotiable. Calix drew Lesiege 2455 (Canadian Open R3, 92.2%) and Rodrigue-Lemieux 2534 (R6, 95.8%) with the Alapin. It is his sharpest weapon.</li>
+  <li><strong>Avoid quick trades into endgames</strong>: Calix's best games (99.5% NAYCC R6, 98.7% World Youth R11) are endgame precision demonstrations. Keep material on the board — complex middlegames favor Austin's tactical style.</li>
+  <li><strong>Target the 90+ ply zone</strong>: Canada Closed R4 had 5B+4M+17I over 224 ply (his most errors ever). Austin should steer into long positional grinds — Exchange CK endgames with opposite-color bishops or rook + pawn endgames are ideal.</li>
+  <li><strong>Open preparation beats accuracy</strong>: Hart House 2026 proved Calix can lose (0W-3L-1D) while playing 92.2% accurate chess. Austin's Exchange CK / anti-Alapin prep gives a structural advantage before move 15 — prioritize getting there.</li>
+  <li><strong>Don't overextend for a win</strong>: Calix drew Rodrigue-Lemieux 2534 at 95.8% — he is capable of elite defensive chess. A draw from an equal position is a good result for Austin against a 2313. Never sacrifice unnecessarily to "force" a win.</li>
+  <li><strong>6.Ndb5 safety reminder</strong>: If Calix allows the Open Sicilian and Austin enters Taimanov: after 6.Ndb5, ALWAYS play 6...d6! Never 6...Bc5?? (PAM 2026 R7 catastrophe — 10-move loss).</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 5: CRITICAL MOMENTS ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: Accuracy ceiling — the perfect game (NAYCC 2026 R6, White Draw, 99.5% vs Vemparala 2280)</h3>
+<p>Calix's best-ever recorded game: <strong>167 ply, 0 blunders, 0 mistakes, 0 inaccuracies</strong> at 99.5% accuracy against a 2280. He drew Vemparala in what appears to be a flawless defensive performance. This is Calix at his absolute ceiling — calm, precise, unflappable. <strong>Takeaway for Austin</strong>: On good days Calix is virtually error-free. Austin cannot rely on Calix imploding — he must generate his own advantage from the opening.</p>
+
+<h3>Pattern 2: Opening prep gap collapse (Venkatesh R9, Black Loss, 86.6%, E49 Nimzo)</h3>
+<div class="move-line">
+  <em>Game: Venkatesh, Narayan (2215) vs Marchand, Calix · E49 Nimzo-Indian · Black Loss · 133 ply</em><br>
+  Accuracy: <strong>86.6%</strong> · B:3 M:3 I:16 · 22 total error moves<br>
+  Top critical moments: <span class="bad-move">CPL:1000 ×3</span> — repeated blunders in complex Nimzo structure
+</div>
+<p>Calix entered a Nimzo-Indian as Black (E49) against a 2215 and collapsed — 22 total error moves with 3 blunders. The E49 is a complex middlegame position requiring deep preparation; Calix's 16 inaccuracies suggest he was navigating unfamiliar territory move-by-move rather than following known plans. <strong>Austin's exploit</strong>: Exchange CK creates IQP structures that Calix is not as deeply prepared for as his Alapin — force him to calculate independently rather than play rehearsed lines.</p>
+
+<h3>Pattern 3: Long-game endgame erosion (Canada Closed R4 vs Arya 1943, Black Win, 89.2%, 224 ply)</h3>
+<div class="move-line">
+  <em>Game: Arya, Aadit (1943) vs Marchand, Calix · B10 Caro-Kann · Black WIN despite errors · 224 ply</em><br>
+  Accuracy: <strong>89.2%</strong> · B:5 M:4 I:17 · 26 total error moves (most in entire dataset)<br>
+  Critical: M107 <span class="bad-move">Kg5</span> CPL:1000 (eval +31.00→+14.94) — endgame king mismanagement at move 107
+</div>
+<p>This 224-ply marathon produced more total errors than any other game in the 64-game dataset — 26 error moves despite Calix winning. The M107 Kg5 king blunder at eval +31 (a won position) illustrates late-game accuracy erosion under time pressure. The 17 inaccuracies throughout the game show progressive fatigue across 4+ hours. <strong>Austin's exploit</strong>: Don't rush. If Austin reaches a R+P endgame from the Exchange CK, let the game go long. At 100+ moves, Calix's error rate doubles.</p>
+
+<hr class="section-divider">
+
+<!-- ═══════════════════════════════════════ PART 6: ENGINE ACCURACY ═══ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference (64 games, Dec 2025–Nov 2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>Tournament</th><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>2026.11</td><td>NAYCC 2026</td><td>R6</td><td>W</td><td>Vemparala</td><td>2280</td><td>D</td><td><strong>99.5%</strong></td><td>—</td><td>0/0/0</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R2</td><td>W</td><td>Willy</td><td>2183</td><td>D</td><td>97.9%</td><td>—</td><td>0/0/1</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R4</td><td>B</td><td>Carrillo Fonseca</td><td>1855</td><td>W</td><td>97.4%</td><td>—</td><td>1/0/4</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R5</td><td>W</td><td>Lopez Fuentes</td><td>2101</td><td>W</td><td>93.5%</td><td>—</td><td>1/1/2</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R3</td><td>B</td><td>Salinas Cardenas</td><td>2143</td><td>L</td><td>92.8%</td><td>—</td><td>1/1/7</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R7</td><td>B</td><td>Das</td><td>2372</td><td>D</td><td>91.7%</td><td>—</td><td>1/1/2</td></tr>
+    <tr><td>2026.11</td><td>NAYCC 2026</td><td>R8</td><td>W</td><td>Diaz Guerrero</td><td>2297</td><td>W</td><td>91.9%</td><td>—</td><td>0/3/6</td></tr>
+    <tr class="row-danger"><td>2026.11</td><td>NAYCC 2026</td><td>R1</td><td>B</td><td>Angeles Vera</td><td>2001</td><td>W</td><td>87.1%</td><td>—</td><td>1/1/0</td></tr>
+    <tr><td>2026.10</td><td>Maritime Open</td><td>R1</td><td>W</td><td>Mandel</td><td>1937</td><td>W</td><td><strong>98.7%</strong></td><td>—</td><td>0/0/0</td></tr>
+    <tr><td>2026.10</td><td>Maritime Open</td><td>R2</td><td>B</td><td>Canlas</td><td>1595</td><td>W</td><td>93.1%</td><td>—</td><td>0/1/4</td></tr>
+    <tr class="row-danger"><td>2026.10</td><td>Maritime Open</td><td>R4</td><td>B</td><td>Kaufman</td><td>2248</td><td>W</td><td>86.7%</td><td>—</td><td>3/5/5</td></tr>
+    <tr class="row-danger"><td>2026.10</td><td>Maritime Open</td><td>R3</td><td>W</td><td>Rodrigue-Lemieux</td><td>2532</td><td>L</td><td>87.2%</td><td>—</td><td>1/1/8</td></tr>
+    <tr><td>2026.08</td><td>Tech Mahindra</td><td>R2</td><td>B</td><td>Toktomushev</td><td>2339</td><td>L</td><td>92.8%</td><td>—</td><td>3/0/7</td></tr>
+    <tr class="row-danger"><td>2026.08</td><td>Tech Mahindra</td><td>R1</td><td>W</td><td>Ermakov</td><td>2383</td><td>L</td><td>88.4%</td><td>—</td><td>4/2/6</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R6 (RL)</td><td>B</td><td>Rodrigue-Lemieux</td><td>2534</td><td>D</td><td>95.8%</td><td>A13</td><td>0/1/0</td></tr>
+    <tr class="row-good"><td>2026.07</td><td>Canadian Open</td><td>R9</td><td>W</td><td>Noritsyn</td><td>2458</td><td>W</td><td>93%</td><td>B22</td><td>0/1/10</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R2</td><td>B</td><td>Achyuth</td><td>1912</td><td>W</td><td>98.1%</td><td>A13</td><td>0/0/0</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R8</td><td>B</td><td>Cummings</td><td>2233</td><td>D</td><td>95.8%</td><td>A13</td><td>0/1/3</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R6</td><td>B</td><td>Dembla</td><td>1974</td><td>W</td><td>95.4%</td><td>E11</td><td>0/0/2</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R7</td><td>W</td><td>Demchenko</td><td>2159</td><td>W</td><td>97.4%</td><td>B08</td><td>0/1/2</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R4</td><td>B</td><td>Liu</td><td>2167</td><td>W</td><td>93%</td><td>A13</td><td>1/3/2</td></tr>
+    <tr><td>2026.07</td><td>Canadian Open</td><td>R1</td><td>W</td><td>Charrier</td><td>2166</td><td>W</td><td>92.9%</td><td>B22</td><td>0/1/7</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>Canadian Open</td><td>R5</td><td>W</td><td>Stremavicius</td><td>2555</td><td>L</td><td>88.3%</td><td>B18</td><td>1/1/3</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>Canadian Open</td><td>R3 (Lesiege)</td><td>W</td><td>Lesiege</td><td>2455</td><td>D</td><td>92.2%</td><td>B22</td><td>2/2/4</td></tr>
+    <tr><td>2026.07</td><td>Quebec Open</td><td>R8</td><td>W</td><td>Luksza</td><td>1974</td><td>W</td><td>95.9%</td><td>B06</td><td>0/1/0</td></tr>
+    <tr><td>2026.07</td><td>Quebec Open</td><td>R2</td><td>B</td><td>Bonami</td><td>1777</td><td>W</td><td>96.7%</td><td>B15</td><td>2/0/4</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>Quebec Open</td><td>R4</td><td>B</td><td>Martinez Mulet</td><td>2154</td><td>W</td><td>84.5%</td><td>A17</td><td>1/5/1</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>Quebec Open</td><td>R1</td><td>W</td><td>Sychev</td><td>1820</td><td>W</td><td>84.8%</td><td>B23</td><td>2/3/6</td></tr>
+    <tr><td>2026.07</td><td>R5 Trinh</td><td>R5</td><td>W</td><td>Trinh</td><td>1999</td><td>W</td><td>91.7%</td><td>B23</td><td>0/0/6</td></tr>
+    <tr class="row-danger"><td>2026.07</td><td>R7 Sambuev</td><td>R7</td><td>B</td><td>Sambuev</td><td>2420</td><td>L</td><td>85.6%</td><td>A17</td><td>1/2/3</td></tr>
+    <tr><td>2026.07</td><td>R9 St-Germain</td><td>R9</td><td>W</td><td>St-Germain</td><td>1958</td><td>D</td><td>90.6%</td><td>A08</td><td>2/6/9</td></tr>
+    <tr class="row-good"><td>2026.06</td><td>World Youth</td><td>R11</td><td>W</td><td>Platonovs</td><td>2240</td><td>W</td><td><strong>98.7%</strong></td><td>B22</td><td>2/0/4</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R9</td><td>W</td><td>Torres Rebolledo</td><td>2322</td><td>W</td><td>94.9%</td><td>B22</td><td>0/0/5</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R7</td><td>W</td><td>Garakhanov</td><td>2295</td><td>W</td><td>93.3%</td><td>B22</td><td>1/0/2</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R5</td><td>W</td><td>Golubovic</td><td>2306</td><td>W</td><td>94.4%</td><td>B23</td><td>0/3/3</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R4</td><td>B</td><td>Saadeddine</td><td>1993</td><td>W</td><td>92.3%</td><td>A01</td><td>2/1/11</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R10</td><td>B</td><td>Golis</td><td>2367</td><td>W</td><td>91.2%</td><td>E46</td><td>1/3/9</td></tr>
+    <tr class="row-danger"><td>2026.06</td><td>World Youth</td><td>R6</td><td>B</td><td>Negrean</td><td>2366</td><td>L</td><td>89.3%</td><td>B40</td><td>1/2/6</td></tr>
+    <tr><td>2026.06</td><td>World Youth</td><td>R8</td><td>B</td><td>Mamikonyan</td><td>2210</td><td>L</td><td>91%</td><td>B40</td><td>1/3/6</td></tr>
+    <tr><td>2026.06</td><td>R3 Popov</td><td>R3</td><td>W</td><td>Popov</td><td>1831</td><td>W</td><td>96.1%</td><td>C47</td><td>0/1/2</td></tr>
+    <tr class="row-danger"><td>2026.06</td><td>R2 Guo</td><td>R2</td><td>B</td><td>Guo</td><td>2404</td><td>L</td><td>88.6%</td><td>B45</td><td>1/1/9</td></tr>
+    <tr><td>2026.06</td><td>R1 Kitaev</td><td>R1</td><td>W</td><td>Kitaev</td><td>1644</td><td>W</td><td>93.1%</td><td>B23</td><td>0/0/3</td></tr>
+    <tr><td>2026.11</td><td>Venkatesh R9</td><td>R9</td><td>B</td><td>Venkatesh</td><td>2215</td><td>L</td><td><strong>86.6%</strong></td><td>E49</td><td>3/3/16</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R7</td><td>W</td><td>Jutras</td><td>1951</td><td>W</td><td>98%</td><td>B17</td><td>0/0/0</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R1</td><td>W</td><td>Gribilas</td><td>1832</td><td>W</td><td>95.4%</td><td>C47</td><td>1/0/1</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R8</td><td>B</td><td>Dunahee</td><td>1805</td><td>W</td><td>95.9%</td><td>B10</td><td>1/1/4</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R6</td><td>B</td><td>Zhang</td><td>1923</td><td>L</td><td>94.2%</td><td>A18</td><td>1/2/10</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R9</td><td>W</td><td>Liu</td><td>2100</td><td>D</td><td>88.8%</td><td>A45</td><td>0/3/4</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R5</td><td>W</td><td>Plotkin</td><td>2382</td><td>L</td><td>90.9%</td><td>B23</td><td>3/2/8</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R2</td><td>W</td><td>Chiku-Ratte</td><td>2331</td><td>D</td><td>89.3%</td><td>C47</td><td>2/5/5</td></tr>
+    <tr><td>2026.04</td><td>Canada Closed</td><td>R3</td><td>B</td><td>Vettese</td><td>2423</td><td>L</td><td>90.6%</td><td>B15</td><td>3/1/3</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>Canada Closed</td><td>R4</td><td>B</td><td>Arya</td><td>1943</td><td>W</td><td>89.2%</td><td>B10</td><td>5/4/17</td></tr>
+    <tr><td>2026.03</td><td>Dalhousie</td><td>R5</td><td>B</td><td>Yancey</td><td>1747</td><td>W</td><td>97.2%</td><td>—</td><td>0/0/2</td></tr>
+    <tr><td>2026.03</td><td>Dalhousie</td><td>R3</td><td>B</td><td>Dec</td><td>1948</td><td>W</td><td>97.7%</td><td>—</td><td>0/0/1</td></tr>
+    <tr><td>2026.03</td><td>Dalhousie</td><td>R4</td><td>W</td><td>Tanusri S</td><td>1603</td><td>W</td><td>94.2%</td><td>—</td><td>0/1/2</td></tr>
+    <tr><td>2026.03</td><td>Dalhousie</td><td>R1</td><td>W</td><td>Fillmore</td><td>1722</td><td>W</td><td>93.3%</td><td>—</td><td>1/1/1</td></tr>
+    <tr class="row-danger"><td>2026.03</td><td>Dalhousie</td><td>R2</td><td>W</td><td>Kapra</td><td>2103</td><td>L</td><td>88.1%</td><td>—</td><td>1/3/12</td></tr>
+    <tr><td>2026.02</td><td>Hart House</td><td>R1</td><td>W</td><td>Plotkin</td><td>2370</td><td>D</td><td>94.7%</td><td>B06r</td><td>1/1/3</td></tr>
+    <tr><td>2026.02</td><td>Hart House</td><td>R4</td><td>B</td><td>Yin</td><td>1993</td><td>L</td><td>94.2%</td><td>B10v</td><td>2/3/12</td></tr>
+    <tr><td>2026.02</td><td>Hart House</td><td>R6</td><td>W</td><td>Dhaliwal</td><td>2086</td><td>L</td><td>92.5%</td><td>B22j</td><td>2/3/7</td></tr>
+    <tr class="row-danger"><td>2026.02</td><td>Hart House</td><td>R2</td><td>B</td><td>Zhang (Samuel)</td><td>unr.</td><td>L</td><td>87.3%</td><td>B15v</td><td>3/1/5</td></tr>
+    <tr><td>2025.12</td><td>Halifax Xmas</td><td>R4</td><td>W</td><td>Yancey</td><td>1723</td><td>W</td><td>92.3%</td><td>—</td><td>0/3/1</td></tr>
+    <tr><td>2025.12</td><td>Halifax Xmas</td><td>R5</td><td>B</td><td>Fillmore</td><td>1700</td><td>W</td><td>92.4%</td><td>—</td><td>0/1/3</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Dataset summary:</strong> 64 games (Dec 2025–Nov 2026) · <strong>avg 92.7%</strong> · White: 34g 20W-7L-7D 93.1% · Black: 30g 16W-11L-3D 92.1% · Best: 99.5% NAYCC R6 vs Vemparala 2280 · Worst: 84.5% Quebec R4 vs Martinez 2154 · Analysis: Stockfish movetime-800, 8 threads.
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#666;">
+  <a href="../austin-prep.html">← Prep Index (austin-prep.html)</a> ·
+  Generated Dec 2026 · Stockfish movetime-800 · 64 games analyzed
+</p>
+
+</body>
+</html>
