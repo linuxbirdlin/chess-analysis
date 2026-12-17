@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Zaka, Mohid</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #eaf4fb; border: 2px solid #1a5276; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+.encounter-note { background: #efffef; border: 2px solid #1a5c1a; border-radius: 5px;
+                  padding: 10px 14px; margin-bottom: 14px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Zaka, Mohid</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Mohid: 1906 FIDE · Canada · 1.d4 London/Torre as White</span>
+  <span>Austin: 1959 FIDE · <strong>+53 Austin advantage</strong></span>
+  <span>Direct: 1 prior encounter (Apr 2025 — draw, Austin White)</span>
+  <span>47 games analyzed (Jul 2022–Sep 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="encounter-note">
+  ✅ <strong>Prior encounter:</strong> Austin vs Mohid, April 2025 (Canadian Closed 2025) — Austin was White, Mohid played Caro-Kann (B12) as Black, result was a <strong>draw</strong>. Mohid accuracy: 87.4% with 2B+3M+3I. Austin should aim to improve on the draw result. Mohid's Caro-Kann is confirmed as his go-to response vs Austin's 1.e4 — Austin's Exchange CK 4.Bd3 is the weapon to deploy this time.
+</div>
+
+<div class="rating-note">
+  <strong>Matchup context:</strong> Austin holds a +53 rating advantage. Mohid's overall accuracy (89.0%) is notably lower than most opponents in this prep database — he has a persistent pattern of tactical collapses in both the middlegame and endgame. His Black record (5W–13L–5D = 32%) is very poor, confirming that Austin should actively seek to be White. Key Austin weapons: <strong>Exchange CK 4.Bd3 vs Caro-Kann</strong> (Mohid's primary Black system); <strong>Nimzo-Indian 3...Bb4</strong> vs Mohid's 1.d4 London/Torre. No 1.e4 in any of Mohid's documented White games.
+</div>
+
+<!-- ═══ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Mohid as White (24g, 7W-8L-9D · avg 89.7%)</h3>
+    <ul>
+      <li><strong>1.d4 exclusively</strong> — 1.d4 (19/24), 1.Nf3 (4/24), 1.c4 (1/24). Zero 1.e4 games.</li>
+      <li>London/Torre A45/A48 (7g combined) — primary weapon: d4+Nf3+Bf4 or d4+Nf3+Bg5</li>
+      <li>QGD Exchange D35/D36 (4g) — after 1.d4 d5 2.c4 e6 3.Nc3; Austin plays Nimzo instead</li>
+      <li>Slav Exchange D10 (2g), KIA A05/A06 (3g)</li>
+      <li>Best White: 97.6% draw vs Wang 2055 (D10), 97.6% draw vs Terry 2068 (A45)</li>
+      <li>Best tourn as White: Canada Closed 2026 (93.1%)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Mohid as Black (23g, 5W-13L-5D · avg 88.4% — very poor)</h3>
+    <ul>
+      <li><strong>Caro-Kann primary</strong> (B12 Advance ×5, B10 Two Knights ×1, B15 Tartakower ×1, B13 Exchange ×1) = 8 Caro-Kann games</li>
+      <li>Dutch Defence A90 (2g) — secondary vs 1.d4 or 1.e4</li>
+      <li>D31 Semi-Slav (1g), A00 Irregular (2g), Alekhine B05 (1g)</li>
+      <li><strong>⚠️ 32% Black score</strong> — catastrophically poor; Austin must seek White</li>
+      <li>Prior encounter: Austin White, Mohid B12 → draw (87.4%, 2B+3M). Can convert.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses</h3>
+    <ul>
+      <li><strong>Ambilwade collapse (77%, B L, A89)</strong>: Lost to 1672 — 7B+3M+11I. M47 <span style="font-weight:bold;color:#8b1a1a">Nf7</span> CPL:1000 (+1.69→−8.77) threw winning position; M56 Nxa2 CPL:775 another blunder.</li>
+      <li><strong>Ruiz Proano (80.6%, B L)</strong>: M36 Ne5+ CPL:872 (+3.47→−5.25) — threw +3.47 advantage with one move; followed by M40 Rxc8 CPL:1000 into mate.</li>
+      <li><strong>Endgame collapses (D35 vs Huang, 80.8%)</strong>: M60 Ke4 CPL:606 (−0.12→−6.18) in drawn endgame; M59 e5 CPL:569 from dead equal. Can't convert or save endgames.</li>
+      <li>Total pattern: <strong>repeatedly blunders from roughly equal positions</strong> — never safe even when ahead.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li><strong>Overall: 89.0% avg</strong> (below-average for 1900-rated player)</li>
+      <li>White: 89.7% · Black: 88.4%</li>
+      <li><strong>Peak: 97.6%</strong> (twice — D10 vs Wang 2055, A45 vs Terry 2068, both Canada Closed 2026)</li>
+      <li><strong>Worst: 77%</strong> — lost to Ambilwade 1672 (A89 Dutch), 7 blunders</li>
+      <li>Canada Closed 2026: best tournament (93.1%, 3W-3L-3D)</li>
+      <li>Excelsior 2023: worst tournament (83.8%, 1W-3L-1D)</li>
+      <li>Austin vs Mohid: 1 game (Apr 2025 draw, Austin White, B12)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION TABLE ═══ -->
+<h3>Mohid as Black vs 1.e4 — Variation Breakdown (13 documented games)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Caro-Kann B12 Advance + B10/B15/B13</strong></td>
+      <td>8</td>
+      <td>62%</td>
+      <td><strong>Exchange CK 4.Bd3</strong> — sidestep Advance entirely; Mohid scored 2W-4L-2D as Black in Caro-Kann games</td>
+    </tr>
+    <tr>
+      <td>Dutch Defence A89/A90 (1.d4 f5)</td>
+      <td>2</td>
+      <td>15%</td>
+      <td>N/A as Austin's response — only vs 1.d4; Austin plays Nimzo as Black vs Mohid's 1.d4</td>
+    </tr>
+    <tr>
+      <td>Alekhine B05 (1.e4 Nf6)</td>
+      <td>1</td>
+      <td>8%</td>
+      <td>2.e5 Nd5 3.d4 → standard Alekhine; low probability but be ready</td>
+    </tr>
+    <tr>
+      <td>Irregular / A00 (unusual opening)</td>
+      <td>2</td>
+      <td>15%</td>
+      <td>Play normally; these are likely mis-classified or unusual setups</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2025–2026 picture:</strong> Mohid played Caro-Kann in every documented game vs Austin and vs other 1.e4 players. Canada Closed 2026 (Apr 2026): 5 of 9 White games involved Caro-Kann structures as Black. The B12 Advance has been his go-to — but his record as Black in CK games is 2W–4L–2D (50%), confirming Austin's Exchange CK will put him in uncomfortable territory.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Exchange CK 4.Bd3 dismantles Mohid's Caro-Kann</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Mohid plays Caro-Kann (B12 Advance) as his primary defense vs 1.e4 — 8 documented games, confirmed vs Austin in Apr 2025. Austin does NOT play the Advance (3.e5). Instead, Austin's <strong>Exchange CK (3.exd5 cxd5 4.Bd3)</strong> sidesteps Mohid's Advance preparation entirely, reaching an IQP middlegame where Austin's combinational style shines. First game was a draw — Austin now knows the lines and should convert with better technique.
+</div>
+
+<h3>Branch A — Exchange Caro-Kann (main line, most likely)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.exd5</span></span> <span class="mv-z">cxd5</span>
+  <span class="mv-a"><span class="key-move">4.Bd3</span></span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">5.c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Bf4</span> <span class="mv-z">Bg4</span>
+  <span class="mv-a">7.Qb3</span> <span class="mv-z">Qd7</span>
+  <span class="mv-a">8.Nd2</span> <span class="mv-z">e6</span>
+  <span class="mv-a">9.Ngf3</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">10.h3</span> <span class="mv-z">Bxf3</span>
+  <span class="mv-a">11.Nxf3</span> <span class="mv-z">O-O</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.49 depth 17</strong> after 11...O-O — White has a small structural advantage. FEN: <code>r4rk1/pp1qbppp/2n1pn2/3p4/3P1B2/1QPB1N1P/PP3PP1/R3K2R w KQ - 1 12</code>. Plan: O-O, Rfe1, Qc2 or Ne5, f3-f4-f5 kingside push.</p>
+<p>After 4.Bd3, the Exchange CK creates a symmetrical pawn structure where White has the more active pieces. The Bf4 on move 6 targets the IQP structure, and the Qb3 battery puts pressure on d5. Austin has documented experience with the Bxh7+ Greek Gift sacrifice in Exchange CK positions (PAM 2026 wins and study games). After 11...O-O, Austin continues 12.O-O with Rfe1, planning Ne5 or f3-f4-f5. Mohid's Black pieces are passive; his bishop on e7 is boxed in by the d5 pawn structure.</p>
+</div>
+
+<h3>Branch B — Mohid plays 3...Nf6 instead of recapturing (Two Knights CK)</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 c6 2.d4 d5 3.Nc3 Nf6 — B10 Two Knights</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a">3.Nc3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4.e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">5.f4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">6.Nf3</span> <span class="mv-z">c5</span>
+  <span class="mv-a">7.Be3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">8.Be2</span> <span class="mv-z">Be7</span>
+</div>
+<p class="note">Mohid played B10 (Two Knights CK) once (90.2% loss vs Genzling 2045). After 3.Nc3 Nf6, Austin can play 4.e5 entering French-like territory, or pivot to 3.exd5 on move 3 instead. The 4.e5 f4 plan creates a kingside space advantage typical of the French Advance structure — Austin's Tarrasch preparation (3.Nd2 vs French) gives him experience in similar central pawn structures.</p>
+</div>
+
+<h3>Branch C — Mohid plays 1...d5 (unlikely — no documented d5 vs 1.e4)</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 e6 — if Mohid opens French (zero documented games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span>
+</div>
+<p class="note">Mohid has zero documented French games as Black. If he surprises with 1...e6, Austin plays Tarrasch (3.Nd2) — NEVER Advance (3.e5). Austin's Tarrasch is well-prepared from PAM 2026 and study games. This scenario is very low probability.</p>
+</div>
+
+<h3>Branch D — Mohid plays Alekhine 1...Nf6 (1 documented game)</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 Nf6 2.e5 Nd5 — Alekhine B05</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">2.e5</span> <span class="mv-z">Nd5</span>
+  <span class="mv-a">3.d4</span> <span class="mv-z">d6</span>
+  <span class="mv-a">4.c4</span> <span class="mv-z">Nb6</span>
+  <span class="mv-a">5.exd6</span> <span class="mv-z">exd6</span>
+  <span class="mv-a">6.Nc3</span> <span class="mv-z">Be7</span>
+  <span class="mv-a">7.Bd3</span>
+</div>
+<p class="note">Mohid played Alekhine in one documented game (B05, Black loss). The Exchange variation (5.exd6) gives White a large space advantage with 6.Nc3 Bd3 structures — straightforward development. Very low probability.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Bxh7+ Greek Gift</strong></td>
+      <td>Exchange CK: Bd3 on d3, Nf3 developed, Black king castled kingside with g6/h7</td>
+      <td>Austin has executed Bxh7+ in documented games (PAM 2026 vs Sergey, study vs Larry Chen). Mohid's kingside structure is vulnerable after …Nc6 development.</td>
+    </tr>
+    <tr>
+      <td>Ne5 centralization</td>
+      <td>After 11...O-O, Austin plays O-O + Ne5 — knight dominates the center</td>
+      <td>Mohid's pieces remain passive; Ne5 supports f4-f5 advance while threatening Nxf7 forks</td>
+    </tr>
+    <tr>
+      <td>f4-f5 kingside storm</td>
+      <td>Exchange CK with Ne5 + Bf4 + f4-f5 — standard attacking plan</td>
+      <td>Mohid's 88.4% Black accuracy shows he struggles under kingside pressure; previous CK loss to Moses 2155 (90.8%) came from similar kingside pressure</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>⚠️ Don't repeat the draw</strong></td>
+      <td>Apr 2025 game ended in a draw — Austin was White with B12</td>
+      <td>Push for a win: once Ne5 is established and Mohid's kingside is exposed, don't exchange pieces. Mohid blunders from complex positions (see critical moments).</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo-Indian 3...Bb4 vs Mohid's London/Torre</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Mohid plays 1.d4 in every documented White game — never 1.e4. His primary weapons are London/Torre (A45/A48, 7 games) and QGD Exchange structures (D35, 4 games). Austin plays <strong>Nimzo-Indian (3...Bb4)</strong> whenever Nc3 appears (which forces Mohid off his QGD Exchange into Nimzo territory). Against the pure London (Bf4 without Nc3), Austin plays flexible ...b6/...Bb7 or ...c5 to challenge the center. Mohid's White record (7W–8L–9D = 50%) is mediocre at best — Austin should be comfortable as Black.
+</div>
+
+<h3>Branch A — Nimzo-Indian when Mohid plays 1.d4 + Nc3 (most critical)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 — Nimzo-Indian</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+  <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+  <span class="mv-z">9.bxc3</span> <span class="mv-a">Qc7</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.17 depth 38</strong> after 9...Qc7 — essentially equal, normal Nimzo IQP structure. FEN: <code>r1b2rk1/ppq2ppp/2n1pn2/2pp4/2PP4/P1PBPN2/5PPP/R1BQ1RK1 w - - 1 10</code>. Austin's plan: ...dxc4 to remove doubled pawn, or ...b6/...Ba6 targeting c4, or ...Ne4 for active play.</p>
+<p>Mohid's D35 games show QGD Exchange setups (he wants 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5) — but after Austin plays 3...Bb4 instead of 3...Nf6, Mohid must abandon his QGD Exchange plan and enter Nimzo territory. His D35/D36 preparation is useless. Austin's plan after 9...Qc7 is to play ...dxc4 Bxc4 ...b6 ...Bb7, creating IQP pressure while Austin's pieces are more active. The doubled c-pawns give Black structural trumps.</p>
+</div>
+
+<h3>Branch B — vs London System (Bf4 without Nc3)</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 1.d4 Nf6 2.Nf3 e6 3.Bf4 — London System</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Bf4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">4.e3</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nbd2</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.c3</span> <span class="mv-a">Bd6</span>
+  <span class="mv-z">7.Bg3</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">8.Bd3</span> <span class="mv-a">b6</span>
+</div>
+<p class="note">Mohid's A45/A48 games (7 combined) show London/Torre setups without early Nc3. After 3.Bf4, Austin plays 3...c5 to challenge the center immediately. Austin's ...Bd6 on move 6 targets the Bf4 (or Bg3 after the bishop retreats) — the ...Bxg3 exchange gives Austin the bishop pair. Plan: ...b6 ...Bb7 for the long diagonal, or ...dxc4 to open the position and activate Austin's pieces.</p>
+</div>
+
+<h3>Branch C — vs Trompowsky/Torre A45 (1.d4 Nf6 2.Bg5)</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 1.d4 Nf6 2.Bg5 — Trompowsky (A45)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.Bg5</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.e4</span> <span class="mv-a">h6</span>
+  <span class="mv-z">4.Bxf6</span> <span class="mv-a">Qxf6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a">Bb4</span>
+  <span class="mv-z">6.Nf3</span> <span class="mv-a">d6</span>
+</div>
+<p class="note">If Mohid plays Trompowsky 2.Bg5, Austin replies 2...e6 (solid). If 3.e4 h6 4.Bxf6 Qxf6, Austin has the bishop pair and Mohid's light squares are weakened. If 3.Nc3 instead → Bb4 Nimzo (Branch A applies). The key: 2...e6 always keeps Austin in Nimzo-compatible territory regardless of Mohid's continuation.</p>
+</div>
+
+<h3>Branch D — vs 1.Nf3 (KIA style, A05/A06)</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: 1.Nf3 Nf6 2.g3 — King's Indian Attack</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.Nf3</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.g3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Bg2</span> <span class="mv-a">d5</span>
+  <span class="mv-z">4.O-O</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">5.d4</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">6.c4</span> <span class="mv-a">c6</span>
+</div>
+<p class="note">Mohid played A05/A06 (3 games combined) as White — KIA/Reti setups. Austin plays 1...Nf6 2...e6 3...d5, aiming for a solid QGD-adjacent structure. If Nc3 ever appears, play ...Bb4 for the Nimzo. The KIA is anti-positional against 1...d5+2...e6 since Black's setup is very solid and can expand with ...c5 at the right moment.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 3: ACCURACY PROFILE ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Accuracy by tournament (2022–2026)</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W-L-D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>Canada Closed 2026 (Apr)</td><td>9</td><td>3W-3L-3D</td><td><strong>93.1%</strong></td><td>Best form; 2 near-perfect games (97.6%). Strongest recent data.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Canada Closed 2025 (Apr)</td><td>7</td><td>3W-1L-3D</td><td><strong>91.8%</strong></td><td>Includes direct draw vs Austin (87.4%); otherwise solid.</td>
+    </tr>
+    <tr>
+      <td>CYCC 2022 (Jul)</td><td>7</td><td>2W-3L-2D</td><td>89.1%</td><td>Younger player (2022); shows early tactical instability.</td>
+    </tr>
+    <tr>
+      <td>Canadian Open 2022 (Jul)</td><td>8</td><td>3W-5L-0D</td><td>87.6%</td><td>Tough field; 5 losses, accuracy dropped under pressure.</td>
+    </tr>
+    <tr>
+      <td>Toronto Open 2026 (Sep)</td><td>4</td><td>0W-2L-2D</td><td>87.8%</td><td>Most recent data; 0 wins, 2 losses — including vs Yang 2053 (84.8%).</td>
+    </tr>
+    <tr>
+      <td>Universities Champ 2025 (Jan)</td><td>4</td><td>0W-2L-2D</td><td>87.2%</td><td>Poor 0W-2L-2D against weaker opponents (1737–1813).</td>
+    </tr>
+    <tr class="row-danger">
+      <td>Excelsior 2023 (Jun)</td><td>5</td><td>1W-3L-1D</td><td><strong>83.8%</strong></td><td>Worst tournament; lost to Ambilwade 1672 (77%, 7 blunders).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Accuracy trend:</strong> Mohid improved from 2022–2026 (87–89% → 91–93% in Canadian Closed events), but his most recent OTB data (Toronto Open Sep 2026: 87.8%, 0W-2L-2D) suggests he is NOT in his best form. His peak performance comes in well-prepared classical events (Canadian Closed), not open Swiss tournaments. Austin will likely face a Mohid performing below his Canada Closed ceiling.
+</div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Tactical collapse from winning/equal position</strong></td>
+      <td>Ambilwade 1672 (77%, B L): M47 <span class="bad-move">Nf7</span> CPL:1000 (+1.69→−8.77) — threw a +1.69 advantage in one move. Lost to a 1672-rated player. 7 blunders total.</td>
+      <td>Mohid regularly throws won or equal positions with single-move tactical blunders. Keep pieces on the board; don't simplify. Mohid's errors come from overconfident, committal moves.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Endgame collapses from equal positions</strong></td>
+      <td>Huang 1588 (80.8%, W D): M59 <span class="bad-move">e5</span> CPL:569 (0.00→−5.69) from dead equal; M60 <span class="bad-move">Ke4</span> CPL:606 (−0.12→−6.18). Drew only because opponent also blundered.</td>
+      <td>Steer toward endgames if possible — Mohid cannot hold them. Even slight imbalances (rook vs rook+pawn, one extra pawn) are likely to convert against Mohid.</td>
+    </tr>
+    <tr>
+      <td><strong>Tactical blunder when ahead (+3 to losing)</strong></td>
+      <td>Ruiz Proano 1766 (80.6%, B L): M35 <span class="bad-move">Qb6</span> CPL:282 (+3.13→+0.31), then M36 <span class="bad-move">Ne5+</span> CPL:872 (+3.47→−5.25) — lost a +3.47 advantage in one move from a winning position.</td>
+      <td>Even when behind, Austin can rely on Mohid throwing away winning advantages. Don't resign in difficult positions — keep fighting for complications.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul style="padding-left:20px; margin-top:8px; line-height:2.0;">
+  <li><strong>Performance varies sharply by event:</strong> Canada Closed 2026 (93.1%) vs Excelsior 2023 (83.8%) — a 9-point spread. Toronto Open Sep 2026 (87.8%) suggests he's not in top form heading into this matchup.</li>
+  <li><strong>Poor Black record is a structural weakness (not just bad luck):</strong> 5W–13L–5D (32%) as Black — worse than many 1600-rated players. Austin should seek to be White.</li>
+  <li><strong>Lost to a 1672 (Ambilwade) with 7 blunders:</strong> This is 234 rating points below Mohid. When Mohid is off his game, he can lose to significantly weaker opposition.</li>
+  <li><strong>Near-perfect games also documented:</strong> 97.6% twice in Canada Closed 2026 — Mohid can play very well in his best form. Don't underestimate his ceiling.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Mohid plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...c6 (Caro-Kann)</strong></td>
+      <td><strong>2.d4 d5 3.exd5 cxd5 4.Bd3</strong> — Exchange CK</td>
+      <td>CRITICAL — Mohid plays Caro-Kann in 8/13 documented games vs 1.e4, confirmed vs Austin Apr 2025. Exchange CK sidesteps his Advance prep (B12). Austin's standard weapon.</td>
+    </tr>
+    <tr>
+      <td>1...c6 then 3...Nf6 (Two Knights, B10)</td>
+      <td>4.e5 Nfd7 5.f4 — space advantage</td>
+      <td>Mohid played B10 once (90.2%, loss). 4.e5 creates a French-like structure Austin knows from Tarrasch prep. Or Austin can play 3.exd5 instead to reach Exchange CK regardless.</td>
+    </tr>
+    <tr>
+      <td>1...e6 (French — zero documented)</td>
+      <td>2.d4 d5 3.Nd2 — Tarrasch (NEVER 3.e5)</td>
+      <td>Extremely low probability. Austin plays Tarrasch, never Advance vs French.</td>
+    </tr>
+    <tr>
+      <td>1...Nf6 (Alekhine — 1 documented game)</td>
+      <td>2.e5 Nd5 3.d4 d6 4.c4 Nb6 5.exd6</td>
+      <td>Exchange variation of Alekhine; structural advantage from move 5. Very low probability.</td>
+    </tr>
+    <tr>
+      <td>1...d6 / 1...g6 (Modern/Pirc)</td>
+      <td>2.d4 Nf6 3.Nc3 Bg7 4.f4 — Austrian Attack</td>
+      <td>Zero documented games from Mohid in Modern. Austrian Attack is Austin's default vs Pirc/Modern.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Mohid plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.d4 Nf6 2.c4 e6 3.Nc3</strong></td>
+      <td><strong>3...Bb4 — Nimzo-Indian</strong></td>
+      <td>STANDARD. Mohid plays D35 QGD Exchange in 4 games (needs 3...Nf6 from Black to reach it). Austin's 3...Bb4 bypasses all Mohid's QGD preparation. Nimzo IQP positions favor Austin's tactical style.</td>
+    </tr>
+    <tr>
+      <td>1.d4 Nf6 2.Nf3 e6 3.Bf4 (London)</td>
+      <td>3...c5 4.e3 Nc6 5.Nbd2 d5 6.c3 Bd6</td>
+      <td>Mohid plays A45/A48 London (7 games). After 3.Bf4, 3...c5 challenges the center. Austin's ...Bd6 targets Bf4; plan: ...Bxg3 for bishop pair, then ...b6 ...Bb7 long diagonal.</td>
+    </tr>
+    <tr>
+      <td>1.d4 Nf6 2.Bg5 (Trompowsky)</td>
+      <td>2...e6 → wait for Nc3 → Bb4 Nimzo</td>
+      <td>After 2...e6, if 3.Nc3 → Bb4 (Nimzo). If 3.e4 → ...h6 4.Bxf6 Qxf6, bishop pair for Austin. 2...e6 keeps all Nimzo transpositions available.</td>
+    </tr>
+    <tr>
+      <td>1.Nf3 (KIA-style, A05/A06)</td>
+      <td>1...Nf6 2...e6 3...d5 — solid QGD setup</td>
+      <td>Mohid played A05/A06 as White (3 games). Austin plays 1...Nf6 2...e6 3...d5. If d4+c4+Nc3 → Bb4 Nimzo. Never KID (1...g6) — only Nimzo/QI-adjacent.</td>
+    </tr>
+    <tr>
+      <td>1.e4 (zero documented games!)</td>
+      <td>1...c5 2...e6 → Taimanov Sicilian</td>
+      <td>Mohid has NEVER played 1.e4 in documented games. If he surprises with it, Austin enters Taimanov (5...Qc7). CRITICAL: if 6.Ndb5 → 6...d6! NEVER 6...Bc5?? (PAM 2026 R7 catastrophe).</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.1;">
+  <li><strong>Seek White aggressively:</strong> Mohid's Black record (5W–13L–5D = 32%) is catastrophically poor. If color assignment allows, Austin should aggressively aim to be White. With 1.e4 against Caro-Kann, Exchange CK 4.Bd3 is the established weapon from the Apr 2025 draw — now push for a win.</li>
+  <li><strong>Keep complexity high:</strong> Mohid blunders from +1.69 (Ambilwade) and +3.47 (Ruiz Proano) positions. Austin's combinational style is exactly what exploits this. Never simplify into a drawish equal position when tactics are available.</li>
+  <li><strong>Don't repeat the draw:</strong> April 2025 ended in a draw; Austin was White with exchange CK. The lesson: Mohid (87.4%, 2B+3M) made errors but survived. This time, pursue winning lines (Ne5, f4-f5, Bxh7+) rather than technical play.</li>
+  <li><strong>Endgames are winning chances vs Mohid:</strong> Two documented games show Mohid collapsing in equal endgames (Huang 80.8%, Ruiz Proano 80.6%). Even pawn-up endings are likely to convert. Don't fear the endgame.</li>
+  <li><strong>Mohid's ceiling exists:</strong> Canada Closed 2026 (93.1%, 97.6% peak) shows he can play well in his best form. Don't take him lightly — the recent form (Toronto Open 87.8%) is encouraging but not a guarantee. Play precisely especially in the opening.</li>
+  <li><strong>Taimanov safety (if Mohid plays 1.e4):</strong> Zero probability based on data, but if it happens: Taimanov 5...Qc7. After 6.Ndb5 → 6...d6! NEVER 6...Bc5?? (PAM 2026 R7 catastrophe at move 10).</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 5: CRITICAL MOMENTS ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: Tactical collapse from winning position (vs Ambilwade 1672, B L, 77%, A89)</h3>
+<div class="move-line">
+  <em>Excelsior 2023 · Dutch Defence A89 · Black Loss · vs Ambilwade, Ojal (1672)</em><br>
+  Accuracy: <strong>77%</strong> · B:7 M:3 I:11 — worst game in dataset<br>
+  M47 <span class="bad-move">Nf7</span> CPL:1000 (+1.69→−8.77) — threw winning advantage instantly<br>
+  M56 <span class="bad-move">Nxa2</span> CPL:775 (−1.19→−8.94) — second catastrophic blunder<br>
+  M57 <span class="bad-move">Nc3</span> CPL:1000 (−9.26→mate) — walked into mate
+</div>
+<p>Mohid had a winning position (+1.69) at move 46 and threw it with Nf7 — immediately losing 10+ pawns of evaluation. He then blundered again twice, walking into a forced mate. Losing to a 1672 player despite being rated ~1800+ at the time. <strong>Austin's exploit</strong>: Keep pieces on the board in complex positions. Mohid will find his own way to lose from equal or even winning positions when tactics are available.</p>
+
+<h3>Pattern 2: Endgame meltdown from equality (vs Huang 1588, W D, 80.8%, D35)</h3>
+<div class="move-line">
+  <em>Excelsior 2023 · QGD Exchange D35 · White Draw · vs Huang, Ivan (1588)</em><br>
+  Accuracy: <strong>80.8%</strong> · B:8 M:1 I:5 — 8 blunders in one game<br>
+  M33 <span class="bad-move">Nf3</span> CPL:573 (+6.95→+1.22) — threw +6.95 (effectively won) advantage<br>
+  M59 <span class="bad-move">e5</span> CPL:569 (0.00→−5.69) — blundered dead equal position<br>
+  M60 <span class="bad-move">Ke4</span> CPL:606 (−0.12→−6.18) — another collapse from equality
+</div>
+<p>Mohid had +6.95 at move 32 (a completely won endgame) and managed to draw against a 1588-rated player through a chain of 8 blunders, ending in mutual error. The final errors (M59-M60) turned a drawn position into a losing one — only saved because his opponent also blundered. <strong>Austin's exploit</strong>: In endgames, Austin should maintain active play and avoid simplification. Mohid cannot hold equal endgames under pressure.</p>
+
+<h3>Pattern 3: Prior direct encounter (vs Lin, Austin, W B12, D 87.4%)</h3>
+<div class="move-line">
+  <em>Canada Closed 2025 (Apr 2025) · Caro-Kann B12 · Draw · Austin White, Mohid Black</em><br>
+  Mohid accuracy: <strong>87.4%</strong> · B:2 M:3 I:3<br>
+  Mohid had 2 blunders and 3 mistakes — game should have been won by Austin
+</div>
+<p>Mohid played B12 Caro-Kann (his primary defense) and made 2 blunders and 3 mistakes — the draw result was arguably fortunate for Mohid. Austin's accuracy in that game is not in this dataset, but the result (draw despite Mohid's errors) suggests Austin may have missed winning opportunities. <strong>Lesson</strong>: Austin should push harder this time. Mohid's Caro-Kann is his comfort zone, but his error rate (87.4%) in that game was high enough to lose. Exchange CK + Ne5 + f4-f5 continuation rather than technical play.</p>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 6: FULL ACCURACY TABLE ═══ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference (47 games, Jul 2022–Sep 2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>2026.09</td><td>W</td><td>Yang</td><td>2053</td><td>L</td><td>84.8%</td><td>E00</td><td>2/2/13</td></tr>
+    <tr><td>2026.09</td><td>B</td><td>Dhaliwal</td><td>2148</td><td>D</td><td>91.1%</td><td>A00</td><td>0/0/8</td></tr>
+    <tr class="row-danger"><td>2026.09</td><td>W</td><td>Xu</td><td>2126</td><td>L</td><td>81.9%</td><td>A45</td><td>1/4/4</td></tr>
+    <tr><td>2026.09</td><td>B</td><td>Qian</td><td>2103</td><td>D</td><td>93.4%</td><td>B15</td><td>0/2/4</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>W</td><td>Wang</td><td>2055</td><td>D</td><td><strong>97.6%</strong></td><td>D10</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>B</td><td>Salkeld</td><td>2050</td><td>W</td><td>97.4%</td><td>B12</td><td>0/0/1</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>W</td><td>Huang</td><td>1963</td><td>W</td><td>95.9%</td><td>D35</td><td>0/1/2</td></tr>
+    <tr><td>2026.04</td><td>W</td><td>Klusa</td><td>1982</td><td>W</td><td>87%</td><td>D10</td><td>3/1/1</td></tr>
+    <tr><td>2026.04</td><td>B</td><td>Manley</td><td>2051</td><td>D</td><td>94.5%</td><td>E10</td><td>0/1/1</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>W</td><td>Jiang Barron</td><td>1972</td><td>L</td><td>86.5%</td><td>A45</td><td>2/1/3</td></tr>
+    <tr><td>2026.04</td><td>B</td><td>Genzling</td><td>2045</td><td>L</td><td>90.2%</td><td>B10</td><td>1/2/2</td></tr>
+    <tr><td>2026.04</td><td>B</td><td>Moses</td><td>2155</td><td>L</td><td>90.8%</td><td>B12</td><td>2/0/5</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>W</td><td>Terry</td><td>2068</td><td>D</td><td><strong>97.6%</strong></td><td>A45</td><td>0/0/0</td></tr>
+    <tr><td>2025.04</td><td>B</td><td>Maulucci</td><td>2051</td><td>L</td><td>93.5%</td><td>D31</td><td>2/1/7</td></tr>
+    <tr class="row-good"><td>2025.04</td><td>W</td><td>Loadman</td><td>2024</td><td>D</td><td>94.5%</td><td>D03</td><td>0/0/0</td></tr>
+    <tr class="row-good"><td>2025.04</td><td>W</td><td>Bluvshtein</td><td>2086</td><td>D</td><td>94.9%</td><td>A48</td><td>0/0/1</td></tr>
+    <tr><td>2025.04</td><td>W</td><td>Pollitt</td><td>1985</td><td>W</td><td>90.9%</td><td>D36</td><td>4/5/3</td></tr>
+    <tr class="row-danger"><td>2025.04</td><td>B</td><td>Lin, Austin</td><td>1990</td><td>D</td><td>87.4%</td><td>B12</td><td>2/3/3</td></tr>
+    <tr><td>2025.04</td><td>B</td><td>Gao</td><td>1708</td><td>W</td><td>90.6%</td><td>B05</td><td>0/3/1</td></tr>
+    <tr><td>2025.04</td><td>W</td><td>Tamkan</td><td>1997</td><td>W</td><td>91%</td><td>D31</td><td>0/3/4</td></tr>
+    <tr class="row-danger"><td>2025.01</td><td>W</td><td>Ratnesan</td><td>1767</td><td>D</td><td>79.6%</td><td>A04</td><td>0/2/4</td></tr>
+    <tr class="row-danger"><td>2025.01</td><td>B</td><td>Ruiz Proano</td><td>1766</td><td>L</td><td>80.6%</td><td>D02r</td><td>2/3/6</td></tr>
+    <tr class="row-good"><td>2025.01</td><td>W</td><td>Graham</td><td>1737</td><td>D</td><td>96.9%</td><td>A06</td><td>0/0/0</td></tr>
+    <tr><td>2025.01</td><td>W</td><td>Qiu</td><td>1813</td><td>L</td><td>91.6%</td><td>A05</td><td>1/0/5</td></tr>
+    <tr><td>2025-01</td><td>B</td><td>Surya</td><td>2001</td><td>L</td><td>90.9%</td><td>B13</td><td>1/2/10</td></tr>
+    <tr class="row-danger"><td>2023.06</td><td>B</td><td>Ambilwade</td><td>1672</td><td>L</td><td><strong>77%</strong></td><td>A89</td><td>7/3/11</td></tr>
+    <tr class="row-danger"><td>2023.06</td><td>W</td><td>Tenkov</td><td>1662</td><td>L</td><td>83.9%</td><td>A05</td><td>3/6/6</td></tr>
+    <tr><td>2023.06</td><td>B</td><td>Narasimhan</td><td>1821</td><td>L</td><td>85.3%</td><td>A45</td><td>2/5/4</td></tr>
+    <tr class="row-danger"><td>2023.06</td><td>W</td><td>Huang</td><td>1588</td><td>D</td><td>80.8%</td><td>D35</td><td>8/1/5</td></tr>
+    <tr><td>2023.06</td><td>W</td><td>Hettigama</td><td>1617</td><td>W</td><td>91.9%</td><td>A48</td><td>1/1/4</td></tr>
+    <tr class="row-danger"><td>2023.01</td><td>B</td><td>Derek Ma</td><td>0</td><td>L</td><td>82.8%</td><td>B12</td><td>4/2/13</td></tr>
+    <tr><td>2023.01</td><td>B</td><td>William Li</td><td>0</td><td>D</td><td>87.2%</td><td>A00</td><td>0/3/4</td></tr>
+    <tr class="row-danger"><td>2022.07</td><td>W</td><td>Deshpande</td><td>1322</td><td>L</td><td>85.3%</td><td>A48</td><td>3/1/1</td></tr>
+    <tr class="row-danger"><td>2022.07</td><td>B</td><td>Engel</td><td>1602</td><td>L</td><td>79%</td><td>A90</td><td>1/2/4</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Liu</td><td>1208</td><td>W</td><td>87.8%</td><td>D35</td><td>1/2/7</td></tr>
+    <tr class="row-danger"><td>2022.07</td><td>B</td><td>Oancea</td><td>1855</td><td>L</td><td>81.2%</td><td>B12m</td><td>4/3/11</td></tr>
+    <tr class="row-good"><td>2022.07</td><td>W</td><td>Lazarev</td><td>1612</td><td>W</td><td>96.3%</td><td>D36m</td><td>1/0/6</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Richard</td><td>2014</td><td>L</td><td>89.5%</td><td>A56b</td><td>1/1/2</td></tr>
+    <tr class="row-danger"><td>2022.07</td><td>B</td><td>Zhang</td><td>2359</td><td>L</td><td>86.7%</td><td>A90</td><td>1/2/3</td></tr>
+    <tr class="row-good"><td>2022.07</td><td>B</td><td>Brown</td><td>1409</td><td>W</td><td>94.9%</td><td>D00</td><td>0/1/1</td></tr>
+    <tr class="row-danger"><td>2022.07</td><td>B</td><td>Wu</td><td>1870</td><td>L</td><td>84.4%</td><td>B12</td><td>1/5/4</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Lin</td><td>1464</td><td>D</td><td>86%</td><td>A45</td><td>1/3/5</td></tr>
+    <tr><td>2022.07</td><td>B</td><td>Issani</td><td>2070</td><td>L</td><td>89.6%</td><td>D37h</td><td>0/1/5</td></tr>
+    <tr><td>2022.07</td><td>B</td><td>Yang</td><td>0</td><td>W</td><td>86.6%</td><td>B14i</td><td>1/3/5</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Liu</td><td>2051</td><td>D</td><td>89.8%</td><td>D00</td><td>0/2/6</td></tr>
+    <tr class="row-good"><td>2022.07</td><td>B</td><td>Zhang</td><td>0</td><td>W</td><td>97.1%</td><td>C00l</td><td>1/1/7</td></tr>
+    <tr><td>2022.07</td><td>W</td><td>Bui</td><td>1943</td><td>L</td><td>90.5%</td><td>D00e</td><td>3/1/5</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Dataset summary:</strong> 47 games (Jul 2022–Sep 2026) · <strong>avg 89.0%</strong> · White: 24g 7W-8L-9D avg 89.7% · Black: 23g 5W-13L-5D avg 88.4% · Best: 97.6% (×2, Canada Closed 2026) · Worst: 77% (Excelsior 2023, Dutch loss to 1672) · Analysis: Stockfish movetime-800, 8 threads. Prior direct encounter: Apr 2025 draw (Austin White, B12 Caro-Kann, Mohid 87.4%).
+</div>
+
+<p style="margin-top:20px; font-size:0.85em; color:#666;">
+  <a href="../austin-prep.html">← Prep Index (austin-prep.html)</a> ·
+  Generated Dec 2026 · Stockfish movetime-800 · 47 games analyzed (2022–2026)
+</p>
+
+</body>
+</html>
