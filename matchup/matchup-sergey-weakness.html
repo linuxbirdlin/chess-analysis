@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weakness Exploitation: Lazarev, Sergey</title>
+<style>
+:root { --accent: #1a4a8b; --red: #8b1a1a; --gold: #b8860b; --green: #1a5c1a; --bg: #f8f6f2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       font-size: 14px; color: #1a1a1a; max-width: 920px; margin: 0 auto;
+       padding: 20px 24px; background: var(--bg); }
+
+.page-header { border-left: 6px solid var(--red); background: #fdf0f0;
+               padding: 14px 18px; margin-bottom: 22px; border-radius: 0 5px 5px 0; }
+.page-header h1 { font-size: 1.3em; margin-bottom: 4px; }
+.page-header .meta { font-size: 0.82em; color: #555; }
+.page-header .nav { margin-top: 8px; font-size: 0.82em; }
+.page-header .nav a { color: var(--accent); text-decoration: none; margin-right: 14px; }
+
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
+.stat-box { background: #fff; border: 1px solid #ccc; border-radius: 5px;
+            padding: 10px 14px; flex: 1; min-width: 90px; text-align: center; }
+.stat-box .sval { font-size: 1.5em; font-weight: bold; }
+.stat-box .slabel { font-size: 0.76em; color: #666; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box.red .sval { color: var(--red); }
+.stat-box.green .sval { color: var(--green); }
+.stat-box.gold .sval { color: var(--gold); }
+.stat-box.blue .sval { color: var(--accent); }
+
+.pattern-header { font-size: 1.05em; font-weight: bold; color: #fff;
+                  padding: 10px 14px; border-radius: 5px 5px 0 0; margin-top: 24px; }
+.pattern-body { background: #fff; border: 1px solid #ccc; border-top: none;
+                border-radius: 0 0 5px 5px; padding: 16px; margin-bottom: 6px; }
+.ph-red    { background: #7a1a1a; }
+.ph-orange { background: #7a4a00; }
+.ph-blue   { background: #1a3a7a; }
+.ph-teal   { background: #1a5050; }
+.ph-gray   { background: #444; }
+
+.corr-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.corr-box { flex: 1; min-width: 80px; border-radius: 4px; padding: 8px 10px; text-align: center; }
+.corr-loss  { background: #fde8e8; border: 1px solid #c88; }
+.corr-draw  { background: #fff8e0; border: 1px solid #bb9; }
+.corr-win   { background: #e8fde8; border: 1px solid #8c8; }
+.corr-box .cval { font-size: 1.3em; font-weight: bold; }
+.corr-box .clabel { font-size: 0.75em; color: #555; }
+
+.game-instance { background: #fafaf8; border: 1px solid #ddd; border-radius: 4px;
+                 padding: 12px 14px; margin: 12px 0; }
+.gi-header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+             margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+.gi-title { font-weight: bold; font-size: 0.95em; flex: 1; }
+.badge { font-size: 0.75em; font-weight: bold; padding: 2px 7px; border-radius: 3px; }
+.badge-loss  { background: #fde8e8; color: #7a0000; }
+.badge-draw  { background: #fff8e0; color: #5a3000; }
+.badge-win   { background: #e8fde8; color: #0a4a0a; }
+.badge-white { background: #f5f5f5; color: #222; border: 1px solid #aaa; }
+.badge-black { background: #333; color: #eee; }
+.badge-event { background: #eef2fb; color: #1a4a8b; }
+.badge-src   { background: #e0f0ff; color: #004080; border: 1px solid #99c; font-size: 0.72em; }
+
+.callout { padding: 9px 13px; border-radius: 4px; margin: 8px 0; font-size: 0.88em; line-height: 1.55; }
+.callout-red    { background: #fff0f0; border-left: 4px solid var(--red); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-blue   { background: #eef2fb; border-left: 4px solid var(--accent); }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-gray   { background: #f5f5f5; border-left: 4px solid #888; }
+
+.eval-swing { font-family: monospace; font-size: 0.88em; }
+.eval-bad { color: var(--red); font-weight: bold; }
+.eval-ok  { color: var(--green); font-weight: bold; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.87em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-warn td { background: #fffbe0 !important; }
+.row-good td { background: #efffef !important; }
+
+h2 { font-size: 1.05em; margin: 24px 0 8px; padding: 7px 12px;
+     border-left: 4px solid var(--accent); background: #f0f3fa; }
+h3 { font-size: 0.95em; margin: 14px 0 6px; color: #333; }
+p { margin: 8px 0; line-height: 1.6; }
+ul { padding-left: 20px; }
+li { margin-bottom: 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Weakness Exploitation Report: Lazarev, Sergey</h1>
+  <div class="meta">37 games · Stockfish movetime-800 · Exploitation mode (opponent)</div>
+  <div class="nav">
+    <a href="../austin-prep.html">← Prep Index</a>
+    <a href="matchup-sergey.html">Matchup →</a>
+    <a href="matchup-sergey-gm.html">GM Battle Plan →</a>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-box blue"><div class="sval">37</div><div class="slabel">Games analyzed</div></div>
+  <div class="stat-box red"><div class="sval">26</div><div class="slabel">Blunders</div></div>
+  <div class="stat-box gold"><div class="sval">24</div><div class="slabel">Mistakes</div></div>
+  <div class="stat-box red"><div class="sval">4</div><div class="slabel">Decisive blunders</div></div>
+  <div class="stat-box gold"><div class="sval">9</div><div class="slabel">Won-pos blunders (≥+4)</div></div>
+  <div class="stat-box green"><div class="sval">95</div><div class="slabel">Total critical moments</div></div>
+</div>
+
+<div class="callout callout-red">
+  <strong>Key finding:</strong> Sergey's dominant weakness is in the <strong>transition zone (moves 16–28)</strong> — after his preparation runs out, accuracy drops sharply and he has made game-losing blunders in this phase in 5 of his losses. This is directly exploitable by Austin via sidelines and novelties at moves 14–18 that exhaust Sergey's preparation. His won-position collapses are real but do NOT translate to losses — he tends to get away with them.
+</div>
+
+<!-- ═══ PATTERN 1: PREPARATION BOUNDARY ═══ -->
+<div class="pattern-header ph-red">PATTERN 1 — Transition Zone Collapse (8 instances · 5 in losses) ★ PRIMARY EXPLOIT</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> Blunder or mistake at moves 12–28 when the position is roughly equal (eval between −1.5 and +1.5). The player has left preparation and must think independently.</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">5</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">3</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">0</div><div class="clabel">In draws</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:4 / B:4</div><div class="clabel">Color split</div></div>
+    <div class="corr-box" style="background:#f5f5f5;border:1px solid #aaa"><div class="cval" style="font-size:1em">16–28</div><div class="clabel">Phase: transition</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>Austin's exploit:</strong> Play into the opening deep enough to exhaust Sergey's theory, then deviate with an unfamiliar sideline at moves 14–18. When Sergey must calculate independently in a balanced position, his accuracy collapses — 5 of these 8 errors led directly to game losses, including one loss vs a 1849-rated player (Maulucci) in CUCC 2026.
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">CUCC 2026 R1 vs Maulucci, Anthony (1849)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">D02 Queen's Pawn</span>
+    </div>
+    <p><span class="eval-swing">Move 28: <span class="eval-bad">Nf5?? (+0.15 → −6.91, CPL 706)</span></span>. Best: <strong>Qc7</strong>.</p>
+    <p>Lost to a 1849-rated player (Sergey's rating ~2200+) via a single catastrophic knight move in a balanced D02 position at move 28. This is the most telling instance — Sergey made a game-losing blunder against an opponent rated ~400 points below him, right as preparation ended.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">2025 Toronto Open R6 vs Plotkin, Victor (2214)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B40 Sicilian</span>
+    </div>
+    <p><span class="eval-swing">Move 27: <span class="eval-bad">Rd3?? (−0.97 → −7.88, CPL 691)</span></span>. Best: <strong>Rcd2</strong>.</p>
+    <p>In a slightly inferior but holdable Sicilian endgame, the wrong rook moved — Rd3 instead of Rcd2 — and the position collapsed from −1.0 to −7.9. Pure rook coordination error in the transition zone.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Hart House RW 2026 R3 vs Huang, Youhe (2094)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">C55 Italian</span>
+    </div>
+    <p><span class="eval-swing">Move 18: <span class="eval-bad">Qxd3? (+0.45 → −2.20, CPL 265)</span></span>. Best: <strong>Qxe5</strong>.</p>
+    <p>Wrong queen recapture in an Italian middlegame. At move 18, White had a slight edge (+0.45) but chose the passive recapture (Qxd3) instead of the active central continuation (Qxe5). The position flipped from White's favor to a clear Black advantage.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Hart House RW 2026 R2 vs Jaferian, Koosha (2196)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B48 Sicilian Taimanov</span>
+    </div>
+    <p><span class="eval-swing">Move 12: <span class="eval-bad">O-O-O? (−0.65 → −2.36, CPL 171)</span></span>. Best: <strong>Rd8</strong>.</p>
+    <p>In a Taimanov Sicilian (B48 — the structure Austin himself plays), Sergey castled queenside at move 12 when the rook development Rd8 was necessary. The premature queen-side castling created structural problems that led to a loss.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Canadian Zonals 2024 R5 vs Sai YVS (2404)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B40 Sicilian</span>
+    </div>
+    <p><span class="eval-swing">Move 23: <span class="eval-bad">Kh8? (−0.34 → −1.85, CPL 151)</span></span>. Best: <strong>Rfe8</strong>.</p>
+    <p>Against a 2404-rated opponent, Sergey played a passive king retreat (Kh8) when the active rook development (Rfe8) was required. The king shuffle cost −1.5 pawn equivalent in an already tense Sicilian.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Pattern summary:</strong> 7 of 8 transition-zone errors occurred at moves 16–28 (1 at move 12). The errors span both colors (4W, 4B) but heavily impact losses (5 of 8). Sergey is especially vulnerable when: (1) the opening is not deeply theory-driven, (2) he must choose between active and passive rook/queen placement, (3) the position is roughly equal (his accuracy drops most sharply from balanced positions).
+  </div>
+</div>
+
+<!-- ═══ PATTERN 2: R/Q + MISSED CHECK ═══ -->
+<div class="pattern-header ph-orange">PATTERN 2 — R/Q Placement Errors + Missed Forcing Moves (9 instances · 4 in losses) SECONDARY</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> High-CPL rook or queen errors in equal/near-equal positions (Patterns G + B combined), plus late-game missed forcing checks. 5 R/Q errors (CPL 150–844) + 4 missed checks (CPL 150–1000).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">4</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">4</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">0</div><div class="clabel">In draws</div></div>
+    <div class="corr-box" style="background:#f5f5f5;border:1px solid #aaa"><div class="cval" style="font-size:1em">30–46</div><div class="clabel">Phase: endgame</div></div>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Austin's exploit:</strong> Force rook activity decisions throughout the game — particularly into the middlegame/endgame transition. Sergey misidentifies which rook to activate (Rcd2 vs Rd3, Rfc8 vs Re8, Rb6 vs Qg6+) in complex positions. Keep the game sharp enough that forcing moves remain alive past move 25.
+  </div>
+
+  <h3>Missed forcing checks (4 instances, 2 in losses)</h3>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Hart House RW 2026 R4 vs Dhaliwal, Jaipreet Singh (2086)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">C02 French</span>
+    </div>
+    <p><span class="eval-swing">Move 37: <span class="eval-bad">Ke6? (−0.65 → −5.86, CPL 521)</span></span>. Best: <strong>Re8+</strong>.</p>
+    <p>In a roughly equal endgame (−0.65), Sergey moved his king when a forcing rook check (Re8+) was the only way to maintain balance. The king walked in the wrong direction and the position became −5.86. The rule: when in doubt, check first.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Canada Open 2025 R1 vs Lane, Ryan (2041)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-win">WIN (despite blunder)</span>
+      <span class="badge badge-event">B40 Sicilian</span>
+    </div>
+    <p><span class="eval-swing">Move 45: <span class="eval-bad">Ra8? instead of Rxd2+ (+13.47 → −0.17, CPL 1000)</span></span>. Squandered a +13.47 advantage but still won.</p>
+    <p>Had a completely won position (+13) and missed a forcing rook check (Rxd2+) that would have forced immediate resignation. Ra8 dropped to equal (−0.17). This shows Sergey gets away with missed forcing moves vs weaker opponents — but against Austin at ~1959, he may not.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <h3>Key R/Q placement errors (3 most impactful)</h3>
+
+  <table>
+    <thead>
+      <tr><th>Game</th><th>Move</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger">
+        <td>2024 Zonals Chiku-Ratte (2335)</td><td>mv#23</td><td>Re8</td><td>Rfc8</td><td>+1.43 → −7.01</td><td>844</td><td>WIN (opponent blundered back)</td></tr>
+      <tr class="row-danger">
+        <td>2025 TO Plotkin (2214)</td><td>mv#27</td><td>Rd3</td><td>Rcd2</td><td>−0.97 → −7.88</td><td>691</td><td>LOSS</td></tr>
+      <tr class="row-warn">
+        <td>HH RW Huang (2094)</td><td>mv#18</td><td>Qxd3</td><td>Qxe5</td><td>+0.45 → −2.20</td><td>265</td><td>LOSS</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 3: WON-POSITION COLLAPSE ═══ -->
+<div class="pattern-header ph-gray">PATTERN 3 — Won-Position Collapse (8 instances · 0 in losses) LOW PRIORITY</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#888">0</div><div class="clabel">In losses</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">6</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">2</div><div class="clabel">In draws</div></div>
+  </div>
+
+  <div class="callout callout-gray">
+    <strong>Low exploitation value.</strong> Sergey squanders winning positions (eval ≥ +4) in 8 games but gets away with ALL of them — 6 still won, 2 drew. This is real sloppiness but NOT a exploitable weakness for Austin since Sergey consistently recovers. Do not design a strategy around Sergey collapsing won positions — he doesn't lose from them.
+  </div>
+
+  <p>Notable: vs Dhaliwal (2025 TO), Sergey had +7.19 at move 23, blundered to +0.00 (Rc2?? CPL 719), and drew. Vs Saha (CanadaOpen 2025), he had +5.14 at move 34, made two mistakes to drop to +1.5, still won. His blunder-recovery is a consistent trait.</p>
+</div>
+
+<!-- ═══ PART 2: AUSTIN EXPLOITATION GUIDE ═══ -->
+<h2>Austin's Exploitation Guide — Concrete Opening/Middlegame Instructions</h2>
+
+<div class="callout callout-blue">
+  <strong>Sergey's repertoire (Austin-specific):</strong> As White, Sergey plays B52/B51 Sicilian Moscow (3.Bb5+) or related Bb5 systems — against Austin's 2...e6 (Taimanov), this becomes a Rossolimo-style structure. As Black, Sergey plays B40/B48 Sicilian (Taimanov B48 documented). Austin's 1.e4 → Rossolimo 3.Bb5 is the right weapon.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Austin's approach</th><th>Pattern exploited</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Austin as White — Sergey plays Sicilian as Black</strong></td>
+      <td><strong>Play Rossolimo 3.Bb5</strong> vs 2...Nc6. Steer into the Exchange Rossolimo (4.Bxc6 dxc6) where rook placement becomes critical. Drive the position past move 16 with active piece play — Sergey's accuracy drops sharply after preparation ends.</td>
+      <td>Pattern F (5 losses in transition zone), Pattern G (rook errors)</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Austin as Black — Sergey plays 1.e4 → 3.Bb5 Rossolimo/Moscow</strong></td>
+      <td><strong>Play Taimanov 1...c5 2.Nf3 e6</strong> (not 2...d6 — that's the Moscow). After 3.Bb5 (Rossolimo vs 2...Nc6), play the standard Taimanov response. Avoid early simplifications that give Sergey a comfortable endgame — he is dangerous in drawn-out technical positions where he can outlast via stubbornness.</td>
+      <td>Austin's fixed Black repertoire is correct here. Taimanov is the right tool.</td>
+    </tr>
+    <tr>
+      <td><strong>Austin as White — sideline novelty at move 14–18</strong></td>
+      <td>In any line, introduce a sideline or unusual move order at move 14–18 to force Sergey off preparation. His pattern F data shows catastrophic errors (CPL 706, 691) in balanced positions right after theory ends. A single unexpected move in a solid position can produce a game-winning error from Sergey.</td>
+      <td>Pattern F — transition zone collapse</td>
+    </tr>
+    <tr>
+      <td><strong>Forcing moves — keep checks available</strong></td>
+      <td>Sergey misses forcing rook checks (Re8+, Rxd2+) in endgames. When pressing in a won position, don't relax — always scan: does a check exist? Sergey may not see it on defense. His pattern B shows 2 games where he missed forcing moves in losses (Ke6 instead of Re8+, Rd3 instead of Rcd2).</td>
+      <td>Pattern B/G — missed checks and rook errors</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>DO NOT expect Sergey to blunder from winning positions</strong></td>
+      <td>Pattern D (8 won-position collapses, 0 losses) shows Sergey reliably recovers from his own squandered wins. If Austin is behind, don't wait for Sergey to give the game back — play for complications and use Pattern F instead.</td>
+      <td>Pattern D — not exploitable</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══ PART 3: FULL GAME RECORD ═══ -->
+<h2>Full Game Record — 37 games (2024–2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>C</th><th>Opponent</th><th>Elo</th><th>Res</th><th>Acc%</th><th>ECO</th><th>Tournament</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>2026</td><td>B</td><td>Dhaliwal (HH RW)</td><td>2086</td><td>L</td><td>90.6</td><td>C02</td><td>Hart House RW 2026 R4</td></tr>
+    <tr class="row-danger"><td>2026</td><td>W</td><td>Huang, Youhe</td><td>2094</td><td>L</td><td>87.8</td><td>C55</td><td>Hart House RW 2026 R3</td></tr>
+    <tr class="row-good"><td>2026</td><td>W</td><td>Gao, Raymond</td><td>2056</td><td>W</td><td>95.7</td><td>A33</td><td>Hart House RW 2026 R1</td></tr>
+    <tr class="row-danger"><td>2026</td><td>B</td><td>Jaferian, Koosha</td><td>2196</td><td>L</td><td>92.0</td><td>B48</td><td>Hart House RW 2026 R2</td></tr>
+    <tr class="row-good"><td>2026</td><td>W</td><td>Rousskikh, Maxim</td><td>1985</td><td>W</td><td>91.2</td><td>B12</td><td>CUCC 2026 R5</td></tr>
+    <tr><td>2026</td><td>B</td><td>Gao, Raymond</td><td>2077</td><td>D</td><td>97.7</td><td>A14</td><td>CUCC 2026 R2</td></tr>
+    <tr class="row-danger"><td>2026</td><td>W</td><td>Maulucci, Anthony</td><td>1849</td><td>L</td><td>87.2</td><td>D02</td><td>CUCC 2026 R1 ⚠️ lost to 1849</td></tr>
+    <tr class="row-good"><td>2026</td><td>W</td><td>Genzling, Jerome</td><td>2040</td><td>W</td><td>96.1</td><td>D02</td><td>CUCC 2026 R3</td></tr>
+    <tr class="row-good"><td>2026</td><td>B</td><td>Zhang, Samuel</td><td>—</td><td>W</td><td>94.8</td><td>B91</td><td>CanUniCC 2026 R4</td></tr>
+    <tr class="row-danger"><td>2025</td><td>B</td><td>Parkhov, Yair</td><td>2499</td><td>L</td><td>93.4</td><td>D35</td><td>Canada Open 2025 R6</td></tr>
+    <tr class="row-danger"><td>2025</td><td>B</td><td>Gazik, Viktor</td><td>2536</td><td>L</td><td>91.1</td><td>B40</td><td>Canada Open 2025 R4</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Luo, Terry</td><td>2289</td><td>W</td><td>92.7</td><td>E71</td><td>Canada Open 2025 R5</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Frank, Adam</td><td>2344</td><td>W</td><td>93.7</td><td>A49</td><td>Canada Open 2025 R3</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Nakada, Akira</td><td>2415</td><td>W</td><td>98.5</td><td>A13</td><td>Canada Open 2025 R2 ★ best result</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Rousskikh, Maxim</td><td>1929</td><td>W</td><td>96.2</td><td>A45</td><td>Canada Open 2025 R5</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Genzling, Jerome</td><td>2059</td><td>W</td><td>96.1</td><td>B31</td><td>Canada Open 2025 R4</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Saha, Ananda</td><td>2055</td><td>W</td><td>93.4</td><td>C00</td><td>Canada Open 2025 R2</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Lalonde, Olivier</td><td>2092</td><td>W</td><td>96.6</td><td>D35</td><td>Canada Open 2025 R3</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Lane, Ryan</td><td>2041</td><td>W</td><td>85.9</td><td>B40</td><td>Canada Open 2025 R1</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Doknjas, Neil</td><td>—</td><td>W</td><td>98.6</td><td>C44</td><td>Canada Open 2025 ★ best acc</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Dorrance, Adam</td><td>—</td><td>W</td><td>94.0</td><td>C02</td><td>Canada Open 2025</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Yuen, Noah</td><td>—</td><td>W</td><td>97.3</td><td>D11</td><td>Canada Open 2025</td></tr>
+    <tr><td>2025</td><td>W</td><td>Dhaliwal (TO)</td><td>2009</td><td>D</td><td>93.6</td><td>B52</td><td>2025 Toronto Open R5</td></tr>
+    <tr class="row-danger"><td>2025</td><td>B</td><td>Plotkin, Victor</td><td>2214</td><td>L</td><td>91.1</td><td>B40</td><td>2025 Toronto Open R6</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Moon, Ethan</td><td>1936</td><td>W</td><td>95.6</td><td>B52</td><td>2025 Toronto Open R3</td></tr>
+    <tr><td>2025</td><td>B</td><td>Golubka, Petro</td><td>2329</td><td>D</td><td>94.6</td><td>A14</td><td>2025 Toronto Open R4</td></tr>
+    <tr><td>2025</td><td>W</td><td>Gao, Raymond</td><td>2000</td><td>D</td><td>94.9</td><td>B51</td><td>2025 Toronto Open R1</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Qian, Eric</td><td>1967</td><td>W</td><td>93.6</td><td>A09</td><td>2025 Toronto Open R2</td></tr>
+    <tr class="row-good"><td>2025</td><td>W</td><td>Stevens, C (CAN)</td><td>2215</td><td>W</td><td>98.5</td><td>B40</td><td>Hart House Crown 2025 R3 ★</td></tr>
+    <tr class="row-good"><td>2025</td><td>B</td><td>Kim, Noah</td><td>2080</td><td>W</td><td>95.0</td><td>D00</td><td>Hart House Crown 2025 R1</td></tr>
+    <tr class="row-good"><td>2024</td><td>B</td><td>Vettese, Nicholas</td><td>2206</td><td>W</td><td>94.7</td><td>B40</td><td>2024 Zonals R4</td></tr>
+    <tr><td>2024</td><td>W</td><td>Plotkin, Mark</td><td>2344</td><td>D</td><td>95.0</td><td>B06</td><td>2024 Zonals R3</td></tr>
+    <tr class="row-good"><td>2024</td><td>B</td><td>Dukic, Zachary</td><td>2266</td><td>W</td><td>96.7</td><td>B46</td><td>2024 Zonals R1</td></tr>
+    <tr class="row-danger"><td>2024</td><td>W</td><td>Rodrigue-Lemieux, Shawn</td><td>2519</td><td>L</td><td>92.5</td><td>B10</td><td>Canadian Zonals 2024 R8</td></tr>
+    <tr class="row-danger"><td>2024</td><td>B</td><td>Sai YVS</td><td>2404</td><td>L</td><td>92.1</td><td>B40</td><td>Canadian Zonals 2024 R5</td></tr>
+    <tr class="row-good"><td>2024</td><td>B</td><td>Chiku-Ratte (2335)</td><td>2335</td><td>W</td><td>86.3</td><td>E07</td><td>2024 Canadian Zonals Open R3</td></tr>
+    <tr class="row-danger"><td>2024</td><td>W</td><td>Thavandiran, Shiyam</td><td>2347</td><td>L</td><td>87.3</td><td>C02</td><td>2024 Canadian Championship R2</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-blue">
+  <strong>Accuracy summary:</strong> Sergey's best games are 98.6% (Doknjas) and 98.5% (Nakada 2415, Stevens 2215). His worst games are 85.9% (Lane, B40) and 86.3% (Chiku-Ratte, E07). Average accuracy ~93%. He is a strong, consistent player whose losses come from specific patterns in the transition zone, NOT from general calculation errors. The exploit is surgical: steer to unfamiliar territory at moves 14–18 and keep forcing moves available past move 25.
+</div>
+
+<p style="margin-top:20px;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  <a href="matchup-sergey.html">Matchup →</a> ·
+  <a href="matchup-sergey-gm.html">GM Battle Plan →</a>
+</p>
+
+</body>
+</html>
