@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weakness Exploitation: Marchand, Calix</title>
+<style>
+:root { --accent: #1a4a8b; --red: #8b1a1a; --gold: #b8860b; --green: #1a5c1a; --bg: #f8f6f2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       font-size: 14px; color: #1a1a1a; max-width: 920px; margin: 0 auto;
+       padding: 20px 24px; background: var(--bg); }
+
+.page-header { border-left: 6px solid var(--red); background: #fdf0f0;
+               padding: 14px 18px; margin-bottom: 22px; border-radius: 0 5px 5px 0; }
+.page-header h1 { font-size: 1.3em; margin-bottom: 4px; }
+.page-header .meta { font-size: 0.82em; color: #555; }
+.page-header .nav { margin-top: 8px; font-size: 0.82em; }
+.page-header .nav a { color: var(--accent); text-decoration: none; margin-right: 14px; }
+
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
+.stat-box { background: #fff; border: 1px solid #ccc; border-radius: 5px;
+            padding: 10px 14px; flex: 1; min-width: 90px; text-align: center; }
+.stat-box .sval { font-size: 1.5em; font-weight: bold; }
+.stat-box .slabel { font-size: 0.76em; color: #666; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box.red .sval { color: var(--red); }
+.stat-box.green .sval { color: var(--green); }
+.stat-box.gold .sval { color: var(--gold); }
+.stat-box.blue .sval { color: var(--accent); }
+
+.pattern-header { font-size: 1.05em; font-weight: bold; color: #fff;
+                  padding: 10px 14px; border-radius: 5px 5px 0 0; margin-top: 24px; }
+.pattern-body { background: #fff; border: 1px solid #ccc; border-top: none;
+                border-radius: 0 0 5px 5px; padding: 16px; margin-bottom: 6px; }
+.ph-red    { background: #7a1a1a; }
+.ph-orange { background: #7a4a00; }
+.ph-blue   { background: #1a3a7a; }
+.ph-purple { background: #3a1a6a; }
+.ph-gray   { background: #444; }
+
+.corr-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.corr-box { flex: 1; min-width: 80px; border-radius: 4px; padding: 8px 10px; text-align: center; }
+.corr-loss  { background: #fde8e8; border: 1px solid #c88; }
+.corr-draw  { background: #fff8e0; border: 1px solid #bb9; }
+.corr-win   { background: #e8fde8; border: 1px solid #8c8; }
+.corr-box .cval { font-size: 1.3em; font-weight: bold; }
+.corr-box .clabel { font-size: 0.75em; color: #555; }
+
+.game-instance { background: #fafaf8; border: 1px solid #ddd; border-radius: 4px;
+                 padding: 12px 14px; margin: 12px 0; }
+.gi-header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+             margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+.gi-title { font-weight: bold; font-size: 0.95em; flex: 1; }
+.badge { font-size: 0.75em; font-weight: bold; padding: 2px 7px; border-radius: 3px; }
+.badge-loss  { background: #fde8e8; color: #7a0000; }
+.badge-draw  { background: #fff8e0; color: #5a3000; }
+.badge-win   { background: #e8fde8; color: #0a4a0a; }
+.badge-white { background: #f5f5f5; color: #222; border: 1px solid #aaa; }
+.badge-black { background: #333; color: #eee; }
+.badge-event { background: #eef2fb; color: #1a4a8b; }
+.badge-src   { background: #e0f0ff; color: #004080; border: 1px solid #99c; font-size: 0.72em; }
+
+.callout { padding: 9px 13px; border-radius: 4px; margin: 8px 0; font-size: 0.88em; line-height: 1.55; }
+.callout-red    { background: #fff0f0; border-left: 4px solid var(--red); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-blue   { background: #eef2fb; border-left: 4px solid var(--accent); }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-gray   { background: #f5f5f5; border-left: 4px solid #888; }
+.callout-danger { background: #fff0f0; border-left: 4px solid #c00; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.87em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-warn td   { background: #fffbe0 !important; }
+.row-good td   { background: #efffef !important; }
+.row-gray td   { background: #f5f5f5 !important; color: #888; }
+
+h2 { font-size: 1.05em; margin: 24px 0 8px; padding: 7px 12px;
+     border-left: 4px solid var(--accent); background: #f0f3fa; }
+h3 { font-size: 0.95em; margin: 14px 0 6px; color: #333; }
+p { margin: 8px 0; line-height: 1.6; }
+ul { padding-left: 20px; }
+li { margin-bottom: 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Weakness Exploitation Report: Marchand, Calix</h1>
+  <div class="meta">64 games · Stockfish movetime-800 · Exploitation mode (opponent) · Source: calix-analysis-results.json</div>
+  <div class="nav">
+    <a href="../austin-prep.html">← Prep Index</a>
+    <a href="matchup-calix.html">Matchup →</a>
+    <a href="matchup-calix-gm.html">GM Battle Plan →</a>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-box blue"><div class="sval">64</div><div class="slabel">Games analyzed</div></div>
+  <div class="stat-box red"><div class="sval">65</div><div class="slabel">Blunders</div></div>
+  <div class="stat-box gold"><div class="sval">55</div><div class="slabel">Mistakes</div></div>
+  <div class="stat-box red"><div class="sval">1</div><div class="slabel">Decisive blunders</div></div>
+  <div class="stat-box gold"><div class="sval">23</div><div class="slabel">Won-pos blunders (≥+4)</div></div>
+  <div class="stat-box green"><div class="sval">168</div><div class="slabel">Total critical moments</div></div>
+</div>
+
+<div class="callout callout-danger">
+  <strong>Primary exploit — Transition zone collapse (Pattern F):</strong> Calix makes game-losing errors at moves 16–28 in equal positions at a rate of <strong>10/12 leading to losses (83%)</strong>. This is the highest loss-correlation of any pattern. All 12 instances were in the transition zone (moves 16–28, zero at moves 12–15). Combined with Pattern G (R/Q errors in equal positions: <strong>6 losses, 0 wins</strong> in 9 instances), the picture is clear: Calix plays strong opening theory and wins endgames but consistently collapses in the transition from preparation to independent play. <strong>Austin's exploit: steer to unfamiliar territory at moves 14–18 and keep the position complex through move 25.</strong>
+</div>
+
+<div class="callout callout-gold">
+  <strong>⚠️ Opening alert — Alapin 2.c3 vs Austin's Sicilian:</strong> Calix plays <strong>B22 Alapin (1.e4 c5 2.c3)</strong> as his primary Sicilian weapon as White (Canadian Open R9 Noritsyn 2458, R3 Preotu 2482, World Youth R9/R7/R11 — 5+ documented B22 games). Austin plays 1...c5 (Taimanov move order). After 1.e4 c5 2.c3, Austin's Taimanov preparation (2.Nf3 e6 3.d4) does not apply. Austin must have an Alapin response ready: <strong>2...Nf6 3.e5 Nd5</strong> (most testing) or <strong>2...d5 3.exd5 Qxd5</strong> (solid). This is the most critical opening prep item for this matchup.
+</div>
+
+<!-- ═══ PATTERN 1: TRANSITION ZONE (F) ═══ -->
+<div class="pattern-header ph-red">PATTERN 1 — Transition Zone Collapse (12 instances · 10 in LOSSES) ★ PRIMARY EXPLOIT</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> Blunder or mistake at moves 16–28 when the position is roughly equal (eval between −1.5 and +1.5).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">10</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">2</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">0</div><div class="clabel">In draws</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:4 / B:8</div><div class="clabel">Color split</div></div>
+    <div class="corr-box" style="background:#f5f5f5;border:1px solid #aaa"><div class="cval" style="font-size:1em">16–28</div><div class="clabel">100% transition</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>Strongest single exploit in the dataset.</strong> 83% of transition-zone equal-position errors lead to Calix losses. The errors span both colors (4W, 8B) and multiple tournaments — this is a persistent pattern, not a one-off. Calix collapses most severely as Black (8/12), and his highest-CPL transition errors are in games vs strong players (Sambuev GM, Preotu GM, Rodrigue-Lemieux GM). But it also fires vs lower-rated players: Zhang ~2000 (CPL 494 at move 26, LOSS) and Salinas 2143 (CPL 173 at move 23, LOSS).
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Canadian Open 2026 R3 vs Preotu, Razvan (GM, 2482)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B22 Alapin</span>
+    </div>
+    <p>Move 27: <strong>Bd5?? (CPL 441, −0.10 → −4.51)</strong>. Best: <strong>Qxb5</strong>.</p>
+    <p>In Calix's own B22 Alapin weapon, the game was dead equal at move 27 (−0.10 — essentially 0). Bd5 — a seemingly active bishop move — was actually catastrophic, dropping the position to −4.51. The best move was a simple queen capture on b5. This is Calix playing his prepared opening and collapsing the moment theory ended.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Tech Mahindra GCL 2026 R2 vs Toktomushev, Teimur (2339)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+    </div>
+    <p>Move 22: <strong>Rf6?? (CPL 396, −1.48 → −5.44)</strong>. Best: <strong>g5</strong>.</p>
+    <p>A rook placement error (Rf6) in an already slightly inferior but holdable position. The rook activated the wrong file — the pawn push g5 was the defensive resource. This instance also qualifies as Pattern G (R/Q error in equal position). The error at move 22 converted a defensive stance into a losing position.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Hart House 2026 R2 vs Zhang, Samuel (~2000)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B15 Caro-Kann</span>
+    </div>
+    <p>Move 26: <strong>a6?? (CPL 494, 0.00 → −4.94)</strong>. Best: <strong>Re7</strong>.</p>
+    <p>Critical — game was <strong>exactly equal (0.00) at move 26</strong> and Calix played a6 (passive pawn advance) instead of the active Re7 rook development. The position swung from equal to −4.94 in one move. Lost to an unrated or ~2000-level opponent via this single transition-zone error. This confirms Pattern F fires against lower-rated players too — not just vs GMs/IMs.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">World Youth 2026 R6 vs Negrean, Andrei (2366)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B40 Sicilian</span>
+    </div>
+    <p>Move 20: <strong>hxg4? (CPL 182, −1.38 → −3.20)</strong>. Best: <strong>Nh7</strong>.</p>
+    <p>In a Sicilian middlegame (B40), Calix chose the pawn capture hxg4 when the knight maneuver Nh7 was correct. This is also a Pattern A (missed h7 maneuver) instance. The game was already slightly inferior but holding at move 20; hxg4 converted it to −3.20.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Canada Closed 2026 R3 vs Vettese, Nicholas (2423)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B15 Caro-Kann</span>
+    </div>
+    <p>Move 18: <strong>Rc8? (CPL 305, −0.57 → −3.62)</strong>. Best: <strong>g6</strong>.</p>
+    <p>Wrong rook development at move 18 — Rc8 (rook goes to c-file) when g6 (defensive pawn push) was required. The transition from opening to middlegame went wrong in one move, converting a defensible −0.57 position into a −3.62 losing one.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Color</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>Can Open R3 vs Preotu (GM)</td><td>27</td><td>W</td><td>Bd5</td><td>Qxb5</td><td>−0.10 → −4.51</td><td>441</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Sambuev (GM) R7 vs Sambuev</td><td>21</td><td>B</td><td>d6</td><td>Qe8</td><td>−0.28 → −5.41</td><td>513</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Sambuev (GM) R7 vs Sambuev</td><td>16</td><td>B</td><td>Ba5</td><td>exd5</td><td>0.00 → −2.61</td><td>261</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Hart House R2 vs Zhang (~2000)</td><td>26</td><td>B</td><td>a6</td><td>Re7</td><td>0.00 → −4.94</td><td>494</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Tech Mahindra R2 vs Toktomushev (2339)</td><td>22</td><td>B</td><td>Rf6</td><td>g5</td><td>−1.48 → −5.44</td><td>396</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Can Open R5 vs Stremavicius (2555)</td><td>19</td><td>W</td><td>Be3</td><td>Be2</td><td>0.00 → −2.10</td><td>210</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>World Youth R8 vs Mamikonyan (2210)</td><td>27</td><td>B</td><td>g5</td><td>Qf6</td><td>−0.35 → −2.70</td><td>235</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>World Youth R6 vs Negrean (2366)</td><td>20</td><td>B</td><td>hxg4</td><td>Nh7</td><td>−1.38 → −3.20</td><td>182</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Canada Closed R3 vs Vettese (2423)</td><td>18</td><td>B</td><td>Rc8</td><td>g6</td><td>−0.57 → −3.62</td><td>305</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>NAYCC R3 vs Salinas (2143)</td><td>23</td><td>B</td><td>Kf8</td><td>Qa6</td><td>−1.20 → −2.93</td><td>173</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>NAYCC R8 vs Diaz Guerrero (2297)</td><td>24</td><td>W</td><td>Bf3</td><td>Nb2</td><td>−0.39 → −2.79</td><td>240</td><td>WIN (opponent let it go)</td></tr>
+      <tr class="row-warn"><td>NAYCC R8 vs Diaz Guerrero (2297)</td><td>28</td><td>W</td><td>Kxg2</td><td>Rfd1</td><td>−0.91 → −2.58</td><td>167</td><td>WIN (opponent let it go)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 2: R/Q ERRORS ═══ -->
+<div class="pattern-header ph-orange">PATTERN 2 — R/Q Errors in Equal Positions (9 instances · 6 losses · 0 wins) STRONG</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> High-CPL rook or queen errors (CPL ≥150) in roughly equal positions (eval −1.5 to +2.0).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">6</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">3</div><div class="clabel">In draws</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#888">0</div><div class="clabel">In wins</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:3 / B:6</div><div class="clabel">Color split</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>Zero wins when this pattern fires.</strong> When Calix makes a rook or queen placement error in an equal position, the game is a loss or draw — never a win. This makes it the most reliable game-outcome predictor in the dataset. Combined with Pattern F (which catches many of the same moves), Calix's R/Q coordination in the transition zone is his clearest tactical blind spot.
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">2026 Maritime Open R3 vs Rodrigue-Lemieux, Shawn (GM, 2532)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+    </div>
+    <p>Move 34: <strong>Rf1? (CPL 235, 0.00 → −2.35)</strong>. Best: <strong>Rxe4</strong>.</p>
+    <p>Move 45: <strong>Qh4?? (CPL 691, −0.14 → −7.05)</strong>. Best: <strong>Rxe4</strong>.</p>
+    <p>Two separate R/Q errors in the same game vs a 2532-rated GM. At move 34, the game was exactly equal (0.00) — Rf1 instead of Rxe4 converted to −2.35. The game was then managed down but Calix played Qh4?? at move 45 (again missing Rxe4!) to drop the position from −0.14 to −7.05. The best move Rxe4 appeared as the solution to <em>both</em> errors — a recurring missed tactical theme.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">World Youth 2026 R6 vs Negrean, Andrei (2366)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B40 Sicilian</span>
+    </div>
+    <p>Move 49: <strong>Ra5?? (CPL 817, −0.46 → −8.63)</strong>. Best: <strong>Rd6</strong>.</p>
+    <p>In a balanced endgame (−0.46), Calix activated the rook to the wrong file (Ra5 instead of Rd6). The eval collapsed from −0.46 to −8.63 — a catastrophic rook misplacement in what was a holdable position. The CPL 817 is among the highest single-move errors in the dataset.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>World Youth R6 vs Negrean (2366)</td><td>49</td><td>Ra5</td><td>Rd6</td><td>−0.46 → −8.63</td><td>817</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Maritime R3 vs Rodrigue-Lemieux (2532)</td><td>45</td><td>Qh4</td><td>Rxe4</td><td>−0.14 → −7.05</td><td>691</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Tech Mahindra R2 vs Toktomushev (2339)</td><td>22</td><td>Rf6</td><td>g5</td><td>−1.48 → −5.44</td><td>396</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Canada Closed R3 vs Vettese (2423)</td><td>18</td><td>Rc8</td><td>g6</td><td>−0.57 → −3.62</td><td>305</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Maritime R3 vs Rodrigue-Lemieux (2532)</td><td>34</td><td>Rf1</td><td>Rxe4</td><td>0.00 → −2.35</td><td>235</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>NAYCC R7 vs Das, Aditeya (2372)</td><td>46</td><td>Rb8</td><td>Rxc2+</td><td>+0.66 → −2.25</td><td>291</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>Rodrigue-Lemieux R6 (2534)</td><td>41</td><td>Qc7</td><td>g6</td><td>−0.05 → −1.77</td><td>172</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>Canadian Open R8 vs Cummings (2233)</td><td>35</td><td>Rd8</td><td>Re8</td><td>−0.06 → −1.68</td><td>162</td><td>DRAW</td></tr>
+      <tr class="row-danger"><td>Dalhousie R2 vs Kapra (2103)</td><td>35</td><td>Rd1</td><td>g5</td><td>−1.16 → −3.51</td><td>235</td><td>LOSS</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 3: KING NAVIGATION ═══ -->
+<div class="pattern-header ph-purple">PATTERN 3 — King Navigation Errors (15 instances · 7 losses) MODERATE</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">7</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">7</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">1</div><div class="clabel">In draw</div></div>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Mixed signal — most king errors in losses were from already-losing positions.</strong> Of the 7 losses, 5 had king errors when the position was already ≤ −6 (not the decisive mistake). Two instances stand out: Ermakov (Tech Mahindra, mv#37 Kg1 from −0.01 to −6.90) and Das (NAYCC R7, mv#60 Ke5 from −0.04 to −7.49 in a draw). The equal-position king errors are the exploitable subset.
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Tech Mahindra GCL 2026 R1 vs Ermakov, Maksim (2383)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+    </div>
+    <p>Move 37: <strong>Kg1?? (CPL 689, −0.01 → −6.90)</strong>. Best: <strong>g3</strong>.</p>
+    <p>Position was essentially dead equal at move 37 (−0.01 — this is as equal as a position gets). Calix moved his king (Kg1) when the pawn push g3 was required to defend. The king retreat converted an equal position to −6.90 in one move — one of the most dramatic equal-position collapses in the dataset. Austin's endgame preparation: when the king needs to defend, don't retreat — advance the defensive resource.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <p>Key king errors in losses vs strong players:</p>
+  <table>
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Played</th><th>Best</th><th>Eval before</th><th>CPL</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>Tech Mahindra R1 vs Ermakov (2383)</td><td>37</td><td>Kg1</td><td>g3</td><td>−0.01 (equal!)</td><td>689</td></tr>
+      <tr class="row-warn"><td>NAYCC R7 vs Das (2372)</td><td>60</td><td>Ke5</td><td>Nxg4</td><td>−0.04 (equal)</td><td>745</td></tr>
+      <tr class="row-danger"><td>Canada Closed R5 vs Plotkin (2382)</td><td>62</td><td>Ke3</td><td>Ke5</td><td>−11.07 (already lost)</td><td>1000</td></tr>
+      <tr class="row-danger"><td>Canada Closed R6 vs Zhang, Daniel</td><td>67</td><td>Kxc5</td><td>Kb5</td><td>−10.01 (already lost)</td><td>1000</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 4: WON-POSITION COLLAPSE (cosmetic) ═══ -->
+<div class="pattern-header ph-gray">PATTERN 4 — Won-Position Collapse (23 instances · 0 losses) ⚠️ LOW PRIORITY — DO NOT RELY ON</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#888">0</div><div class="clabel">In losses</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">18</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">5</div><div class="clabel">In draws</div></div>
+  </div>
+
+  <div class="callout callout-gray">
+    <strong>Cosmetic — not an exploitable weakness.</strong> Calix squanders winning positions (≥+4 eval) 23 times across the dataset but converts all 23 to wins or draws. Zero losses from these moments. This is real sloppiness but completely unreliable as an exploit for Austin. Do not design a game plan around Calix blundering from winning positions — he never does. His won-position management is inconsistent technically but consistently good in outcome.
+  </div>
+  <p>Notable: vs Rodrigue-Lemieux (R3 Lesiege GM 2455), Calix squandered +4.54 at move 53 and +4.26 at move 47 — and drew. Vs St-Germain (1958), had +4.99 at move 55, dropped it, and drew. Even vs ~1600-rated Fillmore, squandered +5.97 at move 18 but still won.</p>
+</div>
+
+<!-- ═══ PART 2: AUSTIN EXPLOITATION GUIDE ═══ -->
+<h2>Austin's Exploitation Guide — Opening and Middlegame Instructions</h2>
+
+<div class="callout callout-blue">
+  <strong>Calix's repertoire (Austin-specific):</strong><br>
+  <strong>As White:</strong> B22 Alapin (2.c3) is Calix's primary Sicilian weapon — documented vs Noritsyn 2458, Preotu 2482, and multiple World Youth games. Also B23 (Sicilian Grand Prix) in some World Youth games. Austin's 1...c5 Taimanov move order (2.Nf3 e6) avoids B22 only if Calix doesn't play 2.c3 first. <strong>Austin must have an Alapin (2.c3) response ready.</strong><br>
+  <strong>As Black vs 1.e4:</strong> Calix plays B40 Sicilian (1...c5 2.Nf3 e6 — same move order as Taimanov) and B15/B10 Caro-Kann. Austin plays Exchange CK (4.Bd3) vs Caro-Kann, Rossolimo (3.Bb5) vs Sicilian 2...Nc6.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Austin's approach</th><th>Pattern exploited</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Austin as Black — Calix plays B22 Alapin (1.e4 c5 2.c3)</strong></td>
+      <td><strong>Know the Alapin counter.</strong> After 1.e4 c5 2.c3, Austin's Taimanov preparation does not apply. Recommended: <strong>2...Nf6 3.e5 Nd5</strong> (most testing — fights for activity immediately) or <strong>2...d5 3.exd5 Qxd5</strong> (solid with central equality). Both require specific preparation. The B22 games show Calix playing confidently in his preparation (R9 vs Noritsyn 2458: WIN, 93%); Austin should aim to leave Calix's prep at move 14–16 by choosing an Alapin sideline.</td>
+      <td>Pattern F (Calix collapses when prep ends), Alapin-specific preparation</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Austin as White — Calix plays B40/B15 Sicilian or Caro-Kann as Black</strong></td>
+      <td>If <strong>1...c5 2.Nf3 e6</strong> (B40 — same as Taimanov move order): Austin continues with <strong>3.d4 cxd4 4.Nxd4 Nc6 5.Nc3</strong> or plays Rossolimo <strong>3.Bb5</strong> if 2...Nc6 is played. If <strong>1...c6</strong> (Caro-Kann): Austin plays <strong>Exchange CK (3.exd5 cxd5 4.Bd3)</strong>. Calix's B40 games (World Youth R8 vs Mamikonyan LOSS, R6 vs Negrean LOSS) show 0W-2L in that structure — his Black Sicilian performance is poor.</td>
+      <td>Pattern F and G (Calix collapses as Black at moves 18–27 in B40 games)</td>
+    </tr>
+    <tr>
+      <td><strong>Austin as White — force complexity past move 18</strong></td>
+      <td>Avoid early simplification into technical endgames. Calix's Pattern D shows he is very capable in won-position endgames (23 instances, all survived). Pattern F fires in the transition zone (moves 16–28) — Austin should keep imbalance alive through that phase with active piece play. A sideline novelty at moves 14–16 that doesn't simplify to a technical endgame is ideal.</td>
+      <td>Pattern F (10 losses in transition zone), avoid Pattern D territory</td>
+    </tr>
+    <tr>
+      <td><strong>Keep rook activity decisions alive in the middlegame</strong></td>
+      <td>Pattern G: Calix mishandles rooks in equal positions (9 errors, 6 losses, 0 wins). Create positions where both players must choose actively between rook placements at moves 20–35. The Maritime game vs Rodrigue-Lemieux shows Calix missing the same move (Rxe4) on two consecutive mistakes. Austin should create positions with one "right" active rook move that is easy to miss.</td>
+      <td>Pattern G (R/Q errors in equal positions)</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>DO NOT expect Calix to collapse from winning positions</strong></td>
+      <td>Pattern D (23 won-position blunders, 0 losses): Calix always recovers. If Austin falls behind, don't wait for him to blunder — use Pattern F instead. When Calix has a winning position, he will keep it despite technical imprecision.</td>
+      <td>Pattern D — not exploitable</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══ PART 3: OVERALL RECORD ═══ -->
+<h2>Full Game Record — 64 games (2025–2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>C</th><th>Opponent</th><th>Elo</th><th>Res</th><th>Acc%</th><th>ECO</th><th>Key pattern</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>NAYCC 2026 R8</td><td>W</td><td>Diaz Guerrero (2297)</td><td>2297</td><td>W</td><td>91.9</td><td>?</td><td>F: 2 errors (wins stayed)</td></tr>
+    <tr><td>NAYCC 2026 R7</td><td>B</td><td>Das (2372)</td><td>2372</td><td>D</td><td>91.7</td><td>?</td><td>E+G: Ke5 from equal, Rb8</td></tr>
+    <tr><td>NAYCC 2026 R6</td><td>W</td><td>Vemparala (2280)</td><td>2280</td><td>D</td><td>99.5</td><td>?</td><td>Best game in NAYCC</td></tr>
+    <tr><td>NAYCC 2026 R5</td><td>W</td><td>Lopez Fuentes (2101)</td><td>2101</td><td>W</td><td>93.5</td><td>?</td><td></td></tr>
+    <tr class="row-danger"><td>NAYCC 2026 R3</td><td>B</td><td>Salinas (2143)</td><td>2143</td><td>L</td><td>92.8</td><td>?</td><td>F: Kf8 mv#23 from −1.2</td></tr>
+    <tr><td>NAYCC 2026 R4</td><td>B</td><td>Carrillo (1855)</td><td>1855</td><td>W</td><td>97.4</td><td>?</td><td></td></tr>
+    <tr><td>NAYCC 2026 R2</td><td>W</td><td>Willy (2183)</td><td>2183</td><td>D</td><td>97.9</td><td>?</td><td></td></tr>
+    <tr><td>NAYCC 2026 R1</td><td>B</td><td>Angeles Vera (2001)</td><td>2001</td><td>W</td><td>87.1</td><td>?</td><td></td></tr>
+    <tr class="row-danger"><td>Venkatesh match R9</td><td>B</td><td>Venkatesh (2215)</td><td>2215</td><td>L</td><td>86.6</td><td>E49</td><td></td></tr>
+    <tr class="row-danger"><td>Maritime 2026 R3</td><td>W</td><td>Rodrigue-Lemieux (2532)</td><td>2532</td><td>L</td><td>87.2</td><td>?</td><td>G: Rf1+Qh4, both missed Rxe4</td></tr>
+    <tr class="row-good"><td>Maritime 2026 R1</td><td>W</td><td>Mandel (1937)</td><td>1937</td><td>W</td><td>98.7</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Maritime 2026 R4</td><td>B</td><td>Kaufman (2248)</td><td>2248</td><td>W</td><td>86.7</td><td>?</td><td>D×2 squandered, still won</td></tr>
+    <tr><td>Maritime 2026 R2</td><td>B</td><td>Canlas (1595)</td><td>1595</td><td>W</td><td>93.1</td><td>?</td><td></td></tr>
+    <tr class="row-danger"><td>Tech Mahindra GCL R1</td><td>W</td><td>Ermakov (2383)</td><td>2383</td><td>L</td><td>88.4</td><td>?</td><td>E: Kg1 from −0.01</td></tr>
+    <tr class="row-danger"><td>Tech Mahindra GCL R2</td><td>B</td><td>Toktomushev (2339)</td><td>2339</td><td>L</td><td>92.8</td><td>?</td><td>F+G: Rf6 mv#22</td></tr>
+    <tr><td>Lesiege R3</td><td>W</td><td>Lesiege (GM, 2455)</td><td>2455</td><td>D</td><td>92.2</td><td>B22</td><td>D×2 squandered, drew</td></tr>
+    <tr><td>Rodrigue R6</td><td>B</td><td>Rodrigue-Lemieux (2534)</td><td>2534</td><td>D</td><td>95.8</td><td>A13</td><td>G: Qc7</td></tr>
+    <tr><td>St-Germain R9</td><td>W</td><td>St-Germain (1958)</td><td>1958</td><td>D</td><td>90.6</td><td>A08</td><td>D squandered, drew</td></tr>
+    <tr class="row-good"><td>Quebec Open R8</td><td>W</td><td>Luksza (1974)</td><td>1974</td><td>W</td><td>95.9</td><td>B06</td><td>A: missed Nxh7 (still won)</td></tr>
+    <tr class="row-good"><td>Quebec Open R4</td><td>B</td><td>Martinez (2154)</td><td>2154</td><td>W</td><td>84.5</td><td>A17</td><td>D: Ke8 from +6.53</td></tr>
+    <tr class="row-good"><td>Quebec Open R2</td><td>B</td><td>Bonami (1777)</td><td>1777</td><td>W</td><td>96.7</td><td>B15</td><td></td></tr>
+    <tr><td>Quebec Open R1</td><td>W</td><td>Sychev (1820)</td><td>1820</td><td>W</td><td>84.8</td><td>B23</td><td></td></tr>
+    <tr class="row-danger"><td>Sambuev GM R7</td><td>B</td><td>Sambuev (GM, 2420)</td><td>2420</td><td>L</td><td>85.6</td><td>A17</td><td>F×2: Ba5 mv16, d6 mv21</td></tr>
+    <tr class="row-good"><td>Trinh R5</td><td>W</td><td>Trinh (1999)</td><td>1999</td><td>W</td><td>91.7</td><td>B23</td><td></td></tr>
+    <tr class="row-good"><td>Canadian Open R9</td><td>W</td><td>Noritsyn (2458)</td><td>2458</td><td>W</td><td>93.0</td><td>B22</td><td>Alapin win vs 2458!</td></tr>
+    <tr><td>Canadian Open R8</td><td>B</td><td>Cummings (2233)</td><td>2233</td><td>D</td><td>95.8</td><td>A13</td><td>G: Rd8→Re8</td></tr>
+    <tr class="row-good"><td>Canadian Open R7</td><td>W</td><td>Demchenko (2159)</td><td>2159</td><td>W</td><td>97.4</td><td>B08</td><td></td></tr>
+    <tr class="row-good"><td>Canadian Open R6</td><td>B</td><td>Dembla (1974)</td><td>1974</td><td>W</td><td>95.4</td><td>E11</td><td></td></tr>
+    <tr class="row-danger"><td>Canadian Open R5</td><td>W</td><td>Stremavicius (2555)</td><td>2555</td><td>L</td><td>88.3</td><td>B18</td><td>F: Be3 mv#19 from 0.00</td></tr>
+    <tr class="row-good"><td>Canadian Open R4</td><td>B</td><td>Liu, Zachary (2167)</td><td>2167</td><td>W</td><td>93.0</td><td>A13</td><td>B×2 missed checks (still won)</td></tr>
+    <tr class="row-danger"><td>Canadian Open R3</td><td>W</td><td>Preotu (GM, 2482)</td><td>2482</td><td>L</td><td>93.6</td><td>B22</td><td>F: Bd5 mv#27 from −0.10</td></tr>
+    <tr class="row-good"><td>Canadian Open R1</td><td>W</td><td>Charrier (2166)</td><td>2166</td><td>W</td><td>92.9</td><td>B22</td><td></td></tr>
+    <tr class="row-good"><td>Canadian Open R2</td><td>B</td><td>Achyuth (1912)</td><td>1912</td><td>W</td><td>98.1</td><td>A13</td><td></td></tr>
+    <tr class="row-good"><td>World Youth R11</td><td>W</td><td>Platonovs (2240)</td><td>2240</td><td>W</td><td>98.7</td><td>B22</td><td>Best acc game</td></tr>
+    <tr class="row-good"><td>World Youth R10</td><td>B</td><td>Golis (2367)</td><td>2367</td><td>W</td><td>91.2</td><td>E46</td><td></td></tr>
+    <tr class="row-good"><td>World Youth R9</td><td>W</td><td>Torres (2322)</td><td>2322</td><td>W</td><td>94.9</td><td>B22</td><td></td></tr>
+    <tr class="row-danger"><td>World Youth R8</td><td>B</td><td>Mamikonyan (2210)</td><td>2210</td><td>L</td><td>91.0</td><td>B40</td><td>F: g5 mv#27; H: g5</td></tr>
+    <tr class="row-good"><td>World Youth R7</td><td>W</td><td>Garakhanov (2295)</td><td>2295</td><td>W</td><td>93.3</td><td>B22</td><td></td></tr>
+    <tr class="row-danger"><td>World Youth R6</td><td>B</td><td>Negrean (2366)</td><td>2366</td><td>L</td><td>89.3</td><td>B40</td><td>F+G+A: hxg4 mv20, Ra5 mv49</td></tr>
+    <tr class="row-good"><td>World Youth R5</td><td>W</td><td>Golubovic (2306)</td><td>2306</td><td>W</td><td>94.4</td><td>B23</td><td></td></tr>
+    <tr class="row-good"><td>World Youth R4</td><td>B</td><td>Saadeddine (1993)</td><td>1993</td><td>W</td><td>92.3</td><td>A01</td><td></td></tr>
+    <tr class="row-good"><td>Popov R3</td><td>W</td><td>Popov (1831)</td><td>1831</td><td>W</td><td>96.1</td><td>C47</td><td></td></tr>
+    <tr class="row-danger"><td>Guo R2</td><td>B</td><td>Guo, Ethan (2404)</td><td>2404</td><td>L</td><td>88.6</td><td>B45</td><td></td></tr>
+    <tr class="row-good"><td>Kitaev R1</td><td>W</td><td>Kitaev (1644)</td><td>1644</td><td>W</td><td>93.1</td><td>B23</td><td></td></tr>
+    <tr><td>Canada Closed R9</td><td>W</td><td>Liu, Zachary (2100)</td><td>2100</td><td>D</td><td>88.8</td><td>A45</td><td></td></tr>
+    <tr class="row-good"><td>Canada Closed R7</td><td>W</td><td>Jutras (1951)</td><td>1951</td><td>W</td><td>98.0</td><td>B17</td><td></td></tr>
+    <tr class="row-good"><td>Canada Closed R8</td><td>B</td><td>Dunahee (1805)</td><td>1805</td><td>W</td><td>95.9</td><td>B10</td><td></td></tr>
+    <tr class="row-danger"><td>Canada Closed R5</td><td>W</td><td>Plotkin (2382)</td><td>2382</td><td>L</td><td>90.9</td><td>B23</td><td></td></tr>
+    <tr class="row-danger"><td>Canada Closed R6</td><td>B</td><td>Zhang, Daniel (1923)</td><td>1923</td><td>L</td><td>94.2</td><td>A18</td><td>E: Kxc5 from lost position</td></tr>
+    <tr class="row-danger"><td>Canada Closed R3</td><td>B</td><td>Vettese (2423)</td><td>2423</td><td>L</td><td>90.6</td><td>B15</td><td>F+G: Rc8 mv#18</td></tr>
+    <tr class="row-good"><td>Canada Closed R4</td><td>B</td><td>Arya (1943)</td><td>1943</td><td>W</td><td>89.2</td><td>B10</td><td>D×2 squandered, still won</td></tr>
+    <tr class="row-good"><td>Canada Closed R1</td><td>W</td><td>Gribilas (1832)</td><td>1832</td><td>W</td><td>95.4</td><td>C47</td><td></td></tr>
+    <tr><td>Canada Closed R2</td><td>W</td><td>Chiku-Ratte (2331)</td><td>2331</td><td>D</td><td>89.3</td><td>C47</td><td></td></tr>
+    <tr class="row-good"><td>Dalhousie R4</td><td>W</td><td>Tanusri S (1603)</td><td>1603</td><td>W</td><td>94.2</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Dalhousie R3</td><td>B</td><td>Dec, Paul (1948)</td><td>1948</td><td>W</td><td>97.7</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Dalhousie R5</td><td>B</td><td>Yancey (1747)</td><td>1747</td><td>W</td><td>97.2</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Dalhousie R1</td><td>W</td><td>Fillmore (1722)</td><td>1722</td><td>W</td><td>93.3</td><td>?</td><td>D squandered, still won</td></tr>
+    <tr class="row-danger"><td>Dalhousie R2</td><td>W</td><td>Kapra (2103)</td><td>2103</td><td>L</td><td>88.1</td><td>?</td><td>G+B: Rd1+Ne7 missed</td></tr>
+    <tr class="row-danger"><td>Hart House R6</td><td>W</td><td>Dhaliwal (2086)</td><td>2086</td><td>L</td><td>92.5</td><td>B22</td><td>H: h5 mv#40</td></tr>
+    <tr class="row-danger"><td>Hart House R4</td><td>B</td><td>Yin (1993)</td><td>1993</td><td>L</td><td>94.2</td><td>B10</td><td></td></tr>
+    <tr><td>Hart House R1</td><td>W</td><td>Plotkin (2370)</td><td>2370</td><td>D</td><td>94.7</td><td>B06</td><td>D squandered, drew</td></tr>
+    <tr class="row-danger"><td>Hart House R2</td><td>B</td><td>Zhang, Samuel (~2000)</td><td>0</td><td>L</td><td>87.3</td><td>B15</td><td>F: a6 mv#26 from 0.00</td></tr>
+    <tr class="row-good"><td>Halifax Xmas R4</td><td>W</td><td>Yancey (1723)</td><td>1723</td><td>W</td><td>92.3</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Halifax Xmas R5</td><td>B</td><td>Fillmore (1700)</td><td>1700</td><td>W</td><td>92.4</td><td>?</td><td></td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-blue" style="margin-top:16px;">
+  <strong>Accuracy summary (64 games):</strong> Best games: 99.5% (NAYCC R6 vs Vemparala 2280, White, DRAW), 98.7% (Maritime R1 vs Mandel 1937; World Youth R11). Worst: 84.5% (Quebec R4), 85.6% (Sambuev R7, 2 transition errors). Average ~92–93%. Calix plays strong opening theory and strong endgames — his weakness is entirely in the transition zone. The pattern is surgical: get him off preparation, keep the position complex at moves 16–28.
+</div>
+
+<p style="margin-top:20px;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  <a href="matchup-calix.html">Matchup →</a> ·
+  <a href="matchup-calix-gm.html">GM Battle Plan →</a>
+</p>
+
+</body>
+</html>
