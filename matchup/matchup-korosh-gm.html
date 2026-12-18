@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Bolandnazar, Korosh</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #fff3cd; border: 2px solid #856404; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Bolandnazar, Korosh</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Korosh: 1975 FIDE · Canada · Born 2014 (12 years old!)</span>
+  <span>Austin: 1959 FIDE · <strong>−16 Austin underdog</strong></span>
+  <span>Direct: No prior encounter</span>
+  <span>10 OTB games analyzed (Jul 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>⚠️ Rating context — essentially equal matchup:</strong> Korosh at 1975 FIDE is only 16 points above Austin (1959). This is the closest rating match among Canadian opponents. Important context: Korosh's rating jumped sharply — 1928 at Canadian Open (Jul 11–17), 2013 at Toronto Open (Jul 27), settling at 1975 (Nov 2026). He is 12 years old and improving rapidly. <strong>Record vs strong competition: 1W-4L-1D as Black</strong> — four losses as Black, three to players rated 2100+. His White score is better (1W-0L-3D) but all 3 draws were vs 2029–2109 rated players, never converted. The dataset is very small (10 games, one month of competition) — treat all conclusions as preliminary.
+</div>
+
+<!-- ═══ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Korosh as White (4 OTB games, 1W-0L-3D)</h3>
+    <ul>
+      <li><strong>1.e4 exclusively</strong></li>
+      <li>B33 Sicilian Sveshnikov: vs Sun (1911) — WHITE WIN (played White side of Sveshnikov with 6.Ndb5)</li>
+      <li>C42 Petrov 3.Nxe5: vs Xu (2081) — DRAW (16-move near-draw vs 2081)</li>
+      <li>B40 Sicilian Anderssen: vs Jammalamadaka (2109) — DRAW</li>
+      <li><strong>B41 Sicilian Kan + Maroczy Bind 5.c4:</strong> vs Lattafi (2029) — DRAW — <strong>CRITICAL: Korosh played 5.c4 Maroczy Bind vs the e6+a6 Kan/Taimanov structure</strong></li>
+      <li>Lichess study shows B92 Najdorf Opocensky (5.Be2 Be3 Qd2) as White</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Korosh as Black (6 OTB games, 1W-4L-1D)</h3>
+    <ul>
+      <li><strong>1...e5 vs 1.e4</strong> — both documented classical games: C50 Italian (vs GM Preotu 2475, LOSS) and C88 Ruy Lopez (vs Wu 2153, LOSS)</li>
+      <li><strong>D63 QGD Orthodox</strong>: vs Qian 2074 — WIN (only Black win in dataset)</li>
+      <li>D11 QGD Slav: vs Pham Bich Ngoc (WIM, 2203) — DRAW</li>
+      <li>D05 Colle-Rubinstein: vs Hergott (IM, 2391) — LOSS</li>
+      <li>A06 Reti: vs Lu (1975) — LOSS (same-rating opponent!)</li>
+      <li>Black record is 1W-4L-1D — terrible performance as Black, especially vs 1.e4</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses (engine-confirmed)</h3>
+    <ul>
+      <li><strong>Lost drawn endgames (C88 Ruy Lopez vs Wu 2153)</strong>: Eval was <strong>−0.13 (essentially equal) at move 55</strong>, then blundered 3 times in 7 moves to forced mate. CPL pattern: 178 (mistake, −0.13→−1.91), then 325 (blunder, −3.63→−6.88), then 1000 (blunder to #). Loses drawn games he should hold.</li>
+      <li><strong>Cannot convert winning positions</strong>: vs Sun 1911 (White, B33, WIN), had +6.91 at move 44 — played Qc7+? (CPL 655, dropped to +0.36). Earlier Rg8? (CPL 396, +6.83→+2.87). Won despite squandering a +7 advantage. His avg accuracy in this win was only 89%.</li>
+      <li><strong>Critical middlegame blunder vs Pham (D11 Slav)</strong>: Move 21 Rbd8 (CPL 311, −0.21→−3.32) — threw away a balanced position vs WIM 2203. Pattern: rook activity miscalculation in solid/closed positions.</li>
+      <li><strong>Late-game blunders under pressure</strong>: 3 games ended with a blunder-chain (Wu R5, Lu R7, Hergott R9). In all three, Korosh played accurately until the late middlegame, then collapsed. Pattern: accuracy holds early, falls in complex late-game calculations.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Engine Accuracy — 10-game summary (Jul 2026)</h3>
+    <ul>
+      <li><strong>Overall avg: 92.5%</strong> — consistent but not elite; never below 89%</li>
+      <li><strong>As White (4g): 93.0% avg</strong> — 1W-0L-3D (R8 89.0%, R2 90.9%, R4 95.4%, R6 96.4%)</li>
+      <li><strong>As Black (6g): 92.2% avg</strong> — 1W-4L-1D (R1-TO 92.3%, R9 92.4%, R7 91.5%, R5 91.9%, R3 95.4%, R1-CO 89.6%)</li>
+      <li><strong>Best game: R6 vs Xu 2081 → 96.4%</strong> (C42, White, DRAW, 16 moves — very short game)</li>
+      <li><strong>Best full game: R3 vs Qian 2074 → 95.4%</strong> (D63, Black, WIN, 28 moves)</li>
+      <li><strong>Worst game: R8 vs Sun 1911 → 89.0%</strong> (B33, White, WIN — 2B/3M/3I despite winning)</li>
+      <li>Losses all show 92–92.4% accuracy — Korosh played well but lost to stronger opponents; losses are results of opponent dominance, not Korosh's catastrophic play</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION TABLE ═══ -->
+<h3>Korosh as Black vs 1.e4 — All documented games (2 games, Jul 2026)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>Result</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>C50 Italian Game: Giuoco Pianissimo</strong></td>
+      <td>1</td>
+      <td>LOSS vs Preotu 2475 (GM)</td>
+      <td><strong>Italian 3.Bc4</strong> — Austin's exact system. Korosh played the Giuoco Pianissimo tabiya (3...Nf6 4.d3 Bc5 5.O-O O-O 6.Re1) and lost. Austin should replicate this structure.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>C88 Ruy Lopez (anti-Marshall)</strong></td>
+      <td>1</td>
+      <td>LOSS vs Wu 2153 (CM)</td>
+      <td>Austin does NOT play Ruy Lopez — plays Italian 3.Bc4. If Korosh plays 3...a6, Austin ignores the Ruy Lopez line and continues with Italian structures (3.Bc4 instead of 3.Bb5 from the start).</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>Dataset warning:</strong> Only 2 games of Korosh as Black vs 1.e4, both from Canadian Open 2026. The conclusions are directional, not statistically robust. However: both games were losses, in Italian/Lopez structures Korosh chose himself. Austin plays Italian 3.Bc4 — this is confirmed as the right weapon given the available evidence.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Italian 3.Bc4 exploits Korosh's 1...e5 weakness</h2>
+
+<div class="callout callout-blue">
+  <strong>Core advantage:</strong> Korosh plays 1...e5 as his primary Black response vs 1.e4 — Giuoco Pianissimo (C50) in his only Toronto Open game. Austin plays Italian 3.Bc4 (confirmed in CLAUDE.md — NOT Ruy Lopez). Korosh lost to GM Preotu 2475 in this exact structure. Austin's Italian weapon directly targets Korosh's known weakness as Black. Crucially, Austin has practiced Giuoco Pianissimo extensively in 2026 study games (vs Heye Gao C54, multiple study wins).
+</div>
+
+<h3>Branch A — Italian Pianissimo vs 1...e5 2...Nc6 3...Nf6 (Korosh's documented structure)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d3 Bc5 5.c3 O-O 6.O-O d6 7.Bb3 — Pianissimo main</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bc4</span></span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4.d3</span> <span class="mv-z">Bc5</span>
+  <span class="mv-a">5.c3</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">6.O-O</span> <span class="mv-z">d6</span>
+  <span class="mv-a"><span class="key-move">7.Bb3</span></span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>0.00 depth 50</strong> — equal position, standard Pianissimo tabiya. FEN: <code>r1bq1rk1/ppp2ppp/2np1n2/2b1p3/4P3/1BPP1N2/PP3PPP/RNBQ1RK1 b - - 1 7</code>. Austin's plan: Nbd2, Re1, Nf1-g3 (or h3), then h4-h5 kingside advance OR a4-a5 queenside pressure once Black commits structure.</p>
+<p>7.Bb3 is the key Pianissimo move — the bishop retreats to safety while maintaining pressure on f7. Austin's strategic plan: after Nbd2-f1-g3 (the standard Italian knight reroute), prepare h4-h5 for a kingside attack if Korosh castles kingside (likely). The equal eval (+0.00) means Austin must play for imbalance, not expect an opening advantage. Austin's strength is the middlegame — the equal structure suits his combinational style once pieces are developed. This is the exact structure Korosh lost to GM Preotu in.</p>
+</div>
+
+<h3>Branch B — Giuoco Piano proper (5.d4 — sharper early central battle)</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.cxd4 Bb4+ 7.Bd2 Bxd2+ 8.Nbxd2 d5</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bc4</span></span> <span class="mv-z">Bc5</span>
+  <span class="mv-a">4.c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">5.d4</span> <span class="mv-z">exd4</span>
+  <span class="mv-a">6.cxd4</span> <span class="mv-z">Bb4+</span>
+  <span class="mv-a">7.Bd2</span> <span class="mv-z">Bxd2+</span>
+  <span class="mv-a">8.Nbxd2</span> <span class="mv-z">d5</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.08 depth 38</strong> — essentially equal with active IQP structure. FEN: <code>r1bqk2r/ppp2ppp/2n2n2/3p4/2BPP3/5N2/PP1N1PPP/R2QK2R w KQkq - 0 9</code>. Austin's plan: 9.exd5 Nxd5 10.O-O O-O 11.Re1 — IQP position with active pieces. White has the IQP but active piece play. Austin's IQP expertise (noted in CLAUDE.md) makes this favorable territory.</p>
+<p>If Korosh plays 4...Bc5 (Giuoco Piano proper), Austin can push 5.d4 immediately for a sharper fight. After 8...d5, White recaptures on d5 and enters an IQP structure. Austin has practiced IQP positions extensively (Tarrasch French, Nimzo-Indian). The active pieces compensate for the IQP. Korosh at 12 years old with limited database experience in IQP structures is likely to go wrong here.</p>
+</div>
+
+<h3>Branch C — If Korosh plays 1...c5 (Sicilian) instead of 1...e5</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 Nc6 3.Bb5 — Rossolimo (no documented Korosh Sicilian as Black)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5</span></span>
+</div>
+<p class="note">Zero documented Korosh games with 1...c5 as Black. Very low probability. If he deviates from 1...e5: Austin plays standard Rossolimo 3.Bb5. After 3...g6 (fianchetto): 4.O-O Bg7 5.c3 → Rossolimo Exchange or Rossolimo with d4. Austin's practiced weapon from multiple matchups.</p>
+</div>
+
+<h3>Branch D — If Korosh plays 1...e6 (French) or other unusual responses</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 e6 2.d4 d5 3.Nd2 — Tarrasch (no documented French for Korosh as Black)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span>
+</div>
+<p class="note">Zero documented French games for Korosh as Black. Very low probability. If French: Austin plays Tarrasch 3.Nd2 (NEVER 3.e5 Advance). Very unlikely given Korosh's documented 1...e5 preference.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Nf1-g3 kingside reroute</strong></td>
+      <td>Italian Pianissimo: after 7.Bb3 Nbd2 Re1, play Nf1-g3 to support h4-h5</td>
+      <td>The Italian knight reroute targets Black's kingside. If Korosh castles kingside (expected from C50/C88 games), Austin launches h4-h5. Korosh lost to this exact Italian structure vs Preotu 2475.</td>
+    </tr>
+    <tr>
+      <td>IQP pressure after 5.d4</td>
+      <td>Giuoco Piano Branch B: active center with IQP after exd5</td>
+      <td>Austin has IQP expertise. 12-year-old Korosh likely lacks deep IQP structure knowledge. The active piece play compensates for the isolated pawn weakness.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>⚠️ NEVER 3.Bb5 Ruy Lopez as first choice</strong></td>
+      <td>After 1.e4 e5 2.Nf3 Nc6</td>
+      <td>Austin plays Italian (3.Bc4) — NOT Ruy Lopez (3.Bb5) vs 1...e5. CLAUDE.md is explicit. The C88 Ruy Lopez game was Korosh's choice as Black vs Wu 2153 — irrelevant for Austin's repertoire.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Taimanov Sicilian vs Korosh's 1.e4 (Maroczy Bind warning)</h2>
+
+<div class="callout callout-danger">
+  <strong>⚠️ CRITICAL — Maroczy Bind warning:</strong> Korosh played <strong>5.c4 (Maroczy Bind)</strong> in one of his 4 White games (B41 vs Lattafi 2029). After Austin's Taimanov 1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6, if Korosh plays 5.c4 (not 5.Nc3), Austin enters Maroczy Bind territory. This is documented in CLAUDE.md as a "trap to avoid as Black." Cloud eval after 8.O-O O-O: <strong>+0.57 depth 29</strong> — meaningful White edge. Austin must know the Maroczy response (5...Nf6 6.Nc3 d6 7.Be2 Be7 8.O-O O-O → solid but slightly inferior). Avoid this if possible, but know the plan if it arises.
+</div>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Korosh plays 1.e4 exclusively. Austin's standard Taimanov Sicilian (1...c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7) is the primary response. Korosh has only 4 documented White games — B33 Sveshnikov, C42 Petrov, B40 Sicilian Anderssen, B41 Maroczy Bind. No documented Open Sicilian 5.Nc3 games vs the Taimanov structure (the B41 game was vs a Kan 4...a6 structure, not Taimanov 4...Nc6). Austin should play the Taimanov mainline and be ready for the Maroczy deviation.
+</div>
+
+<h3>Branch A — Taimanov main line vs 5.Nc3 (most likely)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 — Taimanov B47</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a"><span class="key-move">Qc7</span></span>
+  <span class="mv-z">6.Be2</span> <span class="mv-a">a6</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">8.Be3</span> <span class="mv-a">Be7</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.21 depth 38</strong> — slight White edge, standard Taimanov territory. FEN: <code>r1b1k2r/1pqpbppp/p1n1pn2/8/3NP3/2N1B3/PPP1BPPP/R2Q1RK1 w kq - 4 9</code>. Austin's plan: ...O-O, ...d6, then ...e5 to kick the Nf4 or ...b5-b4 queenside counterplay. Standard B47 Taimanov structure Austin has practiced extensively.</p>
+<p>After 5...Qc7, Austin is in home territory — the Taimanov B47 Bastrikov variation. This is Austin's most practiced Black setup (PAM 2026, 6+ study games). After 8...Be7, plans include O-O then ...d6, ...e5 or ...b5. Standard play — no special preparation needed beyond Austin's existing Taimanov knowledge. Korosh has never played a documented game vs this structure.</p>
+</div>
+
+<h3>Branch B — Maroczy Bind warning: 5.c4 instead of 5.Nc3</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.c4 — Maroczy Bind (Korosh documented this!)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z"><span class="bad-move">5.c4</span></span> <span class="mv-a"><span class="key-move">Nf6</span></span>
+  <span class="mv-z">6.Nc3</span> <span class="mv-a">d6</span>
+  <span class="mv-z">7.Be2</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">8.O-O</span> <span class="mv-a">O-O</span>
+</div>
+<p class="note">⚠️ Lichess cloud eval <strong>+0.57 depth 29</strong> — White has a meaningful edge in the Maroczy. FEN: <code>r1bq1rk1/pp2bppp/2nppn2/8/2PNP3/2N5/PP2BPPP/R1BQ1RK1 w - - 4 9</code>. Austin's plan in the Maroczy: ...Nd7 (freeing the f6 square), ...a5 to fix the queenside, ...Nc5 or ...Ne5 to contest the d4 square. The key danger: Korosh's c4 pawn controls d5 — Austin cannot easily push ...d5. Plan: ...Nd7-c5-e6 knight maneuver to press the d4 knight.</p>
+<p>Korosh played 5.c4 in Canadian Open R2 vs Lattafi (B41 Kan structure with 4...a6). After Austin's Taimanov 4...Nc6, Korosh might try the same 5.c4 Maroczy. The resulting position (after 8...O-O) gives White +0.57 — better than Austin wants. Austin's plan: 1) ...Nd7 (the standard Maroczy maneuver — knight goes to d7-c5 or d7-e5 to contest d4), 2) ...a5 to fix White's queenside, 3) slow squeeze on the queenside. NEVER play ...d5 prematurely — it creates an isolated pawn on d5. <strong>Key rule: in the Maroczy, Austin plays for ...Ne5 or ...Nc5 to pressure the d4 knight, not ...d5 breaks.</strong></p>
+</div>
+
+<h3>Branch C — Taimanov 6.Ndb5 safety check</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 5.Nc3 Qc7 6.Ndb5 — must play 6...d6! NEVER 6...Bc5??</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a">c5</span>
+  <span class="mv-z">2.Nf3</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d4</span> <span class="mv-a">cxd4</span>
+  <span class="mv-z">4.Nxd4</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">5.Nc3</span> <span class="mv-a">Qc7</span>
+  <span class="mv-z">6.Ndb5</span> <span class="mv-a"><span class="key-move">d6!</span></span>
+</div>
+<p class="note">CRITICAL safety rule: after 6.Ndb5, Austin plays <strong>6...d6!</strong> NEVER <strong>6...Bc5??</strong> (bishop trap at move 10 — the PAM 2026 R7 catastrophe). Very low probability Korosh plays this — he is a 12-year-old who has never shown this specific 6.Ndb5 preparation — but Austin must know it cold. After 6...d6: 7.Bf4 Nf6 8.Bg5 → normal game.</p>
+</div>
+
+<h3>Branch D — vs Korosh's unusual White tries (Petrov territory if Black plays 1...e5)</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: vs 1.e4 non-Sicilian-accepting setups — Austin always plays 1...c5 Taimanov</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.e4</span> <span class="mv-a"><span class="key-move">c5</span></span>
+</div>
+<p class="note">Austin plays 1...c5 regardless. After 1...c5 2.Nf3 e6 3.d4 cxd4, the game is on Austin's home turf. If Korosh plays 2.Nc3, 2.d3, or other unusual setups: Austin continues 2...e6 3...Nf6 → Taimanov-ish flexible structure waiting for the right moment to play 4...Nc6. NEVER 1...e5 (Austin's fixed repertoire). NEVER 1...c6 Caro-Kann.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 3: ACCURACY PROFILE ═══ -->
+<h2 class="analysis">Part 3 — Game Record and Pattern Analysis</h2>
+
+<div class="callout callout-gold">
+  <strong>Dataset note (10 games, one month):</strong> Korosh's entire analyzed dataset is 10 games from July 2026 (9 Canadian Open, 1 Toronto Open). Overall 92.5% engine accuracy. All strategic conclusions are based on this single month of competition — the patterns are real but the sample is small. Korosh has improved sharply (1928→2013→1975 FIDE) and may have more recent game data not yet collected. Treat this as a scouting report, not a deep statistical profile.
+</div>
+
+<h3>Canadian Open 2026 + Toronto Open 2026 — complete dataset</h3>
+<table>
+  <thead>
+    <tr><th>Date</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>ECO</th><th>Opening</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>2026.07.27</td><td>B</td><td>Preotu (GM)</td><td>2475</td><td>LOSS</td><td>C50</td><td>Italian Giuoco Pianissimo</td></tr>
+    <tr class="row-danger"><td>2026.07.17</td><td>B</td><td>Hergott (IM)</td><td>2391</td><td>LOSS</td><td>D05</td><td>Colle-Rubinstein</td></tr>
+    <tr class="row-good"><td>2026.07.16</td><td>W</td><td>Sun</td><td>1911</td><td>WIN</td><td>B33</td><td>Sicilian Sveshnikov</td></tr>
+    <tr class="row-danger"><td>2026.07.15</td><td>B</td><td>Lu</td><td>1975</td><td>LOSS</td><td>A06</td><td>Reti Opening</td></tr>
+    <tr><td>2026.07.14</td><td>W</td><td>Xu, Leon</td><td>2081</td><td>DRAW</td><td>C42</td><td>Petrov 3.Nxe5</td></tr>
+    <tr class="row-danger"><td>2026.07.13</td><td>B</td><td>Wu (CM)</td><td>2153</td><td>LOSS</td><td>C88</td><td>Ruy Lopez anti-Marshall</td></tr>
+    <tr class="row-good"><td>2026.07.12</td><td>B</td><td>Qian (CM)</td><td>2074</td><td>WIN</td><td>D63</td><td>QGD Orthodox</td></tr>
+    <tr><td>2026.07.12</td><td>W</td><td>Jammalamadaka (CM)</td><td>2109</td><td>DRAW</td><td>B40</td><td>Sicilian Anderssen</td></tr>
+    <tr><td>2026.07.11</td><td>B</td><td>Pham Bich Ngoc (WIM)</td><td>2203</td><td>DRAW</td><td>D11</td><td>QGD Slav</td></tr>
+    <tr><td>2026.07.11</td><td>W</td><td>Lattafi (CM)</td><td>2029</td><td>DRAW</td><td>B41</td><td>Sicilian Kan + Maroczy Bind 5.c4</td></tr>
+  </tbody>
+</table>
+
+<h3>Record breakdown</h3>
+<table>
+  <thead>
+    <tr><th>Color</th><th>W</th><th>L</th><th>D</th><th>Total</th><th>Score%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td><strong>As White</strong></td><td>1</td><td>0</td><td>3</td><td>4</td><td>62.5%</td><td>WIN vs 1911; DRAWs vs 2029/2081/2109. No losses.</td></tr>
+    <tr class="row-danger"><td><strong>As Black</strong></td><td>1</td><td>4</td><td>1</td><td>6</td><td>25.0%</td><td>WIN vs 2074 (D63 QGD); DRAW vs 2203; LOSSES to 1975, 2153, 2391, 2475</td></tr>
+    <tr><td><strong>Overall</strong></td><td>2</td><td>4</td><td>4</td><td>10</td><td>40.0%</td><td>Majority of games were draws or losses to strong players</td></tr>
+  </tbody>
+</table>
+
+<h3>Known patterns (engine-confirmed)</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Loses drawn endgames — blunder chain in final 10 moves</strong></td>
+      <td>Canadian Open R5 vs Wu 2153 (C88, Black, LOSS, 91.9%): Position was <strong>−0.13 at move 55</strong> (essentially equal). Then: 55...Bxe5? (mistake, CPL 178, →−1.91), 58...Qh1+? (blunder, CPL 325, →−6.88), 62...Qxg3?? (blunder, CPL 1000, →#). Lost a draw vs a 2153-rated player in the last 8 moves.</td>
+      <td>Push for complexity in the late middlegame. If Austin reaches an equal or slightly worse endgame, fight — Korosh cannot hold. The Wu collapse shows he calculates poorly under mutual time pressure in the final phase.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Cannot convert White winning advantages</strong></td>
+      <td>Canadian Open R8 vs Sun 1911 (B33, White, WIN, 89.0%): Had +6.91 at move 44, played 44.Qc7+? (blunder, CPL 655, dropped to +0.36). Earlier: 36.Rg8? (blunder, CPL 396, +6.83→+2.87); 28.h3? (mistake, CPL 273, +5.64→+2.91). Won despite 2 blunders that squandered a +7 advantage. Best game as White was only 89%.</td>
+      <td>Don't fear Korosh having a White advantage. He demonstrably cannot convert — even a +7 position produced multiple blunders. Austin must stay competitive and fight for complications; Korosh will misplay the conversion.</td>
+    </tr>
+    <tr>
+      <td><strong>Rook placement errors in closed positions</strong></td>
+      <td>Canadian Open R1 vs Pham Bich Ngoc WIM 2203 (D11 Slav, Black, DRAW, 89.6%): Move 21...Rbd8? (blunder, CPL 311, −0.21→−3.32) — a rook activity miscalculation in a balanced QGD/Slav structure. Korosh had been holding well up to this point.</td>
+      <td>In solid/closed QGD structures, Korosh misjudges rook activity. Austin's Taimanov Sicilian creates dynamic imbalances that reward tactical calculation — the kind of position where Korosh makes rook errors under pressure.</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>Best game: D63 QGD win vs Qian CM 2074</strong></td>
+      <td>Canadian Open R3 (D63, Black, WIN, 95.4%, 0B/0M/2I): Korosh played nearly perfectly (95.4%) and won vs a 2074-rated player. The win came when Qian played 28.Nxa5?? — but Korosh played accurately to that point. Only 2 small inaccuracies (CPL 78 and 57).</td>
+      <td>D63 QGD is not in Austin's repertoire — he plays Nimzo vs 1.d4. The 95.4% game required a White blunder to convert. Korosh's ceiling in well-prepared positions is high, but he needs opponent errors to win clean games.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Korosh plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...e5 (most likely)</strong></td>
+      <td><strong>2.Nf3 Nc6 3.Bc4 — Italian</strong> (NEVER 3.Bb5 Ruy Lopez)</td>
+      <td>CRITICAL — Korosh's documented Black system vs 1.e4. He lost to GM Preotu in the Giuoco Pianissimo (C50). Austin plays Italian 3.Bc4, same weapon. Standard Pianissimo tabiya with 4.d3 Bc5 5.c3 O-O 6.O-O d6 7.Bb3.</td>
+    </tr>
+    <tr>
+      <td>1...e5, then plays 3...Bc5 early</td>
+      <td>4.c3 Nf6 5.d4 — Giuoco Piano proper (Branch B)</td>
+      <td>Sharper play. After 5.d4 exd4 6.cxd4 Bb4+ 7.Bd2 Bxd2+ 8.Nbxd2 d5 → IQP structure eval +0.08. Austin's IQP expertise is relevant here.</td>
+    </tr>
+    <tr>
+      <td>1...e5, then plays Ruy Lopez structure (3...a6 after 3.Bc4)</td>
+      <td>4.d3 — continue Italian Pianissimo regardless</td>
+      <td>3.Bc4 is Austin's move. If Korosh plays 3...a6 (irrelevant vs Italian), Austin continues 4.d3 Bc5 5.c3 Pianissimo. 3...a6 is a Ruy Lopez response — harmless vs Italian.</td>
+    </tr>
+    <tr>
+      <td>1...c5 (Sicilian)</td>
+      <td>2.Nf3 Nc6 3.Bb5 — Rossolimo</td>
+      <td>Zero documented Korosh Sicilian as Black. Very low probability. Standard Austin Rossolimo if it arises.</td>
+    </tr>
+    <tr>
+      <td>1...e6 (French)</td>
+      <td>2.d4 d5 3.Nd2 — Tarrasch</td>
+      <td>Zero documented French. Very low probability. NEVER 3.e5 Advance.</td>
+    </tr>
+    <tr>
+      <td>1...c6 (Caro-Kann)</td>
+      <td>2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK</td>
+      <td>Zero documented Caro-Kann. Austin's practiced Exchange CK weapon.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Korosh plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3</strong></td>
+      <td><strong>5...Qc7 — Taimanov B47</strong></td>
+      <td>STANDARD. Austin's home territory. Standard Taimanov after 6.Be2 a6 7.O-O Nf6 8.Be3 Be7 → eval +0.21. Very comfortable for Austin.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.c4 — Maroczy Bind!</strong></td>
+      <td><strong>5...Nf6 6...d6 7...Be7 — solid Maroczy response</strong></td>
+      <td>⚠️ KOROSH HAS PLAYED 5.c4 (documented B41 game). After 8.O-O O-O → eval +0.57 for White. Austin's plan: ...Nd7-c5, ...a5, ...Ne5 — contest the d4 square. NEVER ...d5 prematurely. Know this plan cold.</td>
+    </tr>
+    <tr>
+      <td>5.Nc3 Qc7 6.Ndb5</td>
+      <td><strong>6...d6!</strong> NEVER 6...Bc5??</td>
+      <td>PAM 2026 R7 catastrophe — bishop trap. Very low probability Korosh plays this, but mandatory to know. 6...d6! is correct. 6...Bc5?? loses by move 10.</td>
+    </tr>
+    <tr>
+      <td>1.e4, non-Sicilian response from Austin not an option</td>
+      <td>Always 1...c5 → Taimanov</td>
+      <td>Austin's Black repertoire is fixed. NEVER 1...c6 Caro-Kann. NEVER 1...e5. Always 1...c5 → Taimanov.</td>
+    </tr>
+    <tr>
+      <td>1.d4 (very unusual — only 1.e4 documented for Korosh)</td>
+      <td>1...Nf6 2...e6 3...Bb4 — Nimzo-Indian</td>
+      <td>Zero documented 1.d4 for Korosh. Very low probability. Austin plays Nimzo-Indian (3.Nc3 Bb4). Never KID or QGD.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.1;">
+  <li><strong>Near-equal rating matchup:</strong> Korosh at 1975 is only 16 points above Austin (1959). This is competitive but winnable. Austin has beaten higher-rated players. Don't be intimidated by the number — the dataset shows Korosh went 2W-4L-4D overall, well below his rating's expected score.</li>
+  <li><strong>Italian 3.Bc4 is the targeted weapon as White:</strong> Korosh lost to GM Preotu 2475 in the C50 Italian Giuoco Pianissimo — the exact structure Austin will play. The tool that killed Korosh as Black vs a 2475 is the same tool Austin uses. Trust the weapon.</li>
+  <li><strong>Know the Maroczy Bind plan as Black:</strong> Korosh played 5.c4 (Maroczy) in a documented game. After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.c4, play 5...Nf6 → 6.Nc3 d6 → 7.Be2 Be7 → 8.O-O O-O, then ...Nd7-c5 / ...a5 / ...Ne5. Never ...d5 prematurely. White has +0.57 but it's manageable.</li>
+  <li><strong>Target complexity — Korosh's draw tendency:</strong> 3 of 4 White games were draws (vs 2029–2109). Korosh tends to reach draws rather than pressing for wins. Austin should steer for sharp, unbalanced positions where draws don't happen by default.</li>
+  <li><strong>Korosh's Black weakness is profound (25% score as Black):</strong> 1W-4L-1D as Black. Lost to a 1975-rated player (same as Korosh) — this is the most revealing data point. Austin at 1959 is at the same level as the opponent that beat Korosh. Apply similar competitive pressure.</li>
+  <li><strong>Dataset caveat:</strong> 10 games from one month (July 2026) is too small for firm statistical conclusions. Korosh is 12 years old and improving rapidly. The tactical and positional landscape may shift. Austin should not be overconfident — play the opening weapons, compete hard, trust training.</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 5: ENGINE ACCURACY TABLE ═══ -->
+<h2 class="reference">Part 5 — Engine Accuracy Reference (10 games · movetime-800)</h2>
+<p class="note">Analysis complete. 10 OTB classical games, July 2026. Overall avg: <strong>92.5%</strong>. As White (4g): 93.0%. As Black (6g): 92.2%.</p>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>C</th><th>Opponent</th><th>Elo</th><th>Res</th><th>Acc%</th><th>ECO</th><th>B/M/I</th><th>Tournament</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>2026.07.27</td><td>B</td><td>Preotu, Razvan (GM)</td><td>2475</td><td>L</td><td><strong>92.3</strong></td><td>C50</td><td>2/3/2</td><td>Toronto Open 2026</td></tr>
+    <tr class="row-danger"><td>2026.07.17</td><td>B</td><td>Hergott, Dion (IM)</td><td>2391</td><td>L</td><td><strong>92.4</strong></td><td>D05</td><td>3/0/6</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-good"><td>2026.07.16</td><td>W</td><td>Sun, Jonathan</td><td>1911</td><td>W</td><td><strong>89.0</strong></td><td>B33</td><td>2/3/3</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-danger"><td>2026.07.15</td><td>B</td><td>Lu, Eddie</td><td>1975</td><td>L</td><td><strong>91.5</strong></td><td>A06</td><td>3/2/8</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07.14</td><td>W</td><td>Xu, Leon</td><td>2081</td><td>D</td><td><strong>96.4</strong></td><td>C42</td><td>0/0/0</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-danger"><td>2026.07.13</td><td>B</td><td>Wu, Jonathan (CM)</td><td>2153</td><td>L</td><td><strong>91.9</strong></td><td>C88</td><td>2/2/2</td><td>Canadian Open 2026</td></tr>
+    <tr class="row-good"><td>2026.07.12</td><td>B</td><td>Qian, Eric (CM)</td><td>2074</td><td>W</td><td><strong>95.4</strong></td><td>D63</td><td>0/0/2</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07.12</td><td>W</td><td>Jammalamadaka, Vihaan (CM)</td><td>2109</td><td>D</td><td><strong>95.4</strong></td><td>B40</td><td>0/1/1</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07.11</td><td>B</td><td>Pham Bich Ngoc (WIM)</td><td>2203</td><td>D</td><td><strong>89.6</strong></td><td>D11</td><td>1/1/4</td><td>Canadian Open 2026</td></tr>
+    <tr><td>2026.07.11</td><td>W</td><td>Lattafi, Youcef (CM)</td><td>2029</td><td>D</td><td><strong>90.9</strong></td><td>B41</td><td>0/0/7</td><td>Canadian Open 2026</td></tr>
+  </tbody>
+</table>
+
+<h3>Summary by tournament and color</h3>
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>Games</th><th>W–L–D</th><th>Avg Acc%</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Canadian Open 2026 (as White)</td><td>4</td><td>1W–0L–3D</td><td>93.0%</td><td>R8 89.0%, R2 90.9%, R4 95.4%, R6 96.4%</td></tr>
+    <tr><td>Canadian Open 2026 (as Black)</td><td>5</td><td>1W–3L–1D</td><td>91.8%</td><td>R9 92.4%, R7 91.5%, R5 91.9%, R3 95.4%, R1 89.6%</td></tr>
+    <tr><td>Toronto Open 2026 (as Black)</td><td>1</td><td>0W–1L–0D</td><td>92.3%</td><td>vs GM Preotu 2475 — only game</td></tr>
+    <tr><td><strong>OVERALL</strong></td><td><strong>10</strong></td><td><strong>2W–4L–4D</strong></td><td><strong>92.5%</strong></td><td>July 2026 only — entire dataset</td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top:14px;">
+  <a href="../austin-prep.html">← Prep Index</a>
+</p>
+
+</body>
+</html>
