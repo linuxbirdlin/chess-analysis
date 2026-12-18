@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weakness Exploitation: Morrison, Kyle</title>
+<style>
+:root { --accent: #1a4a8b; --red: #8b1a1a; --gold: #b8860b; --green: #1a5c1a; --bg: #f8f6f2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       font-size: 14px; color: #1a1a1a; max-width: 920px; margin: 0 auto;
+       padding: 20px 24px; background: var(--bg); }
+
+.page-header { border-left: 6px solid var(--red); background: #fdf0f0;
+               padding: 14px 18px; margin-bottom: 22px; border-radius: 0 5px 5px 0; }
+.page-header h1 { font-size: 1.3em; margin-bottom: 4px; }
+.page-header .meta { font-size: 0.82em; color: #555; }
+.page-header .nav { margin-top: 8px; font-size: 0.82em; }
+.page-header .nav a { color: var(--accent); text-decoration: none; margin-right: 14px; }
+
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
+.stat-box { background: #fff; border: 1px solid #ccc; border-radius: 5px;
+            padding: 10px 14px; flex: 1; min-width: 90px; text-align: center; }
+.stat-box .sval { font-size: 1.5em; font-weight: bold; }
+.stat-box .slabel { font-size: 0.76em; color: #666; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box.red .sval { color: var(--red); }
+.stat-box.green .sval { color: var(--green); }
+.stat-box.gold .sval { color: var(--gold); }
+.stat-box.blue .sval { color: var(--accent); }
+
+.pattern-header { font-size: 1.05em; font-weight: bold; color: #fff;
+                  padding: 10px 14px; border-radius: 5px 5px 0 0; margin-top: 24px; }
+.pattern-body { background: #fff; border: 1px solid #ccc; border-top: none;
+                border-radius: 0 0 5px 5px; padding: 16px; margin-bottom: 6px; }
+.ph-red    { background: #7a1a1a; }
+.ph-orange { background: #7a4a00; }
+.ph-blue   { background: #1a3a7a; }
+.ph-purple { background: #3a1a6a; }
+.ph-gray   { background: #444; }
+
+.corr-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.corr-box { flex: 1; min-width: 80px; border-radius: 4px; padding: 8px 10px; text-align: center; }
+.corr-loss  { background: #fde8e8; border: 1px solid #c88; }
+.corr-draw  { background: #fff8e0; border: 1px solid #bb9; }
+.corr-win   { background: #e8fde8; border: 1px solid #8c8; }
+.corr-box .cval { font-size: 1.3em; font-weight: bold; }
+.corr-box .clabel { font-size: 0.75em; color: #555; }
+
+.game-instance { background: #fafaf8; border: 1px solid #ddd; border-radius: 4px;
+                 padding: 12px 14px; margin: 12px 0; }
+.gi-header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+             margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+.gi-title { font-weight: bold; font-size: 0.95em; flex: 1; }
+.badge { font-size: 0.75em; font-weight: bold; padding: 2px 7px; border-radius: 3px; }
+.badge-loss  { background: #fde8e8; color: #7a0000; }
+.badge-draw  { background: #fff8e0; color: #5a3000; }
+.badge-win   { background: #e8fde8; color: #0a4a0a; }
+.badge-white { background: #f5f5f5; color: #222; border: 1px solid #aaa; }
+.badge-black { background: #333; color: #eee; }
+.badge-event { background: #eef2fb; color: #1a4a8b; }
+.badge-src   { background: #e0f0ff; color: #004080; border: 1px solid #99c; font-size: 0.72em; }
+
+.callout { padding: 9px 13px; border-radius: 4px; margin: 8px 0; font-size: 0.88em; line-height: 1.55; }
+.callout-red    { background: #fff0f0; border-left: 4px solid var(--red); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-blue   { background: #eef2fb; border-left: 4px solid var(--accent); }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-gray   { background: #f5f5f5; border-left: 4px solid #888; }
+.callout-danger { background: #fff0f0; border-left: 4px solid #c00; }
+.callout-warn   { background: #fff8e0; border-left: 4px solid #c80; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.87em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-warn td   { background: #fffbe0 !important; }
+.row-good td   { background: #efffef !important; }
+.row-gray td   { background: #f5f5f5 !important; color: #888; }
+
+h2 { font-size: 1.05em; margin: 24px 0 8px; padding: 7px 12px;
+     border-left: 4px solid var(--accent); background: #f0f3fa; }
+h3 { font-size: 0.95em; margin: 14px 0 6px; color: #333; }
+p { margin: 8px 0; line-height: 1.6; }
+ul { padding-left: 20px; }
+li { margin-bottom: 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Weakness Exploitation Report: Morrison, Kyle</h1>
+  <div class="meta">37 games · Stockfish movetime-800 · Exploitation mode (opponent) · Source: kyle-analysis-results.json</div>
+  <div class="nav">
+    <a href="../austin-prep.html">← Prep Index</a>
+    <a href="matchup-kyle-gm.html">GM Battle Plan →</a>
+  </div>
+</div>
+
+<div class="callout callout-warn">
+  <strong>⚠️ Data age warning:</strong> All 37 games span <strong>Feb 2008 – May 2011</strong> — this dataset is 15 years old. Kyle Morrison is a 1985-born adult player (~40 years old in 2026); his current repertoire and playing strength may differ significantly from this archive. Use these patterns as reference context, not as a reliable prediction of current behavior. Where older patterns align with what can be observed in recent tournament results, weight them more. Treat opening ECO data especially cautiously — B97 Najdorf from 2008–2011 may or may not still be his primary system in 2026.
+</div>
+
+<div class="stats-row">
+  <div class="stat-box blue"><div class="sval">37</div><div class="slabel">Games analyzed</div></div>
+  <div class="stat-box red"><div class="sval">35</div><div class="slabel">Blunders</div></div>
+  <div class="stat-box gold"><div class="sval">29</div><div class="slabel">Mistakes</div></div>
+  <div class="stat-box red"><div class="sval">4</div><div class="slabel">Decisive blunders</div></div>
+  <div class="stat-box gold"><div class="sval">10</div><div class="slabel">Won-pos blunders (≥+4)</div></div>
+  <div class="stat-box green"><div class="sval">102</div><div class="slabel">Total critical moments</div></div>
+</div>
+
+<div class="callout callout-danger">
+  <strong>Primary exploit — Transition zone collapse (Pattern F):</strong> Kyle makes game-losing errors at moves 16–28 in equal positions at a rate of <strong>9/16 leading to losses (56%)</strong>. ALL 16 instances occur in the transition zone (moves 16–28, zero at moves 12–15). Combined with Pattern G (R/Q errors in equal positions: <strong>6 losses in 9 instances, 67% loss rate</strong>), the pattern is clear: Kyle collapses most reliably when the game leaves preparation in the late-opening/early-middlegame and demands independent R/Q coordination decisions. <strong>Austin's exploit: steer to uncharted positions at moves 15–18 and maintain piece complexity through move 28.</strong>
+</div>
+
+<!-- ═══ PATTERN 1: TRANSITION ZONE (F) ═══ -->
+<div class="pattern-header ph-red">PATTERN 1 — Transition Zone Collapse (16 instances · 9 in LOSSES) ★ PRIMARY EXPLOIT</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> Blunder or mistake at moves 16–28 when the position is roughly equal (eval between −1.5 and +1.5).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">9</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">4</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">3</div><div class="clabel">In draws</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:6 / B:10</div><div class="clabel">Color split</div></div>
+    <div class="corr-box" style="background:#f5f5f5;border:1px solid #aaa"><div class="cval" style="font-size:1em">16–28</div><div class="clabel">100% transition</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>Strongest single exploit in the dataset.</strong> The 4 wins with this pattern occurred against weaker opponents (Buscara 2259 didn't capitalize on Bf4??, Olheiser 1915 missed Qxa7?? entirely, Drkulec 2132 missed Ng4??, Sambuev 2492 let Ra5? slide). The 9 losses all involved higher-rated opponents who punished the error immediately. Kyle as Black is more vulnerable than as White (10B vs 6W instances in losses).
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R2 vs Samsonkin, Artiom (2366)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B97 Najdorf</span>
+    </div>
+    <p>Move 26: <strong>Rh6?? (CPL 1000, −0.14 → −10.55)</strong>. Best: <strong>Bxe2</strong>.</p>
+    <p>The most catastrophic single moment in the dataset. The position was essentially equal (−0.14) at move 26 — Kyle placed the rook on h6 (activating the wrong file, likely chasing a kingside attack idea) when the exchange capture Bxe2 was required. The position collapsed from dead even to −10.55 in one move. This instance qualifies as both Pattern F (transition zone, equal position) and Pattern G (rook error). The eval difference of 10.41 pawns in one move from equality is extraordinary.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R1 vs Plotkin, Victor (2202)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B22 Alapin</span>
+    </div>
+    <p>Move 27: <strong>Rc5?? (CPL 490, −0.24 → −5.14)</strong>. Best: <strong>b5</strong>.</p>
+    <p>In an Alapin Sicilian (Kyle as Black vs Plotkin's B22), the position was essentially equal at move 27 (−0.24). Kyle activated the rook to c5 instead of pushing b5 (the pawn advance that would have maintained balance). Rc5 is a natural-looking rook activation, but the pawn thrust was the defensive resource. This qualifies as both Pattern F and Pattern G.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R2 vs Sambuev, Bator (2493) — two consecutive errors</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">E97 KID</span>
+    </div>
+    <p>Move 23: <strong>Bf3? (CPL 209, −0.11 → −2.20)</strong>. Best: <strong>g3</strong>.</p>
+    <p>Move 24: <strong>Bc6? (CPL 239, −0.52 → −2.91)</strong>. Best: <strong>Qc3</strong>.</p>
+    <p>Two consecutive Pattern F errors vs GM Sambuev (2493). At move 23, the position was essentially equal (−0.11); Bf3 (bishop to f3, blocking the g-pawn) instead of g3 converted to −2.20. Kyle then compounded the error with Bc6 at move 24 (bishop to c6, further misplacing the piece) instead of Qc3 (the centralizing move). Two moves converted an equal position to −2.91 — both errors in the KID 1.d4 Nf6 2.c4 g6 structure where Kyle was White.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R4 vs Sellars, Karl (2154)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">D44 Semi-Slav</span>
+    </div>
+    <p>Move 17: <strong>b3? (CPL 391, −0.83 → −4.74)</strong>. Best: <strong>h4</strong>.</p>
+    <p>In a Semi-Slav (D44), Kyle was already slightly inferior (−0.83) but the position was holdable. The pawn push b3 (attacking the c4 structure) instead of h4 (active kingside play) converted a defensible position to −4.74. The b3 thrust is a thematic Semi-Slav idea but required the h4 preparation first.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Color</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>R2 vs Samsonkin (2366)</td><td>26</td><td>B</td><td>Rh6</td><td>Bxe2</td><td>−0.14 → −10.55</td><td>1000</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R1 vs Plotkin (2202)</td><td>27</td><td>B</td><td>Rc5</td><td>b5</td><td>−0.24 → −5.14</td><td>490</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R4 vs Sellars (2154)</td><td>17</td><td>W</td><td>b3</td><td>h4</td><td>−0.83 → −4.74</td><td>391</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R2 vs Sambuev (2493)</td><td>23</td><td>W</td><td>Bf3</td><td>g3</td><td>−0.11 → −2.20</td><td>209</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R2 vs Sambuev (2493)</td><td>24</td><td>W</td><td>Bc6</td><td>Qc3</td><td>−0.52 → −2.91</td><td>239</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R2 vs Noritsyn (2360)</td><td>24</td><td>W</td><td>Qxc4</td><td>Nfe4</td><td>−0.50 → −2.54</td><td>204</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R3 vs Kleinman (2067)</td><td>19</td><td>B</td><td>gxf6</td><td>Nxf6</td><td>−0.30 → −2.63</td><td>233</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R3 vs Gusev (2023)</td><td>24</td><td>B</td><td>e3</td><td>Rb8</td><td>0.00 → −2.19</td><td>219</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Nat Open R4 vs Fernandez (2369)</td><td>26</td><td>B</td><td>gxf5</td><td>Nhf6</td><td>−0.74 → −2.84</td><td>210</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>R2 vs Olheiser (1915)</td><td>27</td><td>W</td><td>Qxa7</td><td>Qc6</td><td>0.00 → −5.53</td><td>553</td><td>WIN (opp didn't punish)</td></tr>
+      <tr class="row-warn"><td>R4 vs Buscara (2259)</td><td>17</td><td>W</td><td>Bf4</td><td>Re1</td><td>+0.17 → −2.76</td><td>293</td><td>WIN (opp didn't punish)</td></tr>
+      <tr class="row-warn"><td>R4 vs Raheb (2232)</td><td>28</td><td>W</td><td>Ng5</td><td>Bf2</td><td>+0.97 → −1.93</td><td>290</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>R5 vs Van Run-Kvist (2056)</td><td>20</td><td>B</td><td>Rc8</td><td>Rxd1+</td><td>−0.04 → −2.67</td><td>263</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>Scarborough R1 vs Beal (1630)</td><td>22</td><td>B</td><td>bxc2</td><td>Qb5</td><td>+0.04 → −3.61</td><td>365</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>R5 vs Drkulec (2132)</td><td>16</td><td>B</td><td>Ng4</td><td>Qxc5</td><td>−0.15 → −1.97</td><td>182</td><td>WIN</td></tr>
+      <tr class="row-warn"><td>R1 vs Sambuev (2492)</td><td>28</td><td>B</td><td>Ra5</td><td>c5</td><td>0.00 → −1.82</td><td>182</td><td>WIN</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 2: R/Q ERRORS ═══ -->
+<div class="pattern-header ph-orange">PATTERN 2 — R/Q Errors in Equal Positions (9 instances · 6 losses · 0 draws/wins excluding 2 wins) STRONG</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> High-CPL rook or queen errors (CPL ≥150) in roughly equal positions (eval −1.5 to +2.0).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">6</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">1</div><div class="clabel">In draw</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">2</div><div class="clabel">In wins</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:3 / B:6</div><div class="clabel">Color split</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>67% of R/Q errors in equal positions lead to losses.</strong> The 2 wins (Olheiser mv#27 Qxa7, Sambuev mv#28 Ra5) occurred against opponents who either didn't spot the error (Olheiser 1915) or the eval swing was minor enough to survive (Ra5, CPL 182). The 6 loss instances represent the clearest single-move pattern in the dataset after Pattern F. Kyle consistently chooses the wrong file or square for major pieces in complex, equal positions at moves 20–45.
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R8 vs Shakhnazarov, Oleg (2143)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">A47</span>
+    </div>
+    <p>Move 36: <strong>Qxe6?? (CPL 482, 0.00 → −4.82)</strong>. Best: <strong>Qc6</strong>.</p>
+    <p>At move 36 the position was <strong>exactly equal (0.00)</strong>. Kyle played Qxe6 (queen captures the e6 pawn, winning material) but overlooked the tactical refutation — Qc6 was required to maintain balance. The eval crashed from 0.00 to −4.82 on a seemingly winning capture. This is a classic "winning material, losing the game" pattern — the pawn capture walked into a tactical sequence.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">R3 vs Gusev, Nikita (2023)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B92 Najdorf</span>
+    </div>
+    <p>Move 33: <strong>Rxe4?? (CPL 422, 0.00 → −4.22)</strong>. Best: <strong>Rf6</strong>.</p>
+    <p>After the Pattern F error at move 24 (e3? CPL 219, also in this game), Kyle managed to fight back to equality by move 33. Then Rxe4 (rook captures on e4) collapsed the position from 0.00 to −4.22 again. Rf6 was the correct defensive rook placement. Two separate errors in the same game converting equal positions to −2 and −4 respectively — a clear recurring pattern against this opponent.</p>
+    <span class="badge badge-src">[Stockfish JSON]</span>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>R2 vs Samsonkin (2366)</td><td>26</td><td>Rh6</td><td>Bxe2</td><td>−0.14 → −10.55</td><td>1000</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R8 vs Shakhnazarov (2143)</td><td>36</td><td>Qxe6</td><td>Qc6</td><td>0.00 → −4.82</td><td>482</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R1 vs Plotkin (2202)</td><td>27</td><td>Rc5</td><td>b5</td><td>−0.24 → −5.14</td><td>490</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R3 vs Gusev (2023)</td><td>33</td><td>Rxe4</td><td>Rf6</td><td>0.00 → −4.22</td><td>422</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R4 vs Derraugh (2124)</td><td>45</td><td>Re7</td><td>Nd2</td><td>+0.78 → −2.53</td><td>331</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R2 vs Noritsyn (2360)</td><td>24</td><td>Qxc4</td><td>Nfe4</td><td>−0.50 → −2.54</td><td>204</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>R5 vs Van Run-Kvist (2056)</td><td>20</td><td>Rc8</td><td>Rxd1+</td><td>−0.04 → −2.67</td><td>263</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>R2 vs Olheiser (1915)</td><td>27</td><td>Qxa7</td><td>Qc6</td><td>0.00 → −5.53</td><td>553</td><td>WIN (opp missed it)</td></tr>
+      <tr class="row-warn"><td>R1 vs Sambuev (2492)</td><td>28</td><td>Ra5</td><td>c5</td><td>0.00 → −1.82</td><td>182</td><td>WIN (small swing)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 3: WON-POSITION COLLAPSE (cosmetic) ═══ -->
+<div class="pattern-header ph-gray">PATTERN 3 — Won-Position Collapse (9 instances · 0 losses) ⚠️ LOW PRIORITY — DO NOT RELY ON</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#888">0</div><div class="clabel">In losses</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">8</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">1</div><div class="clabel">In draw</div></div>
+  </div>
+
+  <div class="callout callout-gray">
+    <strong>Cosmetic — not an exploitable weakness.</strong> Kyle squanders winning positions (≥+4 eval) 9 times across the dataset but converts all 9 to wins or a draw. Zero losses from these moments. Same pattern as Calix and Sergey — Kyle is sloppy in won positions technically but never loses them. Do not design a game plan expecting Kyle to blunder from winning positions. The one draw from this pattern (Raheb R4 mv#41 Qd5?? CPL 453, +4.13→−0.40) is notable — Kyle actually turned a won position into a draw with a queen misplacement, but still didn't lose.
+  </div>
+
+  <p>Notable instances: Ferreira R3 — three consecutive endgame errors at moves 59–61 (CPL 1000 each) while maintaining mate-in-N; Olheiser R2 mv#56 Kd2 (CPL 882, +8.82→0.00) — erased a full 8-pawn advantage in one king move yet still won. These suggest Kyle's endgame technique is poor, but opponents in those games failed to capitalize.</p>
+</div>
+
+<!-- ═══ PATTERN 4: DECISIVE BLUNDERS (C) ═══ -->
+<div class="pattern-header ph-purple">PATTERN 4 — Decisive Blunders (4 instances · 2 losses · 2 draws) MODERATE</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">2</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">2</div><div class="clabel">In draws</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#888">0</div><div class="clabel">In wins</div></div>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Interesting pattern — two decisive blunders that led to draws, not losses.</strong> This means twice Kyle flipped a won position into a losing one, and the opponent failed to convert. This is a broader finding about Kyle's resilience (or opponent inaccuracy) in this dataset. The 2 actual losses from decisive blunders: Shakhnazarov (g6?? mv#33, also Pattern H) and Derraugh (Re7?? mv#45, also Pattern G). Both are R/Q-category errors.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>R8 vs Shakhnazarov (2143)</td><td>33</td><td>g6</td><td>Bd8</td><td>+1.51 → −1.79</td><td>330</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>R4 vs Derraugh (2124)</td><td>45</td><td>Re7</td><td>Nd2</td><td>+0.78 → −2.53</td><td>331</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>R4 vs Raheb (2232)</td><td>28</td><td>Ng5</td><td>Bf2</td><td>+0.97 → −1.93</td><td>290</td><td>DRAW (opp didn't convert)</td></tr>
+      <tr class="row-warn"><td>Scarborough R1 vs Beal (1630)</td><td>15</td><td>Qa5</td><td>Qb6</td><td>+4.10 → −0.84</td><td>494</td><td>DRAW (opp at 1630 missed it)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PART 2: AUSTIN EXPLOITATION GUIDE ═══ -->
+<h2>Austin's Exploitation Guide — Opening and Middlegame Instructions</h2>
+
+<div class="callout callout-blue">
+  <strong>Kyle's repertoire (Austin-specific):</strong><br>
+  <strong>As White:</strong> 1.d4 primary (D15 Slav, D31/D44/D48 Semi-Slav, E91/E97 KID structures). Austin as Black vs 1.d4 plays <strong>Nimzo-Indian Bxc3+</strong> exclusively (never KID/QGD). KID structures (E91/E97) won't appear because Austin plays 2...e6 not 2...g6.<br>
+  <strong>As Black vs 1.e4:</strong> Sicilian Najdorf (B92/B96/B97) — his primary system (many games). Kyle's Najdorf move order: 1...c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6. Austin's GM battle plan specifies <strong>Moscow 3.Bb5+</strong> as Austin's anti-Najdorf weapon.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Austin's approach</th><th>Pattern exploited</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Austin as White — Kyle plays Sicilian Najdorf</strong></td>
+      <td><strong>Moscow Variation 3.Bb5+</strong> after 1.e4 c5 2.Nf3 d6: Austin plays 3.Bb5+ (instead of 3.d4 Open Sicilian). This avoids all of Kyle's deep B96/B97 preparation and forces an unfamiliar structure. After 3.Bb5+ Bd7 4.Bxd7+ Qxd7 5.O-O, the position is strategic rather than tactical. Kyle's Pattern F fires hardest in the transition zone (moves 16–28) when his preparation runs out — the Moscow sidestep is designed to trigger exactly this, forcing independent play from move 10 onward.</td>
+      <td>Pattern F (Kyle's prep ends, collapse at moves 16–28), Pattern G (R/Q errors in unfamiliar structures)</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Austin as Black — Kyle plays 1.d4 (D31/D44/D48 Semi-Slav)</strong></td>
+      <td><strong>Nimzo-Indian Bxc3+</strong> (Austin's fixed 1.d4 response). After 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 4.e3 Bxc3+, Austin follows the ...b6/...Ba6/...Ne4 plan. Kyle's Semi-Slav D31/D44/D48 moves into entirely different territory if Austin responds with Nimzo — Kyle must handle the Bxc3+ structure he's not deeply prepared for. Kyle's Pattern F losses vs Sambuev (E97, two consecutive errors at mv23-24) show he collapses in complex, non-standard 1.d4 positions.</td>
+      <td>Pattern F (Kyle loses in unfamiliar 1.d4 structures too)</td>
+    </tr>
+    <tr>
+      <td><strong>Austin as White — keep imbalance through move 28</strong></td>
+      <td>Kyle's Pattern D (9 won-position blunders, 0 losses) means he endures technically in winning endgames despite errors. Do NOT simplify into a technical endgame where Kyle can survive Pattern D. Keep minor piece complexity on the board through moves 20–30. The goal is to trigger Pattern F/G (his transition zone weakness) before the game reaches a technical endgame phase.</td>
+      <td>Avoid Pattern D territory; exploit Pattern F</td>
+    </tr>
+    <tr>
+      <td><strong>Target positions with active R/Q decisions at moves 20–35</strong></td>
+      <td>Pattern G (6 of 9 R/Q errors in equal positions → losses): Kyle consistently chooses the wrong file or square for major pieces in complex, equal middlegames. Create positions where both sides must make active R/Q decisions at moves 20–35. The Shakhnazarov game (Qxe6?? from 0.00) shows Kyle will take "winning" material when a positional retreat (Qc6) was correct — Austin can aim for positions where the material-winning move is actually a tactical trap.</td>
+      <td>Pattern G (R/Q errors in equal positions)</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>DO NOT expect Kyle to blunder from winning positions</strong></td>
+      <td>Pattern D (9 instances, 0 losses): Kyle always recovers from won-position sloppiness. Don't plan to grind Kyle down from an already-losing position — use Patterns F and G instead. When Kyle has a won position, he will convert it despite technical imprecision.</td>
+      <td>Pattern D — not exploitable</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══ PART 3: FULL GAME RECORD ═══ -->
+<h2>Full Game Record — 37 games (Feb 2008 – May 2011)</h2>
+
+<div class="callout callout-warn">
+  ⚠️ Accuracy numbers from this dataset reflect 15-year-old games. Kyle's current accuracy profile is unknown. The game record is provided for pattern reference, not as a prediction of current play.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>C</th><th>Opponent</th><th>Elo</th><th>Res</th><th>Acc%</th><th>ECO</th><th>Key pattern</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger"><td>? R8</td><td>B</td><td>Shakhnazarov (2143)</td><td>2143</td><td>L</td><td>86.0</td><td>A47</td><td>G: Qxe6 mv#36 from 0.00; H: g6 mv#33</td></tr>
+    <tr class="row-good"><td>? R7</td><td>B</td><td>Belanoff (1997)</td><td>1997</td><td>W</td><td>96.4</td><td>B22</td><td></td></tr>
+    <tr class="row-good"><td>? R6</td><td>W</td><td>Uyanga (2113)</td><td>2113</td><td>W</td><td>92.5</td><td>A80</td><td>D: Qe7 mv#44 (still won)</td></tr>
+    <tr class="row-good"><td>? R5</td><td>B</td><td>Grey (1987)</td><td>1987</td><td>W</td><td>95.3</td><td>B97</td><td></td></tr>
+    <tr class="row-warn"><td>? R4</td><td>W</td><td>Buscara (2259)</td><td>2259</td><td>W</td><td>94.2</td><td>D15</td><td>F: Bf4 mv#17 from +0.17 (opp missed)</td></tr>
+    <tr class="row-danger"><td>? R4</td><td>B</td><td>Derraugh (2124)</td><td>2124</td><td>L</td><td>87.4</td><td>B22</td><td>G+C: Re7 mv#45 from +0.78</td></tr>
+    <tr class="row-danger"><td>? R3</td><td>W</td><td>Voloaca (2225)</td><td>2225</td><td>L</td><td>90.6</td><td>D31</td><td></td></tr>
+    <tr><td>? R1</td><td>B</td><td>Stevens (2310)</td><td>2310</td><td>D</td><td>93.1</td><td>B50</td><td></td></tr>
+    <tr><td>? R5</td><td>B</td><td>Kleinman (2073)</td><td>2073</td><td>D</td><td>95.3</td><td>B26</td><td></td></tr>
+    <tr class="row-danger"><td>? R2</td><td>W</td><td>Noritsyn (2360)</td><td>2360</td><td>L</td><td>86.2</td><td>E91</td><td>F+G: Qxc4 mv#24</td></tr>
+    <tr class="row-danger"><td>? R3</td><td>B</td><td>Gusev (2023)</td><td>2023</td><td>L</td><td>87.3</td><td>B92</td><td>F: e3 mv#24; G: Rxe4 mv#33</td></tr>
+    <tr class="row-good"><td>? R1</td><td>B</td><td>Wu (1916)</td><td>1916</td><td>W</td><td>97.6</td><td>B97</td><td>D: Qxc2+ mv#32 (still won)</td></tr>
+    <tr class="row-good"><td>? R5</td><td>B</td><td>Armstrong (1581)</td><td>1581</td><td>W</td><td>97.3</td><td>D30</td><td></td></tr>
+    <tr class="row-danger"><td>? R3</td><td>B</td><td>Kleinman (2067)</td><td>2067</td><td>L</td><td>90.1</td><td>B96</td><td>F: gxf6 mv#19</td></tr>
+    <tr class="row-danger"><td>? R2</td><td>W</td><td>Sambuev (2493)</td><td>2493</td><td>L</td><td>91.1</td><td>E97</td><td>F×2: Bf3 mv#23 + Bc6 mv#24</td></tr>
+    <tr><td>? R8</td><td>B</td><td>Casareno (1945)</td><td>1945</td><td>D</td><td>92.2</td><td>B92</td><td></td></tr>
+    <tr class="row-good"><td>? R6</td><td>W</td><td>Villalobos (2044)</td><td>2044</td><td>W</td><td>93.7</td><td>E97</td><td></td></tr>
+    <tr class="row-danger"><td>? R4</td><td>W</td><td>Sellars (2154)</td><td>2154</td><td>L</td><td>87.8</td><td>D44</td><td>F: b3 mv#17 from −0.83</td></tr>
+    <tr class="row-good"><td>? R3</td><td>B</td><td>Ferreira (2017)</td><td>2017</td><td>W</td><td>93.4</td><td>B23</td><td>D×3 at mv59-61 (still won)</td></tr>
+    <tr><td>? R5</td><td>B</td><td>Van Run-Kvist (2056)</td><td>2056</td><td>D</td><td>92.0</td><td>A01</td><td>F+G: Rc8 mv#20</td></tr>
+    <tr><td>? R4</td><td>W</td><td>Humphreys (1999)</td><td>1999</td><td>D</td><td>97.0</td><td>B22</td><td></td></tr>
+    <tr><td>? R3</td><td>B</td><td>Fiedler (2126)</td><td>2126</td><td>D</td><td>93.1</td><td>A30</td><td>A: d5 mv#18</td></tr>
+    <tr class="row-warn"><td>? R2</td><td>W</td><td>Olheiser (1915)</td><td>1915</td><td>W</td><td>89.8</td><td>B06</td><td>F+G+D: Qxa7 mv#27 from 0.00 (opp missed)</td></tr>
+    <tr class="row-danger"><td>? R1</td><td>B</td><td>Plotkin (2202)</td><td>2202</td><td>L</td><td>88.0</td><td>B22</td><td>F+G: Rc5 mv#27</td></tr>
+    <tr class="row-good"><td>? R?</td><td>B</td><td>Zubac (2188)</td><td>2188</td><td>W</td><td>91.0</td><td>E25</td><td>B: f6 mv#68, Rd2 mv#71 (still won)</td></tr>
+    <tr class="row-good"><td>? R?</td><td>W</td><td>Dougherty (2205)</td><td>2205</td><td>D</td><td>95.1</td><td>B27</td><td></td></tr>
+    <tr class="row-good"><td>? R?</td><td>B</td><td>Drkulec (2063)</td><td>2063</td><td>W</td><td>97.0</td><td>A11</td><td></td></tr>
+    <tr class="row-good"><td>? R5</td><td>B</td><td>Drkulec (2132)</td><td>2132</td><td>W</td><td>93.3</td><td>E34</td><td>F: Ng4 mv#16 (opp missed)</td></tr>
+    <tr class="row-warn"><td>? R4</td><td>W</td><td>Raheb (2232)</td><td>2232</td><td>D</td><td>86.5</td><td>A62</td><td>C+F: Ng5 mv#28 from +0.97; D: Qd5 mv#41</td></tr>
+    <tr class="row-danger"><td>? R2</td><td>B</td><td>Samsonkin (2366)</td><td>2366</td><td>L</td><td>80.7</td><td>B97</td><td>F+G: Rh6 mv#26 — CATASTROPHIC −0.14→−10.55</td></tr>
+    <tr class="row-good"><td>? R1</td><td>B</td><td>Sambuev (2492)</td><td>2492</td><td>W</td><td>91.5</td><td>B97</td><td>F+G: Ra5 mv#28 from 0.00 (small swing)</td></tr>
+    <tr class="row-danger"><td>Can Open R2</td><td>W</td><td>Cummings (2375)</td><td>2375</td><td>L</td><td>89.5</td><td>D36</td><td></td></tr>
+    <tr><td>Can Open R1</td><td>B</td><td>Sapozhnikov (2248)</td><td>2248</td><td>D</td><td>91.5</td><td>B90</td><td></td></tr>
+    <tr class="row-danger"><td>Nat Open R4</td><td>B</td><td>Fernandez (2369)</td><td>2369</td><td>L</td><td>90.4</td><td>A30</td><td>F: gxf5 mv#26</td></tr>
+    <tr class="row-danger"><td>Nat Open R1</td><td>W</td><td>Fressinet (GM, 2667)</td><td>2667</td><td>L</td><td>89.3</td><td>D48</td><td>Lost to world-class GM</td></tr>
+    <tr class="row-good"><td>CAN Post-Sec R5</td><td>W</td><td>Cheng (2361)</td><td>2361</td><td>W</td><td>96.3</td><td>D48</td><td>Best game: 96.3% vs 2361</td></tr>
+    <tr class="row-warn"><td>Scarborough R1</td><td>B</td><td>Beal (1630)</td><td>1630</td><td>D</td><td>86.5</td><td>B96</td><td>C: Qa5 mv#15 from +4.10; F: bxc2 mv#22</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-blue" style="margin-top:16px;">
+  <strong>Accuracy summary (37 games):</strong> Best game: 97.6% (Wu R1, B97 Najdorf win). Worst: 80.7% (Samsonkin R2 — the catastrophic Rh6 game). Average ~91–92%. Kyle plays strongest in Najdorf B97 as Black (multiple 91–97% games) and in D48 Semi-Slav as White (96.3% vs Cheng 2361). The transition zone weakness (Pattern F) is agnostic to opening — it fires in both his best (B97/E97) and worst (B22/D44) structures.
+</div>
+
+<p style="margin-top:20px;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  <a href="matchup-kyle-gm.html">GM Battle Plan →</a>
+</p>
+
+</body>
+</html>
