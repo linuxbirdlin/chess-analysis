@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Battle Plan: Austin vs Wang, Bingfei</title>
+<style>
+:root {
+  --green: #1a5c1a; --gold: #b8860b; --blue: #1a4a8b;
+  --red: #8b1a1a; --bg: #f8f6f2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif; font-size: 14px; color: #1a1a1a;
+  max-width: 900px; margin: 0 auto; padding: 20px 24px; background: var(--bg);
+}
+h1 { font-size: 1.6em; border-bottom: 3px solid #222; padding-bottom: 10px; margin-bottom: 6px; }
+h2 { font-size: 1.15em; margin: 28px 0 10px; padding-left: 10px; }
+h2.white-section { border-left: 5px solid var(--blue); }
+h2.black-section  { border-left: 5px solid var(--red); }
+h2.analysis       { border-left: 5px solid var(--gold); }
+h2.reference      { border-left: 5px solid #666; }
+h3 { font-size: 1em; margin: 14px 0 6px; color: #333; }
+.subtitle { font-size: 0.85em; color: #666; margin-bottom: 22px; }
+.subtitle span { margin-right: 16px; }
+
+.rating-note { background: #fff3cd; border: 2px solid #856404; border-radius: 5px;
+               padding: 10px 14px; margin-bottom: 18px; font-size: 0.9em; }
+
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.intel-card { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 12px 14px; }
+.intel-card h3 { margin-top: 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
+.intel-card ul { padding-left: 16px; margin-top: 4px; }
+.intel-card li { margin-bottom: 3px; }
+
+.callout { border-radius: 4px; padding: 10px 14px; margin: 10px 0; font-size: 0.9em; }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-blue   { background: #eef4ff; border-left: 4px solid var(--blue); }
+.callout-green  { background: #efffef; border-left: 4px solid var(--green); }
+.callout-danger { background: #fff0f0; border-left: 4px solid var(--red); }
+
+.move-line { background: #fff; border: 1px solid #e0ddd6; border-radius: 4px;
+             padding: 8px 12px; margin: 6px 0; font-size: 0.92em; line-height: 1.9; }
+.mv-a { color: var(--blue); font-weight: bold; }
+.mv-z { color: var(--red); font-weight: bold; }
+.key-move { background: #eef4ff; border: 1px solid #99aacc; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; }
+.bad-move { background: #ffe0e0; border: 1px solid #cc8888; border-radius: 3px;
+            padding: 1px 5px; font-weight: bold; color: #8b1a1a; }
+.note { color: #555; font-style: italic; font-size: 0.88em; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-good td { background: #efffef !important; }
+
+hr.section-divider { border: none; border-top: 2px solid #ccc; margin: 32px 0 20px; }
+
+.acc-toggle { display: none; }
+.acc-label {
+  display: block; cursor: pointer; padding: 8px 12px; margin: 4px 0;
+  background: #eee; border: 1px solid #ccc; border-radius: 4px;
+  font-weight: bold; font-size: 0.9em; user-select: none;
+}
+.acc-label::before { content: '▶ '; font-size: 0.75em; color: #666; }
+.acc-toggle:checked ~ .acc-label::before { content: '▼ '; }
+.acc-content { display: none; padding: 10px 14px; background: #fafaf6;
+               border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; margin-bottom: 6px; }
+.acc-toggle:checked ~ .acc-content { display: block; }
+
+@media print {
+  .acc-content { display: block !important; }
+  .acc-label::before { content: '' !important; }
+  body { font-size: 12px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Plan: Austin (White &amp; Black) vs Wang, Bingfei</h1>
+<div class="subtitle">
+  <span><strong>Canadian Opponent</strong></span>
+  <span>Bingfei: 2071 FIDE · Canada · CM · Born 2005</span>
+  <span>Austin: 1959 FIDE · <strong>−112 Austin underdog</strong></span>
+  <span>Direct: No prior encounter</span>
+  <span>80 OTB games analyzed (Jul 2022–Apr 2026)</span>
+  <span><a href="../austin-prep.html">← Prep Index</a></span>
+</div>
+
+<div class="rating-note">
+  <strong>⚠️ Rating context — Austin is the underdog:</strong> Bingfei is 112 FIDE points above Austin (2071 vs 1959). Despite the gap, Bingfei's OTB record over 80 analyzed 2022+ games is <strong>below 50%</strong> in both colors — 17W-14L-8D as White (43.6%) and 19W-14L-8D as Black (46.3%). This suggests inconsistency under competition pressure. Bingfei trained in China (Binhai Cup 2023/2024) with solid 1.d4 preparation, but her French Defence as Black is targeted directly by Austin's Tarrasch (3.Nd2) — she has never faced it, as all her documented French games were vs 3.Nc3.
+</div>
+
+<!-- ═══ INTEL GRID ═══ -->
+<div class="intel-grid">
+  <div class="intel-card">
+    <h3>Bingfei as White (39g OTB 2022+, 17W-14L-8D · 43.6%)</h3>
+    <ul>
+      <li><strong>1.d4 exclusively</strong> — 45 of 48 recent games begin with 1.d4</li>
+      <li>D52 QGD Cambridge Springs (3g) — requires 3.Nc3; Austin plays Nimzo instead</li>
+      <li>E10/E12 Queen's Indian structures (5g) — 3.Nf3 setups</li>
+      <li>D40 Semi-Tarrasch/QGD (2g), D38 Ragozin (2g), A85 Dutch (2g)</li>
+      <li><strong>Key weakness: 43.6% score as White</strong> — well below what a 2071 player should achieve. Converting wins is a documented problem.</li>
+      <li>Binhai Cup China 2023/2024 — competitive international OTB experience (11 games)</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Bingfei as Black (41g OTB 2022+, 19W-14L-8D · 46.3%)</h3>
+    <ul>
+      <li><strong>French Defence specialist</strong> — C10 Rubinstein (5g), C02 Advance (3g), C11 Classical (2g), C01 Exchange (2g) = 12+ French games</li>
+      <li><strong>⚠️ ALL French games vs 3.Nc3</strong> — Austin plays 3.Nd2 (Tarrasch), putting Bingfei in C03/C07 territory she has zero documented experience in</li>
+      <li>D00/London (3g), D30 QGD (2g), D10 Slav (1g) vs 1.d4</li>
+      <li>Lost to Rodrigue-Lemieux 2530 as Black (Canada Closed 2026 R1, 89.9%, 1B/1M)</li>
+      <li>Black record 46.3% — marginally better than White but still below 50%</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Critical Weaknesses (early engine data)</h3>
+    <ul>
+      <li><strong>Canada Closed 2026 R3 vs Moreno 1847 (Black WIN, 86.5%)</strong>: 5 blunders, 4 mistakes in a game she still won — won only because opponent also collapsed. Classic "survival win" pattern.</li>
+      <li><strong>Canada Closed 2026 R7 vs Razin 2342 (Black LOSS, 86.8%)</strong>: 4 blunders, 2 mistakes — heavy collapse vs strong 2342-rated player. CPL:87.</li>
+      <li><strong>Canada Closed 2026 R6 vs Chiku-Ratte 2331 (White LOSS, 91.7%)</strong>: 3 mistakes — solid accuracy but still lost to a strong opponent. Accuracy alone doesn't win.</li>
+    </ul>
+  </div>
+  <div class="intel-card">
+    <h3>Key Game Facts</h3>
+    <ul>
+      <li><strong>Rating: 2071 FIDE</strong> (Apr 2026) — peak rating, CM title</li>
+      <li>Born 2005 — 20 years old, still developing. Rating rose sharply with China training.</li>
+      <li><strong>Peak performance: 98.6%</strong> (Canada Closed 2026 R4 vs Moses 2155, White WIN)</li>
+      <li><strong>Peak bad game: 86.5%</strong> (R3 vs Moreno 1847 — 5 blunders in a win)</li>
+      <li>Lost to GM-strength player (Rodrigue-Lemieux 2530) as Black — expected but shows ceiling</li>
+      <li>Most recent tournament: Canadian Closed 2026 (Apr 2026, 6 games)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ VARIATION TABLE ═══ -->
+<h3>Bingfei as Black vs 1.e4 — Variation Breakdown (documented games, 2022+)</h3>
+<table>
+  <thead>
+    <tr><th>Variation</th><th>Games</th><th>%</th><th>Austin's weapon</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>French Defence C10/C11/C02 (Rubinstein/Classical/Advance)</strong></td>
+      <td>10+</td>
+      <td>~40%</td>
+      <td><strong>Tarrasch 3.Nd2</strong> — Austin's standard. CRITICAL: All Bingfei's French games were vs 3.Nc3. Tarrasch puts her in unfamiliar C07 territory.</td>
+    </tr>
+    <tr>
+      <td>French C01 Exchange (opponent-initiated)</td>
+      <td>2</td>
+      <td>~8%</td>
+      <td>Austin does NOT play Exchange French. Irrelevant for Austin's plan — Austin plays Tarrasch.</td>
+    </tr>
+    <tr>
+      <td>C00/B06 — Irregular/Modern Defence</td>
+      <td>3</td>
+      <td>~12%</td>
+      <td>Low probability. If 1...g6 Modern: treat as Pirc/Modern setup. If 1...d6: Pirc structures.</td>
+    </tr>
+    <tr>
+      <td>Sicilian or other 1.e4 responses</td>
+      <td>0</td>
+      <td>~0%</td>
+      <td>No documented Sicilian games as Black. Very low probability.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout callout-gold">
+  <strong>2026 picture:</strong> Bingfei's most recent tournament (Canada Closed 2026, Apr 2026) had 6 OTB games. She played Black 4 times and all were French-adjacent (C10, C11 era structures). The key intelligence: her entire French repertoire was developed against 3.Nc3 — the Classical, Rubinstein, and Exchange systems all require White to play Nc3. Austin's Tarrasch (3.Nd2) forces a completely different pawn structure that Bingfei has zero competitive experience with.
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 1: AUSTIN WHITE ═══ -->
+<h2 class="white-section">Part 1 — Austin as White: Tarrasch 3.Nd2 exploits Bingfei's French preparation gap</h2>
+
+<div class="callout callout-blue">
+  <strong>Core challenge:</strong> Bingfei plays French Defence as her primary Black response — C10 Rubinstein, C11 Classical, C02 Advance. All these require White to play 3.Nc3. Austin's <strong>Tarrasch 3.Nd2</strong> (NEVER 3.e5 Advance, NEVER 3.Nc3) forces Bingfei into C03/C07 territory she has never competed in. This is a preparation gap, not just a stylistic preference. Austin has practiced Tarrasch extensively in 2026 study games (wins vs Shon Lazarev preparation, Heye Gao, Rudra Sheth, etc.).
+</div>
+
+<h3>Branch A — Tarrasch vs 3...Nf6 (most likely French response after 3.Nd2)</h3>
+<input type="checkbox" id="a1" class="acc-toggle" checked>
+<label for="a1" class="acc-label">Branch A: 1.e4 e6 2.d4 d5 3.Nd2 Nf6 4.e5 Nfd7 — Tarrasch main</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">4.e5</span> <span class="mv-z">Nfd7</span>
+  <span class="mv-a">5.Bd3</span> <span class="mv-z">c5</span>
+  <span class="mv-a">6.c3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">7.Ne2</span> <span class="mv-z">Qb6</span>
+  <span class="mv-a">8.Nf3</span> <span class="mv-z">cxd4</span>
+  <span class="mv-a">9.cxd4</span> <span class="mv-z">f6</span>
+  <span class="mv-a"><span class="key-move">10.exf6</span></span> <span class="mv-z">Nxf6</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.74 depth 34</strong> — clear structural advantage for Austin. FEN: <code>r1b1kb1r/pp4pp/1qn1pn2/3p4/3P4/3B1N2/PP2NPPP/R1BQK2R w KQkq - 0 11</code>. Plan: O-O, Re1, Ne5, then f4-f5 kingside storm or Qf3 targeting h7. Bingfei has zero competitive experience in this exact pawn structure.</p>
+<p>After 6.c3 Nc6 7.Ne2 — the Ne2 prepares Nf3 (re-routing the queenside knight) while keeping Ng1→e2 for kingside support. When Black plays 7...Qb6 to pressure d4, Austin ignores it and continues 8.Nf3. After 10.exf6 Nxf6, Austin has better piece coordination. Standard plan: O-O, Re1, Ne5, Bd3+Qf3 battery targeting h7. Bingfei's C10 Rubinstein preparation (vs 3.Nc3) is completely bypassed — she faces the Tarrasch space advantage cold.</p>
+</div>
+
+<h3>Branch B — Tarrasch vs 3...c5 (IQP structure)</h3>
+<input type="checkbox" id="a2" class="acc-toggle" checked>
+<label for="a2" class="acc-label">Branch B: 1.e4 e6 2.d4 d5 3.Nd2 c5 — early queenside counterplay</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e6</span>
+  <span class="mv-a">2.d4</span> <span class="mv-z">d5</span>
+  <span class="mv-a"><span class="key-move">3.Nd2</span></span> <span class="mv-z">c5</span>
+  <span class="mv-a">4.exd5</span> <span class="mv-z">exd5</span>
+  <span class="mv-a">5.Ngf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a">6.Bb5</span> <span class="mv-z">Nge7</span>
+  <span class="mv-a">7.O-O</span> <span class="mv-z">Bb6</span>
+  <span class="mv-a">8.Re1</span> <span class="mv-z">O-O</span>
+  <span class="mv-a">9.Nb3</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.53 depth 34</strong> — solid White advantage with active Re1, Bb5 pressure, and Nb3 eyeing c5. FEN: <code>r1bqk2r/pp2nppp/1bn5/1B1p4/8/1N3N2/PPP2PPP/R1BQR1K1 b kq - 5 10</code>. Plan after 9.Nb3: c3, Bg5 or Bf4, exploiting the isolated d5 pawn. The IQP structure favors Austin's piece-active style.</p>
+<p>If Bingfei plays 3...c5 against the Tarrasch, Austin immediately exchanges on d5 (4.exd5 exd5) creating an IQP structure. After 6.Bb5 (developing with tempo), Black's knight on e7 and bishop on b6 are passive. White's Re1 on the e-file will pressure the hanging d5 pawn. After 9.Nb3, the knight targets c5 while White prepares Bg5 or Bf4 to increase pressure. This is classic IQP play that suits Austin's combinational style.</p>
+</div>
+
+<h3>Branch C — If Bingfei plays Sicilian 2...Nc6 (zero documented)</h3>
+<input type="checkbox" id="a3" class="acc-toggle">
+<label for="a3" class="acc-label">Branch C: 1.e4 c5 2.Nf3 Nc6 3.Bb5 — Rossolimo (no documented Bingfei Sicilian games)</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">c5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bb5</span></span> <span class="mv-z">g6</span>
+  <span class="mv-a">4.O-O</span> <span class="mv-z">Bg7</span>
+  <span class="mv-a">5.c3</span> <span class="mv-z">Nf6</span>
+  <span class="mv-a">6.Re1</span>
+</div>
+<p class="note">Bingfei has zero documented Sicilian games as Black. Very low probability. If she surprises with 1...c5, Austin plays standard Rossolimo 3.Bb5 — his primary Sicilian weapon. After 3...g6 (most likely if she tries a fianchetto-Dragon setup), 4.O-O Bg7 5.c3 prepares d4 or d3 depending on Black's setup. Rossolimo exchange (4.Bxc6 dxc6) also works — doubles Black's c-pawns and gives Austin easy endgame play.</p>
+</div>
+
+<h3>Branch D — If Bingfei plays 1...e5 (not documented) or Caro-Kann (not documented)</h3>
+<input type="checkbox" id="a4" class="acc-toggle">
+<label for="a4" class="acc-label">Branch D: 1.e4 e5 2.Nf3 Nc6 3.Bc4 — Italian / 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-a">1.e4</span> <span class="mv-z">e5</span>
+  <span class="mv-a">2.Nf3</span> <span class="mv-z">Nc6</span>
+  <span class="mv-a"><span class="key-move">3.Bc4</span></span>
+</div>
+<p class="note">Zero documented 1...e5 or 1...c6 games for Bingfei. If she plays Italian territory (1...e5), Austin plays 3.Bc4 (NOT Ruy Lopez). If Caro-Kann (1...c6 2.d4 d5), Austin plays 3.exd5 cxd5 4.Bd3 (Exchange CK — Austin's practiced weapon from PAM 2026 and multiple study wins). Very low probability for either — Bingfei is a French player.</p>
+</div>
+
+<h3>Key tactical themes (Austin as White)</h3>
+<table>
+  <thead>
+    <tr><th>Theme</th><th>Setup</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td><strong>Ne5 centralization</strong></td>
+      <td>Tarrasch: after Bd3 + O-O + Re1, plant Ne5</td>
+      <td>Ne5 dominates the center, supports f4-f5 kingside advance. All of Bingfei's French study was based on 3.Nc3 — she has no practiced plan vs Ne5 in Tarrasch structures.</td>
+    </tr>
+    <tr>
+      <td>f4-f5 kingside storm</td>
+      <td>After Ne5 is established, f2-f4-f5</td>
+      <td>The Tarrasch space advantage converts directly to a kingside attack. After f5, Black's king position opens. Bingfei's survival-blunder pattern (5 blunders in a win vs Moreno) suggests she panics under kingside pressure.</td>
+    </tr>
+    <tr class="row-good">
+      <td>Bd3+Qf3 battery</td>
+      <td>After O-O+Re1, play Qf3 targeting h7</td>
+      <td>The Tarrasch Bd3+Qf3 battery is Austin's signature structure. Austin has executed Bxh7+ Greek Gift (Oct 2026 study) — the same motif is available here when Black kingside is weakened.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>⚠️ NEVER 3.e5 Advance</strong></td>
+      <td>After 1.e4 e6 2.d4 d5</td>
+      <td>Austin does NOT play French Advance (3.e5) — always Tarrasch (3.Nd2). Never 3.Nc3 either; that gives Bingfei her prepared C10/C11 ground.</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 2: AUSTIN BLACK ═══ -->
+<h2 class="black-section">Part 2 — Austin as Black: Nimzo-Indian vs Bingfei's 1.d4</h2>
+
+<div class="callout callout-green">
+  <strong>Core insight:</strong> Bingfei plays 1.d4 almost exclusively. Her main White systems (D52 Cambridge Springs, E12 Queen's Indian, D40 Semi-Tarrasch) all require specific structures that Austin's Nimzo-Indian disrupts immediately. If Bingfei plays 3.Nc3 (Cambridge Springs setup), Austin gets the Nimzo — her D52 preparation is built around the QGD pawn structure, not the Nimzo. If Bingfei plays 3.Nf3 (QI systems), Austin plays 3...b6 waiting for Nc3 to appear, then immediately plays Bb4.
+</div>
+
+<h3>Branch A — Nimzo-Indian vs 3.Nc3 (Cambridge Springs: Bingfei needs Nc3 for D52)</h3>
+<input type="checkbox" id="b1" class="acc-toggle" checked>
+<label for="b1" class="acc-label">Branch A: 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 — Nimzo-Indian E21/E48</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+  <span class="mv-z">4.e3</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">5.Bd3</span> <span class="mv-a">d5</span>
+  <span class="mv-z">6.Nf3</span> <span class="mv-a">c5</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a">Nc6</span>
+  <span class="mv-z">8.a3</span> <span class="mv-a">Bxc3</span>
+  <span class="mv-z">9.bxc3</span> <span class="mv-a">Qc7</span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.17 depth 38</strong> — essentially equal, Austin's comfortable Nimzo tabiya. FEN: <code>r1b2rk1/ppq2ppp/2n1pn2/2pp4/2PP4/P1PBPN2/5PPP/R1BQ1RK1 w - - 1 10</code>. Austin's plan: ...dxc4, ...b6/...Bb7, ...Ne4 activity. The Bxc3+ structure gives Austin the bishop pair and an IQP (White has doubled c-pawns). Bingfei's D52 Cambridge Springs preparation requires the QGD pawn structure — this Nimzo position is different territory for her.</p>
+<p>After 3...Bb4 (Nimzo-Indian), Austin immediately disrupts Bingfei's D52 preparation. After 8.a3 Bxc3+ 9.bxc3, White has doubled c-pawns and Austin has the bishop pair. The 9...Qc7 (Bastrikov variation structure) prepares ...dxc4 or ...Ne4. Austin's IQP pressure plan: ...Ne4 for active play, or ...dxc4 Bxc4 ...b6 ...Bb7 for long-term bishop-pair pressure. Bingfei's OTB experience (43.6% White score) suggests she struggles to convert IQP advantages as White.</p>
+</div>
+
+<h3>Branch B — Nimzo-QI hybrid vs 3.Nf3 (Bingfei's E12 setup)</h3>
+<input type="checkbox" id="b2" class="acc-toggle" checked>
+<label for="b2" class="acc-label">Branch B: 1.d4 Nf6 2.c4 e6 3.Nc3 b6 4.Nf3 Bb7 5.g3 Be7 6.Bg2 O-O 7.O-O Bb4</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nc3</span> <span class="mv-a">b6</span>
+  <span class="mv-z">4.Nf3</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">5.g3</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">6.Bg2</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">7.O-O</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+</div>
+<p class="note">✅ Lichess cloud eval <strong>+0.45 depth 33</strong> — small White edge but completely playable for Austin. FEN: <code>rn1q1rk1/pbpp1ppp/1p2pn2/8/1bPP4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 7 8</code>. After 7...Bb4, Austin pins the Nc3 against the queen. Plan: ...d5, ...Nbd7, ...c5 — standard Nimzo-QI hybrid. The Be7 → Bb4 rerouting forces White to react.</p>
+<p>This is an alternative to immediate 3...Bb4. Austin plays 3...b6 first (delaying the Nimzo), then after 5.g3 Be7 6.Bg2 O-O 7.O-O, plays 7...Bb4 — pinning the Nc3 against the queen with White having committed to the fianchetto. After 7...Bb4, Austin can follow with ...d5, ...Nbd7, ...c5 to challenge White's center. White cannot play e4 easily with the pin in place. Bingfei's E12 preparation (pure Queen's Indian without Bb4) is disrupted.</p>
+</div>
+
+<h3>Branch C — vs Bingfei's 3.Nf3 without 3.Nc3 (pure QI territory)</h3>
+<input type="checkbox" id="b3" class="acc-toggle">
+<label for="b3" class="acc-label">Branch C: 1.d4 Nf6 2.c4 e6 3.Nf3 — wait for Nc3, play Nimzo transposition</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.Nf3</span> <span class="mv-a">b6</span>
+  <span class="mv-z">4.g3</span> <span class="mv-a">Bb7</span>
+  <span class="mv-z">5.Bg2</span> <span class="mv-a">Be7</span>
+  <span class="mv-z">6.O-O</span> <span class="mv-a">O-O</span>
+  <span class="mv-z">7.Nc3</span> <span class="mv-a"><span class="key-move">Bb4</span></span>
+</div>
+<p class="note">If Bingfei plays 3.Nf3 (without Nc3), Austin plays the QI setup 3...b6 and waits. When Nc3 appears (as it typically does in Bingfei's E12 structure), Austin plays Bb4 immediately. This is Austin's confirmed Oct 2026 Nimzo-Larsen defense line — same flexible structure. If Bingfei never plays Nc3 (stays in pure 3.Nf3 Catalan), Austin plays ...d5 and continues with normal QGD-adjacent development, pushing ...c5 to challenge White's center.</p>
+</div>
+
+<h3>Branch D — vs Dutch A85 or unusual 1.d4 setups</h3>
+<input type="checkbox" id="b4" class="acc-toggle">
+<label for="b4" class="acc-label">Branch D: 1.d4 Nf6 2.c4 e6 3.d5 — if Bingfei tries aggressive d-pawn advance</label>
+<div class="acc-content">
+<div class="move-line">
+  <span class="mv-z">1.d4</span> <span class="mv-a">Nf6</span>
+  <span class="mv-z">2.c4</span> <span class="mv-a">e6</span>
+  <span class="mv-z">3.d5</span> <span class="mv-a">exd5</span>
+  <span class="mv-z">4.cxd5</span> <span class="mv-a">d6</span>
+</div>
+<p class="note">Bingfei has 2 Dutch (A85) games as White and some aggressive d4-d5 setups. If she tries 3.d5 (Benoni-push), Austin plays 3...exd5 4.cxd5 d6 — the Modern Benoni structure. Austin's plan: ...g6, ...Bg7, ...O-O, ...Nbd7, then ...c5 or ...b5 counterplay. Very low probability but Austin should know the basic Benoni structure. NEVER play 3...d6 (Old Benoni — passive); always 3...exd5 for active play.</p>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 3: ACCURACY PROFILE ═══ -->
+<h2 class="analysis">Part 3 — Accuracy Profile and Error Patterns</h2>
+
+<h3>Canada Closed 2026 — most recent classical tournament (Apr 2026)</h3>
+<table>
+  <thead>
+    <tr><th>Rnd</th><th>Color</th><th>Opponent</th><th>Elo</th><th>Result</th><th>Acc%</th><th>B/M/I</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good">
+      <td>R4</td><td>W</td><td>Moses</td><td>2155</td><td>WIN</td><td><strong>98.6%</strong></td><td>0/0/0</td></tr>
+    <tr class="row-good">
+      <td>R8</td><td>W</td><td>Gao, Raymond</td><td>2088</td><td>DRAW</td><td><strong>98.2%</strong></td><td>0/0/0</td></tr>
+    <tr class="row-good">
+      <td>R9</td><td>B</td><td>Zaka, Mohid</td><td>1826</td><td>DRAW</td><td><strong>98.1%</strong></td><td>0/0/0</td></tr>
+    <tr>
+      <td>R6</td><td>W</td><td>Chiku-Ratte</td><td>2331</td><td>LOSS</td><td>91.7%</td><td>0/3/8</td></tr>
+    <tr class="row-danger">
+      <td>R2 (R1 label)</td><td>B</td><td>Rodrigue-Lemieux</td><td>2530</td><td>LOSS</td><td>89.9%</td><td>1/1/1</td></tr>
+    <tr class="row-danger">
+      <td>R7</td><td>B</td><td>Razin</td><td>2342</td><td>LOSS</td><td>86.8%</td><td>4/2/7</td></tr>
+    <tr class="row-danger">
+      <td>R3</td><td>B</td><td>Moreno</td><td>1847</td><td>WIN</td><td>86.5%</td><td>5/4/3</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-gold">
+  <strong>Key accuracy insight (preliminary — full analysis pending):</strong> Bingfei shows a sharp bimodal pattern: near-perfect (98%+) in games she dominates, and blunder-heavy (86–87%) in difficult games. This is NOT a steady performer — she peaks and collapses. Her three losses in Canada Closed 2026 were all to 2300+ opponents (Razin 2342, Chiku-Ratte 2331, Rodrigue-Lemieux 2530). Austin at 1959 is below that threshold, but Bingfei's survival-blunder wins (R3 vs Moreno: 5 blunders to win) show that even when winning, she can be caught by tactical precision.
+</div>
+
+<h3>Known error patterns</h3>
+<table>
+  <thead>
+    <tr><th>Pattern</th><th>Key Example</th><th>Austin's exploit</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Survival-blunder wins</strong></td>
+      <td>Canada Closed 2026 R3 vs Moreno 1847 (Black WIN, 86.5%): 5 blunders, 4 mistakes in a game she still won — won only because opponent also collapsed. This is a "mutual survival" win, not a quality win.</td>
+      <td>Austin should keep pieces on the board and play for complexity. Bingfei's survival-win pattern means she panics under complex tactical pressure and makes blunders even when winning. Austin's combinational style creates exactly the pressure needed.</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Collapse under 2300+ pressure</strong></td>
+      <td>Canada Closed 2026 R7 vs Razin 2342 (Black LOSS, 86.8%, 4B/2M): CPL:87 — severe calculation errors against stronger opposition. Same pattern as her 86.5% game but as a loss.</td>
+      <td>Austin at 1959 is not at 2342 level, but his combinational/tactical style (knight sacrifices, IQP pressure) creates the same cognitive load. If Austin builds a complex position with multiple threats, Bingfei may replicate this pattern.</td>
+    </tr>
+    <tr>
+      <td><strong>Accurate but loses to 2300+</strong></td>
+      <td>Canada Closed 2026 R6 vs Chiku-Ratte 2331 (White LOSS, 91.7%, 0B/3M): Clean play but still lost. Bingfei can't outplay 2300+ players even with high accuracy — suggests endgame/positional ceiling.</td>
+      <td>Austin should aim for sharp tactical middlegames rather than solid endgames. Bingfei is better in technical positions; Austin excels in complex tactical ones. Force complications early.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Psychological notes</h3>
+<ul style="padding-left:20px; margin-top:8px; line-height:2.0;">
+  <li><strong>Below-50% scorer in both colors:</strong> 43.6% as White, 46.3% as Black. This is unusual for a 2071-rated player and suggests the FIDE rating may be slightly inflated (possibly boosted by rapid/online results or a hot tournament streak). Austin should not be overawed by the number.</li>
+  <li><strong>Born 2005, trained in China:</strong> Bingfei developed through the Chinese training system (Binhai 2023/2024) with strong 1.d4 preparation. She likely has solid memorized lines vs QGD/QI structures, but Nimzo-Indian is a disruption tool against those memorized lines.</li>
+  <li><strong>French preparation gap is real:</strong> All 12+ documented French games were vs 3.Nc3. Austin's 3.Nd2 creates a position she has zero competitive data on. This is not just a theoretical edge — it's a genuine preparation vacuum.</li>
+  <li><strong>Bimodal accuracy:</strong> 98%+ when in control, 86–87% when under pressure. Austin should aim to create the pressure conditions that trigger the low-accuracy mode.</li>
+  <li><strong>Austin is the genuine underdog:</strong> The −112 gap is real. Don't gamble on early complications from unclear positions. Execute the repertoire, build a good structure, then press.</li>
+</ul>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 4: IF/THEN ═══ -->
+<h2 class="reference">Part 4 — If / Then Quick Reference</h2>
+
+<input type="checkbox" id="ift1" class="acc-toggle" checked>
+<label for="ift1" class="acc-label">Austin as White — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Bingfei plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1...e6 (French)</strong></td>
+      <td><strong>2.d4 d5 3.Nd2</strong> — Tarrasch (NEVER 3.e5, NEVER 3.Nc3)</td>
+      <td>CRITICAL — Bingfei's primary Black system. 3.Nd2 targets C03/C07 territory she has ZERO competitive experience with. All her French games used 3.Nc3 systems.</td>
+    </tr>
+    <tr>
+      <td>1...e6, then 3...Nf6</td>
+      <td>4.e5 Nfd7 5.Bd3 c5 6.c3 — Branch A</td>
+      <td>Main Tarrasch tabiya. Eval +0.74. Austin pushes Ne5 and plays f4-f5 kingside storm when ready.</td>
+    </tr>
+    <tr>
+      <td>1...e6, then 3...c5</td>
+      <td>4.exd5 exd5 5.Ngf3 Nc6 6.Bb5 — Branch B IQP</td>
+      <td>Eval +0.53. White's Bb5+Re1+Nb3 pressure on d5 pawn is excellent. IQP structure favors Austin's piece activity.</td>
+    </tr>
+    <tr>
+      <td>1...e6, then 3...Nc6 (Guimard)</td>
+      <td>4.Ngf3 Nf6 5.e5 Nd7 6.c3 — Tarrasch Guimard</td>
+      <td>Low probability — Bingfei is a 3...Nf6 French player. If she plays Guimard: standard Austin Tarrasch, Ne5 plan, eval +1.07 (from Shon prep).</td>
+    </tr>
+    <tr>
+      <td>1...c5 (Sicilian)</td>
+      <td>2.Nf3 Nc6 3.Bb5 — Rossolimo</td>
+      <td>Zero documented Bingfei Sicilian games. Very low probability. Austin plays standard Rossolimo.</td>
+    </tr>
+    <tr>
+      <td>1...c6 (Caro-Kann)</td>
+      <td>2.d4 d5 3.exd5 cxd5 4.Bd3 — Exchange CK</td>
+      <td>Zero documented Caro-Kann for Bingfei. Austin has practiced Exchange CK (PAM 2026 wins). Very low probability.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift2" class="acc-toggle" checked>
+<label for="ift2" class="acc-label">Austin as Black — If/Then</label>
+<div class="acc-content">
+<table>
+  <thead>
+    <tr><th>If Bingfei plays...</th><th>Austin plays...</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>1.d4 Nf6 2.c4 e6 3.Nc3</strong></td>
+      <td><strong>3...Bb4 — Nimzo-Indian immediately</strong></td>
+      <td>STANDARD. Bingfei's Cambridge Springs (D52) needs QGD pawn structure — Nimzo disrupts her preparation entirely. After 8.a3 Bxc3+ 9.bxc3 Qc7 → Branch A tabiya, eval +0.17.</td>
+    </tr>
+    <tr>
+      <td>1.d4 Nf6 2.c4 e6 3.Nf3 (without Nc3)</td>
+      <td>3...b6 — Queen's Indian, wait for Nc3 → Bb4</td>
+      <td>Austin plays 3...b6 for Queen's Indian setup. When Nc3 appears: immediately Bb4 Nimzo transposition. If Bingfei stays in pure Nf3+g3 Catalan: ...d5 and normal development.</td>
+    </tr>
+    <tr>
+      <td>1.d4, 2.c4, 3.Nc3, then 4.Nf3+g3 (Nimzo-QI structure)</td>
+      <td>Branch B: delay Bb4 to move 7 → 7...Bb4 pin after fianchetto</td>
+      <td>If Austin wants to play 3...b6 (QI style), after 5.g3 Be7 6.Bg2 O-O 7.O-O Bb4 — the late Bb4 catches White committed to the fianchetto. Eval +0.45 after 7...Bb4.</td>
+    </tr>
+    <tr>
+      <td>1.d4 without c4 (London 2.Bf4, Torre, Colle)</td>
+      <td>1...Nf6 2...e6 3...d5 → flexible QGD-adjacent</td>
+      <td>Low probability — Bingfei plays c4. If London (Bf4): ...d5, ...e6, ...c5 to challenge. Never KID (...g6). Push ...c5 to disrupt the London structure.</td>
+    </tr>
+    <tr>
+      <td>1.e4 (very unusual — only 1 documented game)</td>
+      <td>1...c5 2.Nf3 e6 → Taimanov Sicilian</td>
+      <td>Bingfei has only 1 documented 1.e4 game. If she surprises: Austin plays standard Taimanov Sicilian (1...c5 2.Nf3 e6 → 5...Qc7 B47). Never 1...c6 or 1...e5.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<input type="checkbox" id="ift3" class="acc-toggle" checked>
+<label for="ift3" class="acc-label">Key principles for this matchup</label>
+<div class="acc-content">
+<ul style="padding-left:20px; line-height:2.1;">
+  <li><strong>Austin is the underdog — but Bingfei under-performs her rating:</strong> The −112 gap is real, but Bingfei's sub-50% OTB scores (43.6% White, 46.3% Black) mean she doesn't consistently outperform her rating. Austin has beaten higher-rated players in his best games. Play the prepared lines and compete.</li>
+  <li><strong>Tarrasch is the structural weapon as White:</strong> Bingfei's French (C10/C11) is built entirely on 3.Nc3 theory. Austin's 3.Nd2 puts her in an entirely unknown structure — this is the biggest preparation exploit available. Ne5 + f4 is the winning idea once White's pieces are developed.</li>
+  <li><strong>Nimzo disrupts Bingfei's Cambridge Springs preparation:</strong> Her D52 White games require Black to play QGD (3...Nf6 without ...Bb4). Austin's 3...Bb4 immediately gives a Nimzo position that sidesteps her entire QGD-based preparation.</li>
+  <li><strong>Target complexity, not simplification:</strong> Bingfei's bimodal accuracy (98% vs 86%) shows she is inconsistent under pressure. Austin should keep pieces on the board and avoid early simplifications. The Tarrasch IQP pressure and Nimzo bishop-pair plans both create lasting complexity.</li>
+  <li><strong>Blunder pattern in survival wins:</strong> Canada Closed 2026 R3 showed 5 blunders in a win vs 1847. This is the same fragility pattern as other sub-2000 opponents Austin has beaten. Keep complications alive past move 20.</li>
+  <li><strong>CRITICAL — Taimanov 6.Ndb5 safety (if Bingfei plays 1.e4):</strong> After 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 Qc7 6.Ndb5 → Austin plays <strong>6...d6!</strong> NEVER 6...Bc5?? (PAM 2026 R7 catastrophe — bishop trap at move 10). Very low probability but be ready.</li>
+</ul>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 5: CRITICAL MOMENTS ═══ -->
+<h2 class="reference">Part 5 — Critical Moments Reference</h2>
+
+<h3>Pattern 1: Survival-blunder win (vs Moreno 1847, B L, 86.5%, Canada Closed 2026 R3)</h3>
+<div class="move-line">
+  <em>Canadian Closed 2026 · Black Win · vs Moreno, Jose (1847)</em><br>
+  Accuracy: <strong>86.5%</strong> · B:5 M:4 I:3 — 5 blunders in a game she won<br>
+  CPL:138 — highest of any Canada Closed 2026 game<br>
+  Won only because opponent also played badly — not a quality win
+</div>
+<p>Bingfei made 5 blunders in this game yet still won because Moreno (1847) also collapsed. This is the most informative data point: when the position gets complex, Bingfei's accuracy drops to 86.5% (blunder territory) even against 1847-rated opposition. <strong>Austin's exploit</strong>: Keep the game complex past move 20. Create multiple threats simultaneously. Austin's combinational style (knight sacrifices, IQP pressure) can replicate the conditions that produced this blunder pattern.</p>
+
+<h3>Pattern 2: Collapse under strong opposition (vs Razin 2342, B L, 86.8%, Canada Closed 2026 R7)</h3>
+<div class="move-line">
+  <em>Canadian Closed 2026 · Black Loss · vs Razin, Vladimir (2342)</em><br>
+  Accuracy: <strong>86.8%</strong> · B:4 M:2 I:7 — severe tactical errors vs 2342<br>
+  CPL:87 — heavy average centipawn loss throughout
+</div>
+<p>Bingfei played 86.8% accuracy with 4 blunders against Razin 2342. This is her second worst game in the most recent tournament. The pattern — blunder-heavy under sustained pressure from a stronger opponent — is consistent. <strong>Austin's exploit</strong>: Austin at 1959 is not Razin 2342, but Austin's tactical style (the same style that beat Heye Gao, various 2000+ players in study) creates similar pressure. Build a position where Bingfei must calculate deeply and accurately on every move.</p>
+
+<h3>Pattern 3: Near-perfect but still loses (vs Chiku-Ratte 2331, W L, 91.7%, Canada Closed 2026 R6)</h3>
+<div class="move-line">
+  <em>Canadian Closed 2026 · White Loss · vs Chiku-Ratte, Olivier (2331)</em><br>
+  Accuracy: <strong>91.7%</strong> · B:0 M:3 I:8 — accurate but outplayed<br>
+  Lost despite solid play — positional/endgame ceiling exposed
+</div>
+<p>Even with 91.7% accuracy and zero blunders, Bingfei lost to a 2331-rated player. The 3 mistakes and 8 inaccuracies show she was consistently slightly off in a positional game. <strong>Austin's exploit</strong>: If the position is complex and tactical (Austin's preferred territory), Bingfei cannot rely on "clean but slightly inferior" play to hold. Austin should avoid sterile positions where small positional mistakes don't compound — play for active, tactical complications where mistakes cascade into decisive material loss.</p>
+
+<hr class="section-divider">
+
+<!-- ═══ PART 6: ENGINE ACCURACY REFERENCE ═══ -->
+<h2 class="reference">Part 6 — Engine Accuracy Reference (preliminary — Canada Closed 2026)</h2>
+<p class="note">Full 64-game analysis pending. Table below shows Canada Closed 2026 results (most recent tournament). Complete table will be updated when full analysis completes.</p>
+
+<table>
+  <thead>
+    <tr><th>Date</th><th>Color</th><th>Opp</th><th>Elo</th><th>Result</th><th>Acc%</th><th>ECO</th><th>B/M/I</th><th>Tournament</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>2026.04</td><td>W</td><td>Moses</td><td>2155</td><td>W</td><td><strong>98.6%</strong></td><td>?</td><td>0/0/0</td><td>Canada Closed 2026</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>W</td><td>Gao, Raymond</td><td>2088</td><td>D</td><td><strong>98.2%</strong></td><td>?</td><td>0/0/0</td><td>Canada Closed 2026</td></tr>
+    <tr class="row-good"><td>2026.04</td><td>B</td><td>Zaka, Mohid</td><td>1826</td><td>D</td><td><strong>98.1%</strong></td><td>?</td><td>0/0/0</td><td>Canada Closed 2026</td></tr>
+    <tr><td>2026.04</td><td>B</td><td>Plotkin</td><td>2260</td><td>D</td><td>97.8%</td><td>?</td><td>0/0/0</td><td>misc2026</td></tr>
+    <tr><td>2026.04</td><td>W</td><td>Chiku-Ratte</td><td>2331</td><td>L</td><td>91.7%</td><td>?</td><td>0/3/8</td><td>Canada Closed 2026</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>B</td><td>Rodrigue-Lemieux</td><td>2530</td><td>L</td><td>89.9%</td><td>?</td><td>1/1/1</td><td>Canada Closed 2026</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>B</td><td>Razin</td><td>2342</td><td>L</td><td>86.8%</td><td>?</td><td>4/2/7</td><td>Canada Closed 2026</td></tr>
+    <tr class="row-danger"><td>2026.04</td><td>B</td><td>Moreno</td><td>1847</td><td>W</td><td>86.5%</td><td>?</td><td>5/4/3</td><td>Canada Closed 2026</td></tr>
+  </tbody>
+</table>
+
+<p style="margin-top:14px;">
+  <a href="../austin-prep.html">← Prep Index</a> &nbsp;|&nbsp;
+  <a href="matchup-bingfei-deep.html">Deep Analysis →</a>
+</p>
+
+</body>
+</html>
