@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- chess-auth-v1 -->
+  <script>
+  (function() {
+    var KEY = 'chess2026';
+    var p = new URLSearchParams(location.search);
+    if (p.get('key') === KEY) { localStorage.setItem('chess-key', KEY); }
+    if (localStorage.getItem('chess-key') !== KEY) {
+      var input = prompt('Access code:');
+      if (input !== KEY) {
+        document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#666">Access denied.</p>';
+        return;
+      }
+      localStorage.setItem('chess-key', KEY);
+    }
+  })();
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weakness Exploitation: Zhang, Daniel</title>
+<style>
+:root { --accent: #1a4a8b; --red: #8b1a1a; --gold: #b8860b; --green: #1a5c1a; --bg: #f8f6f2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+       font-size: 14px; color: #1a1a1a; max-width: 920px; margin: 0 auto;
+       padding: 20px 24px; background: var(--bg); }
+.page-header { border-left: 6px solid var(--red); background: #fdf0f0;
+               padding: 14px 18px; margin-bottom: 22px; border-radius: 0 5px 5px 0; }
+.page-header h1 { font-size: 1.3em; margin-bottom: 4px; }
+.page-header .meta { font-size: 0.82em; color: #555; }
+.page-header .nav { margin-top: 8px; font-size: 0.82em; }
+.page-header .nav a { color: var(--accent); text-decoration: none; margin-right: 14px; }
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 20px; }
+.stat-box { background: #fff; border: 1px solid #ccc; border-radius: 5px;
+            padding: 10px 14px; flex: 1; min-width: 90px; text-align: center; }
+.stat-box .sval { font-size: 1.5em; font-weight: bold; }
+.stat-box .slabel { font-size: 0.76em; color: #666; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box.red .sval { color: var(--red); }
+.stat-box.green .sval { color: var(--green); }
+.stat-box.gold .sval { color: var(--gold); }
+.stat-box.blue .sval { color: var(--accent); }
+.pattern-header { font-size: 1.05em; font-weight: bold; color: #fff;
+                  padding: 10px 14px; border-radius: 5px 5px 0 0; margin-top: 24px; }
+.pattern-body { background: #fff; border: 1px solid #ccc; border-top: none;
+                border-radius: 0 0 5px 5px; padding: 16px; margin-bottom: 6px; }
+.ph-red    { background: #7a1a1a; }
+.ph-orange { background: #7a4a00; }
+.ph-purple { background: #3a1a6a; }
+.ph-blue   { background: #1a3a7a; }
+.ph-green  { background: #1a5a1a; }
+.ph-gray   { background: #444; }
+.corr-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.corr-box { flex: 1; min-width: 80px; border-radius: 4px; padding: 8px 10px; text-align: center; }
+.corr-loss  { background: #fde8e8; border: 1px solid #c88; }
+.corr-draw  { background: #fff8e0; border: 1px solid #bb9; }
+.corr-win   { background: #e8fde8; border: 1px solid #8c8; }
+.corr-box .cval { font-size: 1.3em; font-weight: bold; }
+.corr-box .clabel { font-size: 0.75em; color: #555; }
+.game-instance { background: #fafaf8; border: 1px solid #ddd; border-radius: 4px;
+                 padding: 12px 14px; margin: 12px 0; }
+.gi-header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+             margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+.gi-title { font-weight: bold; font-size: 0.95em; flex: 1; }
+.badge { font-size: 0.75em; font-weight: bold; padding: 2px 7px; border-radius: 3px; }
+.badge-loss  { background: #fde8e8; color: #7a0000; }
+.badge-draw  { background: #fff8e0; color: #5a3000; }
+.badge-win   { background: #e8fde8; color: #0a4a0a; }
+.badge-white { background: #f5f5f5; color: #222; border: 1px solid #aaa; }
+.badge-black { background: #333; color: #eee; }
+.badge-event { background: #eef2fb; color: #1a4a8b; }
+.badge-src   { background: #e0f0ff; color: #004080; border: 1px solid #99c; font-size: 0.72em; }
+.callout { padding: 9px 13px; border-radius: 4px; margin: 8px 0; font-size: 0.88em; line-height: 1.55; }
+.callout-red    { background: #fff0f0; border-left: 4px solid var(--red); }
+.callout-blue   { background: #eef2fb; border-left: 4px solid var(--accent); }
+.callout-gold   { background: #fffbe0; border-left: 4px solid var(--gold); }
+.callout-gray   { background: #f5f5f5; border-left: 4px solid #888; }
+.callout-danger { background: #fff0f0; border-left: 4px solid #c00; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.87em; }
+th { background: #333; color: #fff; padding: 6px 10px; text-align: left; }
+td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+tr:nth-child(even) td { background: #f5f5f0; }
+.row-danger td { background: #fff0f0 !important; }
+.row-warn   td { background: #fffbe0 !important; }
+.row-good   td { background: #efffef !important; }
+.row-gray   td { background: #f5f5f5 !important; color: #888; }
+h2 { font-size: 1.05em; margin: 24px 0 8px; padding: 7px 12px;
+     border-left: 4px solid var(--accent); background: #f0f3fa; }
+p { margin: 8px 0; line-height: 1.6; }
+ul { padding-left: 20px; }
+li { margin-bottom: 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Weakness Exploitation Report: Zhang, Daniel</h1>
+  <div class="meta">64 games · Stockfish movetime-800 · Exploitation mode (opponent) · Source: daniel-zhang-analysis-results.json</div>
+  <div class="nav">
+    <a href="../austin-prep.html">← Prep Index</a>
+    <a href="matchup-daniel-zhang-gm.html">GM Battle Plan →</a>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-box blue"><div class="sval">64</div><div class="slabel">Games analyzed</div></div>
+  <div class="stat-box red"><div class="sval">82</div><div class="slabel">Blunders</div></div>
+  <div class="stat-box gold"><div class="sval">46</div><div class="slabel">Mistakes</div></div>
+  <div class="stat-box red"><div class="sval">3</div><div class="slabel">Decisive blunders</div></div>
+  <div class="stat-box gold"><div class="sval">18</div><div class="slabel">Won-pos blunders (≥+4)</div></div>
+  <div class="stat-box green"><div class="sval">178</div><div class="slabel">Total critical moments</div></div>
+</div>
+
+<div class="callout callout-danger">
+  <strong>Primary exploit — R/Q placement errors from equal positions (Pattern G):</strong> Daniel makes game-losing rook or queen errors in equal positions at a rate of <strong>6/13 leading to losses (46%)</strong>, with 6 draws and effectively zero wins in the remaining instances. The two most striking instances were from <em>exactly 0.00 eval</em>: NAYCC 2025 R7 (Re7?? → −8.12, CPL 813) and Canada Closed 2025 R1 (Rd1?? → −11.55, CPL 1000) — both game-ending catastrophes from dead equality. Combined with Pattern F (transition zone: 5/8 losses, 62.5% rate), Daniel's major piece coordination in the equal-to-slightly-inferior zone (moves 16–35) is his clearest, most reliable weakness.
+</div>
+
+<!-- ═══ PATTERN 1: R/Q ERRORS ═══ -->
+<div class="pattern-header ph-red">PATTERN 1 — R/Q Errors in Equal Positions (13 instances · 6 losses · 0 real wins) ★ PRIMARY EXPLOIT</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> High-CPL rook or queen errors (CPL ≥150) in roughly equal positions (eval −1.5 to +2.0).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">6</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">6</div><div class="clabel">In draws</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#888">1</div><div class="clabel">In win (trivial)</div></div>
+    <div class="corr-box" style="background:#eef2fb;border:1px solid #99b"><div class="cval" style="color:#1a4a8b">W:4 / B:9</div><div class="clabel">Color split</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>Effectively zero wins when this pattern fires.</strong> The 1 win (Gahunia, NAYCC R1, Qxb7 from 0.00, opp was unrated) doesn't count as a contested result. The 6 draws show Daniel frequently survives R/Q errors against weaker or same-level opponents — but against Austin at 1959, the losses should be achievable. The Melbourne R9 game is the starkest illustration: Daniel made THREE separate R/Q errors (Rxb5, Qa8, Qa1) all from exactly 0.00 or close to it, yet opponent at 1711 drew instead of converting. Austin should be able to convert when these patterns fire.
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">NAYCC 2025 R7 vs Lu, Tony (1974)</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">B09 Pirc</span>
+    </div>
+    <p>Move 35: <strong>Re7?? (CPL 813, +0.01 → −8.12)</strong>. Best: <strong>Rf8</strong>.</p>
+    <p>At move 35, the position was <strong>essentially equal (+0.01 — 1 centipawn advantage for Daniel)</strong>. Daniel placed the rook on e7 (centralizing, apparently active) instead of Rf8 (defending the 8th rank). The position collapsed from dead equal to −8.12 in one move — the largest single-move eval swing from equality in the entire dataset. The correct Rf8 was a defensive rook move; Re7 blocked the king's escape while the opponent's pieces coordinated for a winning attack. Lost to a 1974-rated opponent via this single R error from +0.01.</p>
+    <span class="badge badge-src">[Stockfish JSON · NAYCC 2025 R7]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Canada Closed 2025 R1 vs Joseph Benher, Savio (2108)</span>
+      <span class="badge badge-white">White</span>
+      <span class="badge badge-loss">LOSS</span>
+      <span class="badge badge-event">C07 French</span>
+    </div>
+    <p>Move 36: <strong>Rd1?? (CPL 1000, 0.00 → −11.55)</strong>. Best: <strong>Be4</strong>.</p>
+    <p>At move 36, the position was <strong>exactly equal (0.00)</strong>. Daniel moved the rook to d1 (activating on the d-file) instead of the bishop maneuver Be4 (threatening key squares). The position swung from equal to −11.55 — a CPL 1000 (maximum) event from perfect equality. The Be4 bishop move was the thematic defensive and attacking resource; Rd1 was a rook placement on the wrong file. Lost to a 2108-rated opponent via this error from equality.</p>
+    <span class="badge badge-src">[Stockfish JSON · Canada Closed 2025 R1]</span>
+  </div>
+
+  <div class="game-instance">
+    <div class="gi-header">
+      <span class="gi-title">Melbourne Rapid 2026 R9 vs Ramanathan, Ashwin (1711) — THREE consecutive errors</span>
+      <span class="badge badge-black">Black</span>
+      <span class="badge badge-draw">DRAW</span>
+      <span class="badge badge-event">B01</span>
+    </div>
+    <p>Move 37: <strong>Rxb5?? (CPL 647, 0.00 → −6.47)</strong>. Best: <strong>Rb8</strong>.</p>
+    <p>Move 54: <strong>Qa8?? (CPL 655, 0.00 → −6.55)</strong>. Best: <strong>Qb6</strong>.</p>
+    <p>Move 55: <strong>Qa1?? (CPL 750, −0.04 → −7.54)</strong>. Best: <strong>Qa5</strong>.</p>
+    <p>Three separate R/Q errors in the same game, all from essentially equal positions. Each time the eval collapsed to −6 or −7, and each time opponent at 1711 failed to convert. This game is the most direct proof that Daniel's R/Q coordination in equal positions is a systematic blind spot — not an isolated event. Against Austin at 1959, all three draws would likely become losses.</p>
+    <span class="badge badge-src">[Stockfish JSON · Melbourne Rapid 2026 R9]</span>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Color</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>NAYCC 2025 R7 vs Lu Tony (1974)</td><td>35</td><td>B</td><td>Re7</td><td>Rf8</td><td>+0.01 → −8.12</td><td>813</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Canada Closed 2025 R1 vs Joseph (2108)</td><td>36</td><td>W</td><td>Rd1</td><td>Be4</td><td>0.00 → −11.55</td><td>1000</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>TO2026 R6 vs Razin (2352)</td><td>34</td><td>B</td><td>Qe7</td><td>Qd6</td><td>+0.70 → −2.89</td><td>359</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Melbourne R5 vs Ramakrishnan (1651)</td><td>12</td><td>B</td><td>Re8</td><td>Ne4</td><td>−0.63 → −4.66</td><td>403</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Canada Closed 2026 R1 vs Clyde (2135)</td><td>21</td><td>B</td><td>Qa6</td><td>Bf5</td><td>−0.28 → −1.91</td><td>163</td><td>LOSS</td></tr>
+      <tr class="row-danger"><td>Scarborough CC R3 vs Yang (2093)</td><td>24</td><td>W</td><td>Rd1</td><td>Rxh7</td><td>−0.67 → −2.94</td><td>227</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>Melbourne R9 vs Ramanathan (1711)</td><td>37</td><td>B</td><td>Rxb5</td><td>Rb8</td><td>0.00 → −6.47</td><td>647</td><td>DRAW (opp didn't convert)</td></tr>
+      <tr class="row-warn"><td>Melbourne R9 vs Ramanathan (1711)</td><td>54</td><td>B</td><td>Qa8</td><td>Qb6</td><td>0.00 → −6.55</td><td>655</td><td>DRAW (opp didn't convert)</td></tr>
+      <tr class="row-warn"><td>Melbourne R9 vs Ramanathan (1711)</td><td>55</td><td>B</td><td>Qa1</td><td>Qa5</td><td>−0.04 → −7.54</td><td>750</td><td>DRAW (opp didn't convert)</td></tr>
+      <tr class="row-warn"><td>Surrey Open R1 vs Alp Topcu</td><td>49</td><td>W</td><td>Ra8</td><td>Rg8</td><td>−0.40 → −3.83</td><td>343</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>Ontario Open R2 vs Yin Zeming (2135)</td><td>22</td><td>B</td><td>Qd7</td><td>Rf8</td><td>−0.76 → −2.65</td><td>189</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>Canada Closed 2025 R6 vs Hoekman (1994)</td><td>29</td><td>B</td><td>Rf8</td><td>Bf8</td><td>−0.82 → −3.01</td><td>219</td><td>DRAW</td></tr>
+      <tr class="row-warn"><td>NAYCC 2025 R1 vs Gahunia</td><td>39</td><td>W</td><td>Qxb7</td><td>Qb6</td><td>0.00 → −5.46</td><td>546</td><td>WIN (opp unrated, didn't punish)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 2: TRANSITION ZONE (F) ═══ -->
+<div class="pattern-header ph-orange">PATTERN 2 — Transition Zone Collapse (8 instances · 5 losses · 62.5% loss rate) STRONG</div>
+<div class="pattern-body">
+
+  <p><strong>Definition:</strong> Blunder or mistake at moves 12–28 when the position is roughly equal (eval between −1.5 and +1.5).</p>
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">5</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">2</div><div class="clabel">In draws</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">1</div><div class="clabel">In win</div></div>
+    <div class="corr-box" style="background:#f5f5f5;border:1px solid #aaa"><div class="cval" style="font-size:1em">1 early / 7 transit.</div><div class="clabel">Phase split</div></div>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>62.5% loss rate — highest transition-zone loss correlation in this opponent group after Calix (83%).</strong> While Pattern F has fewer instances than Calix (8 vs 12), the loss rate is very high. All 7 transition zone instances (moves 16–28) result in 4 losses and 2 draws — not a single clean win from a transition zone equal-position error. Daniel's English/Reti openings (A-codes) often lead to complex structural imbalances that require precise evaluation at moves 16–26; this is exactly where he collapses.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Color</th><th>Played</th><th>Best</th><th>Eval swing</th><th>CPL</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>Esports Nations R1 vs Oberoi (2071)</td><td>26</td><td>W</td><td>Nc4</td><td>Ncb1</td><td>−0.61 → −5.91</td><td>530</td><td>LOSS — from holdable to −5.91</td></tr>
+      <tr class="row-danger"><td>Melbourne R5 vs Ramakrishnan (1651)</td><td>12</td><td>B</td><td>Re8</td><td>Ne4</td><td>−0.63 → −4.66</td><td>403</td><td>LOSS (also Pattern G)</td></tr>
+      <tr class="row-danger"><td>Scarborough CC R3 vs Yang (2093)</td><td>24</td><td>W</td><td>Rd1</td><td>Rxh7</td><td>−0.67 → −2.94</td><td>227</td><td>LOSS (also Pattern G+A)</td></tr>
+      <tr class="row-danger"><td>Canada Closed 2026 R1 vs Clyde (2135)</td><td>21</td><td>B</td><td>Qa6</td><td>Bf5</td><td>−0.28 → −1.91</td><td>163</td><td>LOSS (also Pattern G)</td></tr>
+      <tr class="row-danger"><td>TO2025 R2 vs Razin (2396)</td><td>16</td><td>W</td><td>dxc6</td><td>Be3</td><td>−1.04 → −2.66</td><td>162</td><td>LOSS</td></tr>
+      <tr class="row-warn"><td>Ontario Open R2 vs Yin Zeming (2135)</td><td>22</td><td>B</td><td>Qd7</td><td>Rf8</td><td>−0.76 → −2.65</td><td>189</td><td>DRAW (also Pattern G)</td></tr>
+      <tr class="row-warn"><td>Canada Closed 2025 R6 vs Hoekman (1994)</td><td>24</td><td>B</td><td>g6</td><td>Bxa4</td><td>−0.09 → −3.57</td><td>348</td><td>DRAW (also Pattern H)</td></tr>
+      <tr class="row-warn"><td>Melbourne R7 vs Subhash (318)</td><td>20</td><td>B</td><td>Nxe4</td><td>a5</td><td>+0.77 → −3.88</td><td>465</td><td>WIN (opp rated 318)</td></tr>
+    </tbody>
+  </table>
+
+  <p>The Esports R1 Oberoi loss stands out: Nc4 from −0.61 (hold-able) to −5.91 (CPL 530) at move 26 — a knight leap to c4 instead of the defensive retreat Ncb1. This exact structural decision (knight forward vs backward) in English/Reti positions is a recurring error type for Daniel.</p>
+</div>
+
+<!-- ═══ PATTERN 3: KING NAVIGATION ═══ -->
+<div class="pattern-header ph-purple">PATTERN 3 — King Navigation Errors (16 instances · 10 losses) HIGH COUNT — mostly from already-lost positions</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">10</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">4</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">2</div><div class="clabel">In draws</div></div>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Important nuance — most king errors in losses were from already-losing positions.</strong> Of the 10 losses, 8 had king errors when the eval was already ≤ −8 (game effectively decided). The 2 genuinely decisive turning-point king errors from equal positions:
+    <ul>
+      <li><strong>Esports Nations R3 vs Alexander (2559): mv#50 Kf2 from 0.00 → −7.00 (LOSS)</strong> — game was exactly equal at move 50, Kf2 instead of Bf1 collapsed it to −7. This is the most exploitable king error in the dataset.</li>
+      <li>NAYCC 2025 R1 vs Gahunia: mv#34 Kh1 from −0.03 → −4.05 — from essentially equal, but opponent was unrated (won anyway).</li>
+    </ul>
+    The pattern to watch: Daniel retreats his king prematurely in complex equal-position endgames (Kf2 when Bf1 piece-defense was required; Kh1 when Kf1 was required).
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Played</th><th>Best</th><th>Eval before</th><th>CPL</th><th>Result</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>Esports R3 vs Alexander (2559)</td><td>50</td><td>Kf2</td><td>Bf1</td><td>0.00 (equal!)</td><td>700</td><td>LOSS</td><td>★ Turning point — equal position</td></tr>
+      <tr class="row-warn"><td>NAYCC R1 vs Gahunia</td><td>34</td><td>Kh1</td><td>Kf1</td><td>−0.03 (equal)</td><td>402</td><td>WIN (opp unrated)</td><td>Equal position, opponent missed</td></tr>
+      <tr class="row-danger"><td>TO2026 R6 vs Razin (2352)</td><td>35</td><td>Kg8</td><td>Ke8</td><td>−3.25</td><td>483</td><td>LOSS</td><td>Already inferior</td></tr>
+      <tr class="row-danger"><td>TO2025 R2 vs Razin (2396)</td><td>29</td><td>Kf2</td><td>Kh1</td><td>−11.08</td><td>415</td><td>LOSS</td><td>Already losing</td></tr>
+      <tr class="row-danger"><td>Melbourne R8 vs Nguyen (2080)</td><td>57, 59</td><td>Kg2/Kxf2</td><td>—</td><td>−13 / −23</td><td>1000</td><td>LOSS</td><td>Already losing</td></tr>
+      <tr class="row-danger"><td>Canada Closed R2 vs Salkeld (2050)</td><td>58</td><td>Ke7</td><td>Qd7</td><td>−8.74</td><td>1000</td><td>LOSS</td><td>Already losing</td></tr>
+      <tr class="row-danger"><td>NAYCC R2 vs Tang (2246)</td><td>57</td><td>Ke6</td><td>Kc7</td><td>−91</td><td>1000</td><td>LOSS</td><td>Already lost</td></tr>
+      <tr class="row-danger"><td>Melbourne 2025 vs Datar (2063)</td><td>38</td><td>Ka7</td><td>Rd8</td><td>−10.68</td><td>1000</td><td>LOSS</td><td>Already losing</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ PATTERN 4: GREEK GIFT / H-FILE ═══ -->
+<div class="pattern-header ph-green">PATTERN 4 — Greek Gift / H-File Tactical Blind Spot (6 instances · 4 losses) NOTEWORTHY</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#7a0000">4</div><div class="clabel">In LOSSES</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">2</div><div class="clabel">In wins</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">0</div><div class="clabel">In draws</div></div>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>Daniel consistently misses tactics involving h7 or h2 in his loss games.</strong> Pattern A detects moves where the best move involved a capture or key placement on h7 (Greek gift sacrifice) or h2. 4 of 6 instances (67%) occur in games Daniel loses. The Scarborough R3 Yang game is the most direct: Daniel had Rxh7 available as the winning move and played Rd1 instead, losing. This suggests Daniel either underestimates h-pawn sacrifices as the attacker or misdefends h-pawn threats as the defender.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Game</th><th>mv#</th><th>Color</th><th>Played</th><th>Best (h-move)</th><th>Eval swing</th><th>Result</th><th>What was missed</th></tr>
+    </thead>
+    <tbody>
+      <tr class="row-danger"><td>Scarborough R3 vs Yang (2093)</td><td>24</td><td>W</td><td>Rd1</td><td>Rxh7!</td><td>−0.67 → −2.94</td><td>LOSS</td><td>Missed h7 rook sacrifice (attacking)</td></tr>
+      <tr class="row-danger"><td>Melbourne R8 vs Nguyen (2080)</td><td>30</td><td>B</td><td>Qh3</td><td>Qh2</td><td>−4.44 → −7.70</td><td>LOSS</td><td>Wrong queen square on h-file</td></tr>
+      <tr class="row-danger"><td>Melbourne R8 vs Nguyen (2080)</td><td>57</td><td>B</td><td>Kg2</td><td>Kxh2</td><td>−13.38 → −#</td><td>LOSS</td><td>King recapture on h2 missed (already losing)</td></tr>
+      <tr class="row-danger"><td>Canada Closed 2025 R2 vs Lu Tony (1999)</td><td>45</td><td>B</td><td>Qg3</td><td>Kh7</td><td>−4.28 → −6.68</td><td>LOSS</td><td>King defensive retreat to h7 missed</td></tr>
+      <tr class="row-warn"><td>CC2025 R7 vs Mutyalapati (1985)</td><td>23</td><td>W</td><td>Bf4</td><td>Nxh7!</td><td>+1.72 → 0.00</td><td>WIN</td><td>Missed Greek gift Nxh7 (still won)</td></tr>
+      <tr class="row-warn"><td>Melbourne R1 vs Thankeshvaran (1442)</td><td>28</td><td>B</td><td>Qxf3</td><td>Rxh2+</td><td>mate → +23.70</td><td>WIN</td><td>Missed Rxh2+ forcing check (still won)</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Austin's application:</strong> When Austin as White reaches positions with a Greek gift opportunity (Bxh7+, Rxh7, Nxh7), Daniel may fail to calculate it. The CC2025 R7 game confirms this — Daniel had Nxh7 available and missed it even as the attacker. If Austin creates kingside threats involving the h-pawn, Daniel's calculation of h-file lines may be unreliable.</p>
+</div>
+
+<!-- ═══ PATTERN 5: WON-POSITION COLLAPSE ═══ -->
+<div class="pattern-header ph-gray">PATTERN 5 — Won-Position Collapse (17 instances · 0 losses · 4 draws) LOW PRIORITY</div>
+<div class="pattern-body">
+
+  <div class="corr-row">
+    <div class="corr-box corr-loss"><div class="cval" style="color:#888">0</div><div class="clabel">In losses</div></div>
+    <div class="corr-box corr-draw"><div class="cval" style="color:#5a3000">4</div><div class="clabel">In draws</div></div>
+    <div class="corr-box corr-win"><div class="cval" style="color:#0a4a0a">13</div><div class="clabel">In wins</div></div>
+  </div>
+
+  <div class="callout callout-gray">
+    <strong>Cosmetic — zero losses from won positions.</strong> Daniel squanders ≥+4 positions 17 times but always converts to wins or draws. Same pattern as Calix, Sergey, Kyle, and Nolan. The 4 draws are slightly elevated (similar to Nolan's 5 draws), suggesting Daniel's won-position technique is somewhat imprecise, but not exploitable. Do not plan to defend and wait for Daniel to blunder in a winning position.
+  </div>
+  <p>Notable: Canada Closed 2026 R6 vs Calix (Marchand) — Daniel had +91.65 at move 52 and fumbled to +7.17 (Kf3 instead of Re1) but still won. NAYCC R5 vs McCallum — Ka4 from +6.47 → 0.00 (missed forced win), yet still won.</p>
+</div>
+
+<!-- ═══ PART 2: AUSTIN EXPLOITATION GUIDE ═══ -->
+<h2>Austin's Exploitation Guide — Opening and Middlegame Instructions</h2>
+
+<div class="callout callout-blue">
+  <strong>Daniel's repertoire (Austin-specific):</strong><br>
+  <strong>As White:</strong> English/Reti (1.c4/1.Nf3) primarily — A11, A15, A16, A18, A19, A25, A26, A36, A37 (many games). Also plays 1.e4 occasionally: B51 Moscow, B15 Caro-Kann exchange, C42/C45 (Petrov/Scotch), C67 Berlin. Austin as Black vs <strong>1.c4</strong>: Nimzo-Indian transposition (1...Nf6 2...e6 3...Bb4 when Nc3 appears). Austin as Black vs <strong>1.e4</strong>: Taimanov Sicilian (1...c5 2.Nf3 e6).<br>
+  <strong>As Black vs 1.e4:</strong> Pirc/Modern B09 (2 games NAYCC and CC R7), B22 (Alapin as Black = opponent used Alapin), B31 (Rossolimo 3...g6), B35 (Accelerated Dragon), B90/B99 (Najdorf). Austin's weapon vs Dragon/Pirc: GM battle plan specifies a specific White approach.
+</div>
+
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Austin's approach</th><th>Pattern exploited</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-danger">
+      <td><strong>Austin as White — Daniel plays Pirc/Dragon as Black</strong></td>
+      <td>Austin plays 1.e4. If Daniel plays 1...d6/1...g6 (Pirc/Modern B09), Austin's GM plan specifies the weapon. If Daniel plays 1...c5 Sicilian (Dragon B35, Najdorf B90/B99): Austin plays <strong>Rossolimo 3.Bb5</strong> after 2...Nc6. Keep the game complex through moves 20–28 where Pattern F fires (62.5% loss rate). Do not simplify into a technical endgame prematurely.</td>
+      <td>Pattern F (5/8 losses in transition zone); Pattern G (R/Q errors from equal)</td>
+    </tr>
+    <tr class="row-danger">
+      <td><strong>Target positions with active R/Q decisions at moves 20–40</strong></td>
+      <td>Pattern G (6 losses, 6 draws — 0 real wins): Daniel collapses when choosing between rook or queen squares in complex equal middlegames. The NAYCC R7 (Re7 vs Rf8 from +0.01) and CC2025 R1 (Rd1 vs Be4 from 0.00) are defining examples. Create positions where both sides must make non-obvious major-piece placement decisions. Austin's strength in IQP and sharp positions complements this — IQP positions often require precise R/Q coordination decisions at moves 20–35.</td>
+      <td>Pattern G (13 instances, 6 losses, 0 real wins)</td>
+    </tr>
+    <tr>
+      <td><strong>Austin as Black vs Daniel's 1.c4/1.Nf3 English</strong></td>
+      <td><strong>Nimzo-Indian transposition:</strong> 1...Nf6 2...e6, then 3...Bb4 when Nc3 appears. After Bxc3+, follow the ...b6/...Ba6/...Ne4 plan. Daniel's English/Reti games show he is very experienced in these structures — the transition zone (Pattern F) fires when the game leaves familiar structural patterns. Austin should aim for positions with early piece activity (...Ne4 and ...f5 plans) that force Daniel out of his comfort zone at moves 16–22.</td>
+      <td>Pattern F (all 5 transition zone losses in Daniel's White games come from the A-code English/Reti structures)</td>
+    </tr>
+    <tr>
+      <td><strong>Create h-file or Greek gift opportunities as White</strong></td>
+      <td>Pattern A (6 instances, 4 losses): Daniel misses h7/h2 tactical themes both as attacker (Nxh7, Rxh7 missed while winning) and defender (Qh2, Kh7 missed while defending). If Austin's position features a potential Greek gift on h7 or tactical activity on the h-file, Daniel may miscalculate it. The CC2025 R7 game: even as the attacker, Daniel missed Nxh7 and played Bf4 instead (still won against a weaker opponent).</td>
+      <td>Pattern A (4/6 instances in losses; h-file tactical blind spot)</td>
+    </tr>
+    <tr class="row-good">
+      <td><strong>DO NOT expect Daniel to collapse from winning positions</strong></td>
+      <td>Pattern D (17 instances, 0 losses): same as every other opponent in this dataset. Daniel never loses from won positions despite sloppy technique. The 4 draws from won positions (TO2025 R4, NAYCC R4, Surrey R1, CC2025 R9) show some imprecision, but not exploitable. Austin's game plan must create winning positions through Patterns G and F — not wait for Daniel to blunder from an already-won game.</td>
+      <td>Pattern D — not exploitable</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ═══ PART 3: FULL GAME RECORD ═══ -->
+<h2>Full Game Record — 64 games (2024–2026)</h2>
+
+<table>
+  <thead>
+    <tr><th>Tournament</th><th>C</th><th>Opponent</th><th>Elo</th><th>Res</th><th>Acc%</th><th>ECO</th><th>Key pattern</th></tr>
+  </thead>
+  <tbody>
+    <tr class="row-good"><td>TO2026 R5</td><td>W</td><td>Achyuth (1934)</td><td>1934</td><td>W</td><td>93.9</td><td>A20</td><td>D: Ne6+ mv#52 (still won)</td></tr>
+    <tr class="row-danger"><td>TO2026 R6</td><td>B</td><td>Razin (2352)</td><td>2352</td><td>L</td><td>84.7</td><td>D03</td><td>G+C: Qe7 mv#34 from +0.70; E: Kg8</td></tr>
+    <tr class="row-danger"><td>TO2026 R3</td><td>W</td><td>Noritsyn (2444)</td><td>2444</td><td>L</td><td>90.2</td><td>A26</td><td></td></tr>
+    <tr class="row-good"><td>TO2026 R2</td><td>B</td><td>Gribilas (1867)</td><td>1867</td><td>W</td><td>90.8</td><td>B22</td><td></td></tr>
+    <tr><td>TO2025 R4</td><td>B</td><td>Xu, Ryan (1991)</td><td>1991</td><td>D</td><td>90.8</td><td>E62</td><td>D: b3 mv#31 from +5.33 (draw)</td></tr>
+    <tr class="row-danger"><td>TO2025 R5</td><td>B</td><td>Jaferian (2274)</td><td>2274</td><td>L</td><td>90.6</td><td>B06</td><td></td></tr>
+    <tr class="row-danger"><td>TO2025 R4b</td><td>W</td><td>Lai Duc Minh (2121)</td><td>2121</td><td>L</td><td>89.1</td><td>A36</td><td></td></tr>
+    <tr class="row-danger"><td>TO2025 R2</td><td>W</td><td>Razin (2396)</td><td>2396</td><td>L</td><td>90.0</td><td>A25</td><td>F: dxc6 mv#16</td></tr>
+    <tr class="row-good"><td>Lessing R4</td><td>W</td><td>Hillert (~0)</td><td>0</td><td>W</td><td>94.0</td><td>?</td><td></td></tr>
+    <tr class="row-danger"><td>Lessing R5</td><td>B</td><td>Schramm (~0)</td><td>0</td><td>L</td><td>88.3</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Lessing R2</td><td>W</td><td>Huettinger (1630)</td><td>1630</td><td>W</td><td>96.2</td><td>?</td><td>D: Bxb5 mv#11 (still won)</td></tr>
+    <tr class="row-good"><td>Lessing R3</td><td>B</td><td>Margaryan (1612)</td><td>1612</td><td>W</td><td>92.9</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Lessing R1</td><td>B</td><td>Kohlmeyer (1588)</td><td>1588</td><td>W</td><td>87.0</td><td>?</td><td>D×2: Rxe3+Na5 mv17+21 (still won)</td></tr>
+    <tr class="row-danger"><td>Esports R3</td><td>W</td><td>Alexander (2559)</td><td>2559</td><td>L</td><td>76.8</td><td>?</td><td>E: Kf2 mv#50 from 0.00 — turning point!</td></tr>
+    <tr class="row-danger"><td>Esports R4</td><td>B</td><td>Smail (2164)</td><td>2164</td><td>L</td><td>86.9</td><td>?</td><td></td></tr>
+    <tr class="row-danger"><td>Esports R1</td><td>W</td><td>Oberoi (2071)</td><td>2071</td><td>L</td><td>88.7</td><td>?</td><td>F: Nc4 mv#26 from −0.61 → −5.91</td></tr>
+    <tr class="row-good"><td>Esports R2</td><td>B</td><td>Senthilkumar (2236)</td><td>2236</td><td>W</td><td>94.2</td><td>?</td><td></td></tr>
+    <tr class="row-good"><td>Melbourne R 2026 R1</td><td>B</td><td>Thankeshvaran (1442)</td><td>1442</td><td>W</td><td>98.8</td><td>A04</td><td>Best acc game; A: missed Rxh2+</td></tr>
+    <tr class="row-warn"><td>Melbourne R 2026 R2</td><td>W</td><td>Ha, Aeson (1568)</td><td>1568</td><td>W</td><td>78.5</td><td>A01</td><td>D+C: Qd2+g4 (still won — opp low-rated)</td></tr>
+    <tr class="row-danger"><td>Melbourne R 2026 R3</td><td>B</td><td>Gajula (1592)</td><td>1592</td><td>L</td><td>89.6</td><td>B00</td><td>E: Kh7 mv#55 (already lost)</td></tr>
+    <tr class="row-good"><td>Melbourne R 2026 R4</td><td>W</td><td>See, Daniel (1560)</td><td>1560</td><td>W</td><td>95.3</td><td>A00</td><td></td></tr>
+    <tr class="row-danger"><td>Melbourne R 2026 R5</td><td>B</td><td>Ramakrishnan (1651)</td><td>1651</td><td>L</td><td>83.8</td><td>B00</td><td>F+G: Re8 mv#12 from −0.63</td></tr>
+    <tr class="row-good"><td>Melbourne R 2026 R6</td><td>W</td><td>Jalan (1536)</td><td>1536</td><td>W</td><td>92.1</td><td>A00</td><td>D×2: axb6+Bd6 (still won)</td></tr>
+    <tr class="row-good"><td>Melbourne R 2026 R7</td><td>B</td><td>Subhash (318)</td><td>318</td><td>W</td><td>92.7</td><td>B00</td><td>F+C: Nxe4 mv#20 (opp at 318)</td></tr>
+    <tr class="row-danger"><td>Melbourne R 2026 R8</td><td>W</td><td>Nguyen (2080)</td><td>2080</td><td>L</td><td>89.0</td><td>C11</td><td>A×2+E: Qh3+Kg2 (h-file collapse)</td></tr>
+    <tr><td>Melbourne R 2026 R9</td><td>B</td><td>Ramanathan (1711)</td><td>1711</td><td>D</td><td>82.4</td><td>B01</td><td>G×3: Rxb5+Qa8+Qa1 all from ~0.00 (opp at 1711 missed)</td></tr>
+    <tr class="row-danger"><td>CC2026 R9</td><td>B</td><td>Darvekar (2115)</td><td>2115</td><td>L</td><td>89.2</td><td>B35</td><td></td></tr>
+    <tr><td>CC2026 R7</td><td>B</td><td>Kraiouchkine (2144)</td><td>2144</td><td>D</td><td>94.1</td><td>B09</td><td></td></tr>
+    <tr><td>CC2026 R8</td><td>W</td><td>Qian, Eric (2076)</td><td>2076</td><td>D</td><td>98.3</td><td>C67</td><td>Best OTB acc in this dataset (tied)</td></tr>
+    <tr class="row-good"><td>CC2026 R6</td><td>W</td><td>Marchand, Calix (2074)</td><td>2074</td><td>W</td><td>96.0</td><td>A18</td><td>D+E: Kf3 from +91 (still won vs Calix)</td></tr>
+    <tr class="row-good"><td>CC2026 R5</td><td>B</td><td>Vu, Huy Minh (1983)</td><td>1983</td><td>W</td><td>94.9</td><td>D15</td><td></td></tr>
+    <tr class="row-good"><td>CC2026 R3</td><td>W</td><td>Klusa, Mark (1982)</td><td>1982</td><td>W</td><td>95.2</td><td>A16</td><td></td></tr>
+    <tr><td>CC2026 R4</td><td>W</td><td>Iordanescu (2108)</td><td>2108</td><td>D</td><td>88.1</td><td>A19</td><td>E×2+B: Ke4+Kf4 mv78-79 (draw)</td></tr>
+    <tr class="row-danger"><td>CC2026 R2</td><td>B</td><td>Salkeld (2050)</td><td>2050</td><td>L</td><td>85.7</td><td>B23</td><td>E: Ke7 mv#58 (already losing)</td></tr>
+    <tr class="row-danger"><td>CC2026 R1</td><td>B</td><td>Clyde, Jordan (2135)</td><td>2135</td><td>L</td><td>88.3</td><td>A04</td><td>F+G: Qa6 mv#21</td></tr>
+    <tr class="row-good"><td>NAYCC R9</td><td>W</td><td>Kilari (1949)</td><td>1949</td><td>W</td><td>94.5</td><td>A11</td><td></td></tr>
+    <tr class="row-danger"><td>NAYCC R8</td><td>W</td><td>Dhaliwal (2036)</td><td>2036</td><td>L</td><td>93.0</td><td>A36</td><td></td></tr>
+    <tr class="row-danger"><td>NAYCC R7</td><td>B</td><td>Lu, Tony (1974)</td><td>1974</td><td>L</td><td>90.7</td><td>B09</td><td>G: Re7 mv#35 from +0.01 → −8.12 ★</td></tr>
+    <tr class="row-good"><td>NAYCC R6</td><td>B</td><td>Venkatesh (2218)</td><td>2218</td><td>W</td><td>95.7</td><td>A40</td><td></td></tr>
+    <tr><td>NAYCC R4</td><td>B</td><td>Guliyev (1693)</td><td>1693</td><td>D</td><td>88.5</td><td>A37</td><td>D: Nf5 mv#46 from +4.95 (draw)</td></tr>
+    <tr class="row-good"><td>NAYCC R5</td><td>W</td><td>McCallum (1882)</td><td>1882</td><td>W</td><td>88.0</td><td>A11</td><td>D+B+E: Ka4 mv#49 squandered +6.47 (still won)</td></tr>
+    <tr class="row-good"><td>NAYCC R3</td><td>W</td><td>Song, Jiacai (1702)</td><td>1702</td><td>W</td><td>94.4</td><td>A18</td><td></td></tr>
+    <tr class="row-good"><td>NAYCC R1</td><td>W</td><td>Gahunia</td><td>0</td><td>W</td><td>88.1</td><td>A24</td><td>E+G: Kh1+Qxb7 from ~0 (opp unrated)</td></tr>
+    <tr class="row-danger"><td>NAYCC R2</td><td>B</td><td>Tang, Dylan (2246)</td><td>2246</td><td>L</td><td>91.3</td><td>B06</td><td>E: Ke6 mv#57 (already lost)</td></tr>
+    <tr class="row-danger"><td>Melbourne 2025 R2</td><td>B</td><td>Datar (2063)</td><td>2063</td><td>L</td><td>91.2</td><td>B01</td><td>E: Ka7 mv#38 (already losing)</td></tr>
+    <tr><td>Surrey Open R1</td><td>W</td><td>Alp Topcu</td><td>0</td><td>D</td><td>85.5</td><td>A15</td><td>D+G: Bxf1+Ra8 (draw)</td></tr>
+    <tr class="row-good"><td>Ontario Open R6</td><td>W</td><td>Deshpande (2035)</td><td>2035</td><td>W</td><td>95.0</td><td>B15</td><td>D: b4+ mv#47 (still won)</td></tr>
+    <tr class="row-danger"><td>Ontario Open R3</td><td>W</td><td>Filipovich (1997)</td><td>1997</td><td>L</td><td>89.4</td><td>A36</td><td>B: h4 mv#41 from 0.00 → −4.53 (missed Rg8+)</td></tr>
+    <tr><td>Ontario Open R4</td><td>B</td><td>Bai Li, Triston (1992)</td><td>1992</td><td>D</td><td>97.1</td><td>B31</td><td></td></tr>
+    <tr><td>Ontario Open R1</td><td>W</td><td>Russell, Wesley (1969)</td><td>1969</td><td>D</td><td>94.9</td><td>B15</td><td></td></tr>
+    <tr><td>Ontario Open R2</td><td>B</td><td>Yin, Zeming (2135)</td><td>2135</td><td>D</td><td>91.8</td><td>B99</td><td>F+G: Qd7 mv#22</td></tr>
+    <tr class="row-good"><td>NSCC R2</td><td>W</td><td>Xiang, Christopher</td><td>0</td><td>W</td><td>95.8</td><td>C42</td><td>D: Qe8+ mv#30 (still won)</td></tr>
+    <tr class="row-danger"><td>Scarborough R3</td><td>W</td><td>Yang, Larry (2093)</td><td>2093</td><td>L</td><td>88.8</td><td>B51</td><td>F+G+A: Rd1 mv#24 (missed Rxh7)</td></tr>
+    <tr class="row-good"><td>Scarborough R4</td><td>B</td><td>Satish Alwar (1724)</td><td>1724</td><td>W</td><td>97.7</td><td>D05</td><td></td></tr>
+    <tr class="row-good"><td>Scarborough R2</td><td>B</td><td>Sekaran (1684)</td><td>1684</td><td>W</td><td>95.8</td><td>D20</td><td></td></tr>
+    <tr><td>CC2025 R9</td><td>W</td><td>Barron, M (2062)</td><td>2062</td><td>D</td><td>93.0</td><td>C45</td><td>D: f6 mv#26 from +6.59 (draw)</td></tr>
+    <tr class="row-good"><td>CC2025 R7</td><td>W</td><td>Mutyalapati (1985)</td><td>1985</td><td>W</td><td>95.1</td><td>D47</td><td>A: missed Nxh7 mv#23 (still won)</td></tr>
+    <tr class="row-good"><td>CC2025 R8</td><td>B</td><td>Darvekar (2024)</td><td>2024</td><td>W</td><td>94.0</td><td>B90</td><td></td></tr>
+    <tr><td>CC2025 R6</td><td>B</td><td>Hoekman (1994)</td><td>1994</td><td>D</td><td>88.6</td><td>D27</td><td>F+G+H: g6 mv#24 + Rf8 mv#29</td></tr>
+    <tr class="row-danger"><td>CC2025 R4</td><td>W</td><td>Gao, Heye (2003)</td><td>2003</td><td>L</td><td>93.7</td><td>C45</td><td></td></tr>
+    <tr><td>CC2025 R5</td><td>B</td><td>Kola, Venkat (1940)</td><td>1940</td><td>D</td><td>91.8</td><td>D27</td><td></td></tr>
+    <tr class="row-danger"><td>CC2025 R2</td><td>B</td><td>Lu, Tony (1999)</td><td>1999</td><td>L</td><td>90.9</td><td>A31</td><td>A: missed Kh7 mv#45</td></tr>
+    <tr class="row-danger"><td>CC2025 R1</td><td>W</td><td>Joseph Benher (2108)</td><td>2108</td><td>L</td><td>92.3</td><td>C07</td><td>G: Rd1 mv#36 from 0.00 → −11.55 ★</td></tr>
+    <tr class="row-danger"><td>Melbourne Amat R4</td><td>B</td><td>Lin, Zehao (1725)</td><td>1725</td><td>L</td><td>88.3</td><td>C01</td><td>E: Kxc6 mv#53 (already lost)</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-blue" style="margin-top:16px;">
+  <strong>Accuracy summary (64 games):</strong> Best games: 98.8% (Melbourne R 2026 R1), 98.3% (CC2026 R8 vs Qian), 97.7% (Scarborough R4), 97.1% (Ontario R4). Worst: 76.8% (Esports R3 — Kf2 from 0.00 loss to Alexander 2559), 78.5% (Melbourne R2 rapid), 82.4% (Melbourne R9 — 3 R/Q errors from 0.00). Average ~91–92%. Daniel plays strongest in Canadian domestic tournaments (CC2026: 96.0%, 98.3%, 95.2%, 94.9% in wins) and weakest in rapid/online events where tactical precision matters more. The Pattern G instances span all formats — domestic classical, rapid, and online — confirming it as a systematic blind spot.
+</div>
+
+<p style="margin-top:20px;">
+  <a href="../austin-prep.html">← Prep Index</a> ·
+  <a href="matchup-daniel-zhang-gm.html">GM Battle Plan →</a>
+</p>
+
+</body>
+</html>
